@@ -24,8 +24,8 @@ input[type=text],input[type=number],input:not([type]),select,textarea{border:1px
 .sell{color:var(--ok)}.hold{color:var(--bad)}.keep,.neutral{color:var(--mut)}.vendor{color:var(--gold)}
 
 /* money: dark pill so prices stand out in both themes, with gold/silver/copper coins */
-.money{display:inline-block;background:light-dark(#2e2016,#0d0806);color:#f6ead0;border:1px solid light-dark(#2e2016,#4a3826);border-radius:6px;padding:0 7px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.6}
-.money.bare{background:none;border:0;padding:0;color:inherit;line-height:inherit}
+.money{display:inline-block;background:light-dark(rgb(120 85 30/.09),rgb(0 0 0/.2));color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:.9em;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.55}
+.money.bare{font-size:inherit;background:none;border:0;padding:0;color:inherit;line-height:inherit}
 .coin{--hi:#fff;--mid:#999;--lo:#444;--rim:#222;position:relative;display:inline-block;width:.85em;height:.85em;border-radius:50%;margin-left:2px;vertical-align:-.07em;color:transparent;overflow:hidden;line-height:0;font-style:normal;
   /* raised rim: lit from the top left */
   background:linear-gradient(145deg,var(--hi),var(--mid) 45%,var(--lo));box-shadow:inset 0 0 0 .6px var(--rim),0 .5px 1px rgb(0 0 0/.55)}
