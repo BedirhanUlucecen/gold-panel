@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duo panel</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <style>
 .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
@@ -23,7 +24,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <nav class="nav"><span class="brand">Gold panel</span><a href="./">My panel</a><a href="duo.html" aria-current="page">Duo panel</a><span class="sp"></span>
+  <nav class="nav"><span class="brand"><img src="icon.svg" alt="">Gold panel</span><a href="./">My panel</a><a href="duo.html" aria-current="page">Duo panel</a><span class="sp"></span>
     <button id="refresh">Refresh prices</button><button id="share">Copy invite link</button><button id="theme" title="Theme">Auto</button></nav>
   <div class="players" id="players"><div class="pcard"><div class="pname">Duo panel</div><div id="intro" class="mut" style="color:#d9c7a3">Loading…</div></div></div>
   <div class="chips"><span class="chip" id="cPrice">Prices: loading…</span><span class="chip" id="cRoom">Room: none</span><a class="chip" href="https://umbralmarket.com/forever" target="_blank" rel="noopener">Data by Umbral Market</a></div>
@@ -109,7 +110,7 @@ function render(){
   $('players').innerHTML=ps.length?ps.map(p=>{const ride=(p.ride||90)*1e4,pct=Math.min(100,100*(p.gold||0)/ride);
     const sk=Object.entries(p.prof||{}).filter(([,v])=>v&&v[1]>1).map(([n,v])=>`<span class="chip">${esc(n)} ${v[0]}/${v[1]}</span>`).join('');
     return `<div class="pcard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="pname">${esc(p.name)}</span><span style="font-size:13px;color:#d9c7a3">level ${p.level} · ${ago(p.at)}</span></div>
-      <div style="font-size:22px;color:#f1c75b;font-family:Cinzel,Georgia,serif;margin-top:4px">${g(p.gold)}</div>
+      <div style="font-size:22px;color:#f1c75b;font-family:Cinzel,Georgia,serif;margin-top:4px">${gh(p.gold,'bare')}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div style="font-size:13px;color:#d9c7a3">${p.gold>=ride?'Riding covered':`${g(ride-p.gold)} to go for riding`} · goal <input type="number" min="0" value="${p.ride||90}" data-ride="${esc(keyOf(p.name))}" aria-label="Riding goal for ${esc(p.name)}" style="width:62px;min-height:26px;padding:1px 6px;background:transparent;color:inherit;border-color:#6b5137">g</div>
       <div class="skills">${sk}</div></div>`}).join(''):`<div class="pcard"><div class="pname">Duo panel</div><div class="mut" style="color:#d9c7a3">${db?'Nobody has posted numbers yet. In game, right-click the letter button at the bottom right of the Escape menu, then paste the code on the right.':esc(D.intro||'Loading…')}</div></div>`;
@@ -120,7 +121,7 @@ function render(){
   const rows=DUO_GOODS.map(id=>{const h=H[id],n=N[id];if(!h&&!n)return null;const c1=p1?.goods?.[id]||0,c2=p2?.goods?.[id]||0;if(only&&!c1&&!c2)return null;
     const hn=h?Math.min(h[0],h[1]||h[0])*(1-HCUT):0,nn=n?n[0]*(1-NCUT):0,best=hn>=nn?'Horde':'Booty Bay',per=Math.max(hn,nn);
     return {id,h,n,best,c1,c2,worth:per*(c1+c2),per,diff:hn&&nn?Math.round(Math.abs(hn-nn)/Math.min(hn,nn)*100):null}}).filter(Boolean).sort((a,b)=>b.worth-a.worth||b.per-a.per);
-  $('goodsT').tBodies[0].innerHTML=rows.map(r=>`<tr><td>${esc(meta(r.id).name||r.id)}</td><td class="num">${g(r.h?.[0])}</td><td class="num">${g(r.h?.[1])}</td><td class="num">${g(r.n?.[0])}</td><td><span class="tag ${r.best==='Horde'?'keep':'vendor'}">${r.best}</span>${r.diff!=null?` <span class="mut">+${r.diff}%</span>`:''}</td><td class="num">${r.c1||''}</td><td class="num">${r.c2||''}</td><td class="num">${r.worth?g(r.worth):''}</td></tr>`).join('')||`<tr><td colspan="8" class="mut">${D.horde?(only?'Neither of you holds farmed goods yet. Untick "Only what we hold" to see all prices.':'No prices.'):'Loading prices…'}</td></tr>`;
+  $('goodsT').tBodies[0].innerHTML=rows.map(r=>`<tr><td>${esc(meta(r.id).name||r.id)}</td><td class="num">${gh(r.h?.[0])}</td><td class="num">${gh(r.h?.[1])}</td><td class="num">${gh(r.n?.[0])}</td><td><span class="tag ${r.best==='Horde'?'keep':'vendor'}">${r.best}</span>${r.diff!=null?` <span class="mut">+${r.diff}%</span>`:''}</td><td class="num">${r.c1||''}</td><td class="num">${r.c2||''}</td><td class="num">${r.worth?gh(r.worth):''}</td></tr>`).join('')||`<tr><td colspan="8" class="mut">${D.horde?(only?'Neither of you holds farmed goods yet. Untick "Only what we hold" to see all prices.':'No prices.'):'Loading prices…'}</td></tr>`;
   // steps
   $('steps').innerHTML=stepsSorted().map(([id,s])=>`<li class="${s.done?'done':''}"><input type="checkbox" data-id="${id}" ${s.done?'checked':''} aria-label="Done"><span>${esc(s.t)}${s.done&&s.by?` <span class="mut">(${esc(s.by.split(' ')[0])})</span>`:''}</span><button class="x" data-del="${id}" aria-label="Remove step">×</button></li>`).join('')||'<li class="mut">No steps yet.</li>';
   document.title=(ps.length>1?ps.map(p=>p.name.split(' ')[0]).join(' + ')+' · ':'')+'Duo panel';

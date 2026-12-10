@@ -4,6 +4,11 @@ const DAY0=18262;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const g=c=>{if(c==null||isNaN(c))return '—';c=Math.round(c);const n=c<0;c=Math.abs(c);const G=Math.floor(c/1e4),s=Math.floor(c%1e4/100),cc=c%100;return (n?'−':'')+(G?`${G}g ${String(s).padStart(2,'0')}s`:s?`${s}s ${String(cc).padStart(2,'0')}c`:`${cc}c`)};
+// Same rules as g(), drawn with coin icons. The letters stay in the markup (hidden) so copy-paste still reads "12g 34s".
+const gh=(c,cls='')=>{if(c==null||isNaN(c))return '<span class="mut">—</span>';c=Math.round(c);const n=c<0;c=Math.abs(c);const G=Math.floor(c/1e4),s=Math.floor(c%1e4/100),cc=c%100,p=[];
+  if(G)p.push(`${G.toLocaleString('en-US')}<i class="coin cg">g</i>`);if(G||s)p.push(`${G?String(s).padStart(2,'0'):s}<i class="coin cs">s</i>`);if(!G)p.push(`${s?String(cc).padStart(2,'0'):cc}<i class="coin cc">c</i>`);
+  return `<span class="money ${cls}">${n?'−':''}${p.join(' ')}</span>`};
+const qty=n=>n>1?` <span class="qty">×${n.toLocaleString('en-US')}</span>`:'';
 const ago=t=>{if(!t)return 'never';const m=Math.round((Date.now()/1000-t)/60);return m<2?'just now':m<90?`${m} min ago`:m<2880?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`};
 const meta=id=>{const v=ITEMS[id];return v?{name:v[0],vbuy:v[1],vsell:v[2],cls:v[3],q:v[4],ilvl:v[5],rl:v[6],sub:v[7],slot:v[8],bind:v[9]}:{name:null,vbuy:0,vsell:0,cls:'',q:0,ilvl:0,rl:0,sub:'',slot:'',bind:''}};
 const utf8=s=>{try{return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}catch(e){return s}};
