@@ -1,0 +1,88 @@
+// Shared by the gold panel and the duo panel. Plain globals, no build step.
+var ITEMS={};
+const DAY0=18262;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const g=c=>{if(c==null||isNaN(c))return '—';c=Math.round(c);const n=c<0;c=Math.abs(c);const G=Math.floor(c/1e4),s=Math.floor(c%1e4/100),cc=c%100;return (n?'−':'')+(G?`${G}g ${String(s).padStart(2,'0')}s`:s?`${s}s ${String(cc).padStart(2,'0')}c`:`${cc}c`)};
+const ago=t=>{if(!t)return 'never';const m=Math.round((Date.now()/1000-t)/60);return m<2?'just now':m<90?`${m} min ago`:m<2880?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`};
+const meta=id=>{const v=ITEMS[id];return v?{name:v[0],vbuy:v[1],vsell:v[2],cls:v[3],q:v[4],ilvl:v[5],rl:v[6],sub:v[7],slot:v[8],bind:v[9]}:{name:null,vbuy:0,vsell:0,cls:'',q:0,ilvl:0,rl:0,sub:'',slot:'',bind:''}};
+const utf8=s=>{try{return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}catch(e){return s}};
+
+/* ---- Lua SavedVariables reader (byte strings kept as latin1) ---- */
+function parseLua(src){
+  let i=0;const n=src.length,out={};
+  const ws=()=>{for(;;){while(i<n&&src.charCodeAt(i)<=32)i++;if(src.startsWith('--',i)){if(src.startsWith('--[[',i)){const e=src.indexOf(']]',i);i=e<0?n:e+2}else{const e=src.indexOf('\n',i);i=e<0?n:e+1}}else break}};
+  const str=()=>{const q=src[i++];let r='';for(;;){const c=src[i++];if(c===q)break;if(c==='\\'){const d=src[i++];if(d>='0'&&d<='9'){let k=d;while(k.length<3&&src[i]>='0'&&src[i]<='9')k+=src[i++];r+=String.fromCharCode(+k)}else r+=({n:'\n',t:'\t',r:'\r',a:'\x07',b:'\b',f:'\f',v:'\v','\n':'\n'})[d]??d}else r+=c}return r};
+  const val=()=>{ws();const c=src[i];
+    if(c==='{'){i++;const t={};let ai=1;for(;;){ws();if(src[i]==='}'){i++;break}
+      let k;if(src[i]==='['){i++;k=val();ws();i++;ws();i++}else{const m=/^[A-Za-z_]\w*\s*=(?!=)/.exec(src.slice(i,i+80));if(m){k=m[0].replace(/\s*=$/,'').trim();i+=m[0].length}else k=ai++}
+      t[k]=val();ws();if(src[i]===','||src[i]===';')i++}return t}
+    if(c==='"'||c==="'")return str();
+    const m=/^-?(0x[0-9a-fA-F]+|[0-9.]+(e[-+]?\d+)?|true|false|nil)/.exec(src.slice(i,i+40));
+    if(!m)throw new Error('Unexpected '+src.slice(i,i+20));i+=m[0].length;
+    return m[0]==='true'?true:m[0]==='false'?false:m[0]==='nil'?null:Number(m[0])};
+  while(i<n){ws();if(i>=n)break;const m=/^[A-Za-z_]\w*/.exec(src.slice(i,i+80));if(!m)break;i+=m[0].length;ws();i++;out[m[0]]=val()}
+  return out;
+}
+
+/* ---- CBOR (Auctionator stores its price lists this way) ---- */
+function cbor(s){let p=0;const u=()=>s.charCodeAt(p++);
+  const len=ai=>ai<24?ai:ai===24?u():ai===25?(u()<<8|u()):ai===26?((u()<<24>>>0)+(u()<<16)+(u()<<8)+u()):ai===27?(()=>{let v=0;for(let k=0;k<8;k++)v=v*256+u();return v})():-1;
+  const rd=()=>{const b=u(),mt=b>>5,ai=b&31;
+    if(mt===0)return len(ai);if(mt===1)return -1-len(ai);
+    if(mt===2||mt===3){const l=len(ai);const r=s.slice(p,p+l);p+=l;return r}
+    if(mt===4){const l=len(ai),a=[];if(l<0){while(s.charCodeAt(p)!==255)a.push(rd());p++}else for(let k=0;k<l;k++)a.push(rd());return a}
+    if(mt===5){const l=len(ai),o={};if(l<0){while(s.charCodeAt(p)!==255){const k=rd();o[k]=rd()}p++}else for(let k=0;k<l;k++){const key=rd();o[key]=rd()}return o}
+    if(mt===6){len(ai);return rd()}
+    if(ai===20)return false;if(ai===21)return true;if(ai===22||ai===23)return null;
+    const dv=new DataView(new ArrayBuffer(8));
+    if(ai===25){const h=u()<<8|u();const e=h>>10&31,f=h&1023;const v=e===0?f*2**-24:e===31?(f?NaN:Infinity):(1+f/1024)*2**(e-15);return h>>15?-v:v}
+    if(ai===26){for(let k=0;k<4;k++)dv.setUint8(k,u());return dv.getFloat32(0)}
+    if(ai===27){for(let k=0;k<8;k++)dv.setUint8(k,u());return dv.getFloat64(0)}
+    return null};
+  return rd()}
+function priceList(raw){const out={};const add=part=>{if(typeof part==='string'){const d=cbor(part);if(d&&d.serialized)addParts(d);else Object.assign(out,d)}else if(part&&typeof part==='object'){if(part.serialized||typeof part[1]==='string')addParts(part);else Object.assign(out,part)}};
+  const addParts=t=>{for(let k=1;t[k]!=null;k++)add(t[k])};
+  if(typeof raw==='string')add(raw);else if(raw&&(raw[1]!=null))addParts(raw);else if(raw)Object.assign(out,raw);return out}
+
+/* ---- Market stats from an Auctionator price list ---- */
+function marketStats(list){
+  const counts={};for(const v of Object.values(list))if(v&&v.h&&typeof v.h==='object')for(const d in v.h)counts[d]=(counts[d]||0)+1;
+  const top=Math.max(0,...Object.values(counts));const full=Object.keys(counts).map(Number).filter(d=>counts[d]>=top*0.5).sort((a,b)=>a-b);
+  const last=full[full.length-1],prev=full.slice(0,-1).slice(-5);const med=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length?(b.length%2?b[m]:(b[m-1]+b[m])/2):null};
+  const items={};for(const[k,v]of Object.entries(list)){if(!/^\d+$/.test(k)||!v||!v.m)continue;const h=v.h||{},a=v.a||{},l=v.l||{};const pv=prev.map(d=>h[d]).filter(x=>x);const avg=pv.length?Math.round(med(pv)):null;
+    // Some scans record a stack price as the unit price (10-30x too high): don't trust a "now" over 3x the average.
+    let now=v.m;if(avg&&now>3*avg){now=[h[last],l[last]].find(x=>x&&x<=3*avg)||null}if(!now)continue;items[k]=[now,avg,(a[last]??0)]}
+  return {lastDay:last,fullScans:full.length,items};
+}
+
+/* ---- KorksanLink → panel character ---- */
+function idCounts(t){const o={};if(t&&t.items)for(const[k,v]of Object.entries(t.items)){const n=typeof v==='object'?v.count:v;if(n)o[k]=n}return o}
+function fromKorksan(db){const s=db.snapshot||{},c=s.character||{};const gear={};for(const[sl,v]of Object.entries(s.gear||{}))if(v&&v.id)gear[sl]={id:v.id,name:utf8(v.name||''),ilvl:v.ilvl,sub:v.subType};
+  const prof={};for(const p of Object.values(s.professions||{}))if(p&&p.name)prof[utf8(p.name)]=[p.level,p.max];
+  return {name:utf8(c.name||'?'),class:c.class,level:c.level,gold:c.goldCopper,at:s.at||0,gear,professions:prof,bags:idCounts(db.bags),bank:idCounts(db.bank),mail:idCounts(db.mail),src:'save file'}}
+/* ---- export codes from the KorksanLink button (KLP1 = panel, KLD1 = duo) ---- */
+function decodeCode(code){const m=/^(KLP1|KLD1):([A-Za-z0-9+/=]+)$/.exec((code||'').trim());if(!m)throw new Error('That isn\'t a KorksanLink code: it should start with KLP1: or KLD1:.');return {kind:m[1],data:JSON.parse(utf8(atob(m[2])))}}
+function fromCode(code){const {kind,data:d}=decodeCode(code);if(kind==='KLD1')throw new Error('That is a duo code: it goes into the duo panel. Left-click the button in game for your panel code.');
+  return {name:d.name,class:d.class,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},src:'export code'}}
+/* ---- browser storage ---- */
+function local(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function loadItems(cb){return fetch('items.json').then(r=>r.json()).then(j=>{ITEMS=j;cb&&cb()}).catch(()=>{})}
+/* ---- Umbral Market, EU PvP. Returns {items:{id:[now, 5-day avg|null, listed]}, at} ---- */
+const UM='https://umbralmarket.com/api/forever/v1';
+const umCache={};
+async function umbral(faction,withHistory=true){
+  const houses=await (await fetch(`${UM}/houses?region=eu`)).json();const set=houses.sets.find(x=>x.ruleset==='pvp');const house=set.houses[faction];
+  let hist=null;if(withHistory){const c=umCache[house];if(c&&Date.now()-c.at<3600e3)hist=c.h;else{hist=await (await fetch(`${UM}/history?region=eu&house=${house}`)).json();umCache[house]={h:hist,at:Date.now()}}}
+  const cur=await (await fetch(`${UM}/items?region=eu&set=${set.set}&faction=${faction}`)).json();
+  const f=cur.fields,today=Math.floor(cur.scanned/86400);const med=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length?(b.length%2?b[m]:(b[m-1]+b[m])/2):null};
+  const iM=hist?hist.fields.indexOf('mkt'):-1,days=hist?hist.days.map(t=>Math.floor(t/86400)):[];
+  const items={};for(const row of cur.rows){const r={};f.forEach((k,i)=>r[k]=row[i]);if(r.bkey||r.sfx||!r.minp)continue;
+    let avg=null;if(hist){const h=hist.items[r.id]||[];const pv=[];for(let i=days.length-1;i>=0&&pv.length<5;i--)if(days[i]<today&&h[i]&&h[i][iM])pv.push(h[i][iM]);avg=pv.length?Math.round(med(pv)):null}
+    items[r.id]=[r.minp,avg,r.qty]}
+  return {items,at:cur.scanned,src:'Umbral Market',lastDay:today-DAY0};
+}
+/* ---- theme toggle (system by default) ---- */
+function setupTheme(btn){const apply=t=>{if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};apply(local('gp-theme'));
+  if(btn)btn.onclick=()=>{const cur=document.documentElement.dataset.theme;const next=cur==='dark'?'light':cur==='light'?null:'dark';apply(next);local('gp-theme',next);btn.textContent=next==='dark'?'Dark':next==='light'?'Light':'Auto'};
+  if(btn)btn.textContent=local('gp-theme')==='dark'?'Dark':local('gp-theme')==='light'?'Light':'Auto'}
