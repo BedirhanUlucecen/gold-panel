@@ -112,7 +112,7 @@ function render(){
       <div style="font-size:22px;color:#f1c75b;font-family:Cinzel,Georgia,serif;margin-top:4px">${g(p.gold)}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div style="font-size:13px;color:#d9c7a3">${p.gold>=ride?'Riding covered':`${g(ride-p.gold)} to go for riding`} · goal <input type="number" min="0" value="${p.ride||90}" data-ride="${esc(keyOf(p.name))}" aria-label="Riding goal for ${esc(p.name)}" style="width:62px;min-height:26px;padding:1px 6px;background:transparent;color:inherit;border-color:#6b5137">g</div>
-      <div class="skills">${sk}</div></div>`}).join(''):`<div class="pcard"><div class="pname">Duo panel</div><div class="mut" style="color:#d9c7a3">${db?'Nobody has posted numbers yet. In game, right-click the letter button at the top left of the Escape menu, then paste the code on the right.':esc(D.intro||'Loading…')}</div></div>`;
+      <div class="skills">${sk}</div></div>`}).join(''):`<div class="pcard"><div class="pname">Duo panel</div><div class="mut" style="color:#d9c7a3">${db?'Nobody has posted numbers yet. In game, right-click the letter button at the bottom right of the Escape menu, then paste the code on the right.':esc(D.intro||'Loading…')}</div></div>`;
   $('cPrice').textContent=D.horde?`Prices: Umbral Market, scanned ${ago(D.horde.at)}`:'Prices: loading…';
   // goods
   const [p1,p2]=ps;$('h1').textContent=p1?.name?.split(' ')[0]||'Player 1';$('h2').textContent=p2?.name?.split(' ')[0]||'Player 2';
