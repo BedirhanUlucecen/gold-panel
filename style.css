@@ -298,3 +298,11 @@ dialog.drawer .body{gap:0}
 #tipText{margin:0;font-size:13.5px;line-height:1.45}
 #tipNext{margin-top:8px;min-height:0;padding:3px 10px;font-size:12px}
 .costhint{margin:0 0 6px}
+/* Goblin AH: price grabs (someone bought out the cheap listings and relisted high) */
+.tag.grab{color:#ff9d3c;font-size:11px;padding:0 6px;cursor:help}
+.grabrow td:first-child{box-shadow:inset 3px 0 0 #ff9d3c}
+.grabnote{margin:0 0 8px;color:var(--mut)}.grabnote b{color:#ff9d3c}
+#tFlip>.grabbox{margin-bottom:10px;flex:none;overflow-x:auto}.grabbox:has(table[hidden]){display:none}
+#grabT td:last-child{max-width:420px}
+.g-sell,.g-flip,.g-craft{color:var(--ok)}.g-risky{color:var(--bad)}.g-watch{color:var(--mut)}
+.baits summary{cursor:pointer;color:var(--mut)}.baits div{margin:4px 0 0 14px}

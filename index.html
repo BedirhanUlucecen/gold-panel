@@ -6,7 +6,7 @@
 <title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=52">
+<link rel="stylesheet" href="style.css?v=53">
 <link rel="stylesheet" href="wow.css?v=52">
 <link rel="stylesheet" href="ledger.css?v=9">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower|kalimdor|ekingdoms|orgarena|moltencore|stratholme|wailing|zulgurub|zulfarrak|maraudon|brd|goldrush|goblinmine|goldencity)$/.test(b.img||'forge'))d.dataset.bg=b.img||'forge';if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
@@ -88,7 +88,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <button role="tab" aria-selected="true" data-tab="tAct" data-tip="What to sell, vendor, disenchant or keep from your bags, bank and mail today"><img class="tabic" src="img/wow/tab-todo.png" alt="">To-Do<span class="badge" id="nAct">0</span></button>
     <button role="tab" aria-selected="false" data-tab="tGoods" data-tip="Today's prices for gathered goods against their 5-day average"><img class="tabic" src="img/wow/tab-gather.png" alt="">Gathering</button>
     <button role="tab" aria-selected="false" data-tab="tHold" data-tip="Everything you hold, with a price signal and what it's worth"><img class="tabic" src="img/wow/tab-inv.png" alt="">Inventory</button>
-    <button role="tab" aria-selected="false" data-tab="tFlip" data-tip="Buy on the neutral auction house, resell on the Horde one"><img class="tabic" src="img/wow/tab-goblin.png" alt="">Goblin AH<span class="badge" id="nFlip">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="tFlip" data-tip="Buy on one auction house, resell on the other: Goblin (neutral) and Horde, including price grabs"><img class="tabic" src="img/wow/tab-goblin.png" alt="">Goblin AH<span class="badge" id="nFlip">0</span></button>
     <button role="tab" aria-selected="false" data-tab="tCraft" data-tip="Recipes that make money at today's prices"><img class="tabic" src="img/wow/tab-craft.png" alt="">Crafting<span class="badge" id="nCraft">0</span></button>
     <button role="tab" aria-selected="false" data-tab="tTrend" data-tip="Your gold over time and the best hours to sell"><img class="tabic" src="img/wow/tab-market.png" alt="">Market</button>
   </div>
@@ -105,8 +105,10 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <div class="scroll panel"><table class="stack" id="holdT"><thead><tr><th>Item</th><th>Who</th><th class="num">Now</th><th class="num">5-day avg</th><th>Advice</th><th>Note</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tFlip" role="tabpanel" hidden>
-    <p class="mut" style="margin:0 0 6px">Buy on the Goblin AH, relist on Horde. Profit is after the 5% cut; only the cheapest Goblin listing is known, so check its stock first.</p>
-    <div class="scroll panel"><table class="stack" id="flipT"><thead><tr><th>Item</th><th class="num">Buy (Goblin)</th><th class="num">Sell (Horde)</th><th class="num">Profit</th><th class="num">Margin</th><th>Sells on Horde</th></tr></thead><tbody></tbody></table></div>
+    <p class="mut" style="margin:0 0 6px">Buy on one auction house, relist on the other. Profit is after the cut (5% on Horde, 15% on the Goblin AH, plus its higher deposit); only the cheapest listing is known, so check its stock first.</p>
+    <p class="grabnote" id="grabNote"></p>
+    <div class="panel grabbox"><table class="stack" id="grabT" hidden><thead><tr><th>Price grab</th><th class="num">Before</th><th class="num">Now</th><th class="num">Listed</th><th>What to do</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll panel"><table class="stack" id="flipT"><thead><tr><th>Item</th><th class="num">Buy</th><th class="num">Sell</th><th class="num">Profit</th><th class="num">Margin</th><th>Sells there</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tCraft" role="tabpanel" hidden>
     <div class="crafthead"><div class="seg" id="craftMode" role="group" aria-label="Which recipes"><button class="ghost" data-m="known" aria-pressed="true">Known<span class="badge" id="nKnown">0</span></button><button class="ghost" data-m="learn">Learnable<span class="badge" id="nLearn">0</span></button></div>
@@ -227,7 +229,7 @@ function saveSet(){local('gp-set',S.set)}
 function pickPrices(){const u=S.umbral,a=S.scan;S.prices=(u&&a)?(a.at>u.at?a:u):(u||a||null);render()}
 function setScan(p){S.scan=p;local('gp-scan',p);pickPrices();recordScanDaily(p.hist,careIds())}
 /* ---- Umbral Market (EU PvP, Horde) ---- */
-async function loadUmbral(){try{const[h,n]=await Promise.all([umbral('horde'),umbral('neutral',false).catch(()=>null)]);S.umbral=h;local('gp-umbral',h);if(n){S.neutral=n;local('gp-umbral-n',n)}pickPrices();recordPrices();return true}catch(e){sayErr('Couldn\'t reach Umbral Market ('+e.message+'). Showing the last prices this page saw.');return false}}
+async function loadUmbral(){try{const[h,n,a]=await Promise.all([umbral('horde'),umbral('neutral').catch(()=>null),umbral('alliance',false).catch(()=>null)]);S.umbral=h;local('gp-umbral',h);if(n){S.neutral=n;local('gp-umbral-n',n)}if(a){S.ally={};for(const id in a.items)S.ally[id]=a.items[id][0];local('gp-umbral-a',S.ally)}pickPrices();recordPrices();scanGrabs();return true}catch(e){sayErr('Couldn\'t reach Umbral Market ('+e.message+'). Showing the last prices this page saw.');return false}}
 /* ---- files ---- */
 async function readFile(file){const txt=new TextDecoder('latin1').decode(await file.arrayBuffer());
   if(txt.includes('AUCTIONATOR_PRICE_DATABASE')){if(file.lastModified&&file.lastModified===S.scanFileAt)return;S.scanFileAt=file.lastModified;say('Reading Auctionator prices…');await new Promise(r=>setTimeout(r,30));const P=parseLua(txt),L=P.AUCTIONATOR_PRICE_DATABASE||{};
@@ -318,12 +320,14 @@ function analyse(src=['bags','bank','mail']){
         acts.push({k:'Hold',id,now,avg,name,who:ch.name,n,why:block.html,worth});continue}}
     rows.push({id,name,who:ch.name,n,now,avg,sig,note,worth});
     // Spikes only count as "sell today" when the item actually sells: for slow ones, list a few and expect it to take days.
-    const thin=now&&['slow','rare'].includes(liquidity(id,now).k),sp=now>=avg*SPIKE;
+    // A jump that comes with the listings bought out (half or less of the usual count) is a price grab: the price is one buyer's relist
+    // and tends to drop back within hours, so it isn't a "sell today" spike or an alert.
+    const thin=now&&['slow','rare'].includes(liquidity(id,now).k),sp=now>=avg*SPIKE,bo=sp&&S.prices===S.umbral&&(boughtOut(S.umbral,id)||!!S.grabs?.g?.[id+'|h']);
     if(!kept&&sig==='Disenchant'){const mats=dv.parts.map(x=>`${Math.round(x.n*n*10)/10} ${meta(x.id).name}`).join(', '),who=ch.name,
         by=ENCH.includes(who)?'':ENCH.length?` · <span class="hold">mail it to ${esc(ENCH[0])}</span>`:` · <span class="vendor">needs an enchanter</span>`;
       acts.push({k:'Disenchant',id,now,avg,name,who,n,why:`≈${gh(deTot)} in ${esc(meta(dv.parts[0].id).name)}${dv.parts.length>1?' and more':''} vs ${gh(alt)} ${alt===vend?'from a vendor':'selling it'}${by}`,
         full:`Expected from ${n>1?n+' disenchants':'one disenchant'}: ${mats}. Mats priced at what they sell for after the AH cut.${ENCH.length?'':' None of your characters has Enchanting: trade it to an enchanter, or learn Enchanting on an alt (any skill level can disenchant on Forever).'}${note?' '+note+'.':''}`,worth:deTot})}
-    else if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n:sellN,spike:sp&&!thin,why:`${gh(now)} now vs ${gh(avg)} avg${costWhy}${sp?(thin?' · spike, but it <span class="hold">sells slowly</span>: list a few at a time':' · <b>spike, sell today</b>'):thin?' · <span class="hold">sells slowly</span>, expect it to take days':''}${fcWhy(id,sp?'spike':'sell')}`,worth});
+    else if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n:sellN,spike:sp&&!thin&&!bo,why:`${gh(now)} now vs ${gh(avg)} avg${costWhy}${bo?' · <span class="hold">price grab</span>: listings were bought out, list a few just under and expect it to fall back':sp?(thin?' · spike, but it <span class="hold">sells slowly</span>: list a few at a time':' · <b>spike, sell today</b>'):thin?' · <span class="hold">sells slowly</span>, expect it to take days':''}${fcWhy(id,sp?'spike':'sell')}`,worth});
     else if(!kept&&sig==='Vendor'&&vend>=1500)acts.push({k:'Vendor',id,name,who:ch.name,n:sellN,why:'Vendor pays more than the AH'+costWhy+(note?` · ${esc(note.replace(/, .*/,''))}`:''),full:note,worth});
     else if(sig==='Hold'&&worth>=5000)acts.push({k:'Hold',id,now,avg,name,who:ch.name,n,why:`${gh(now)} now vs ${gh(avg)} avg · <span class="wait">wait</span>${fcWhy(id,'hold')}`,worth})}
   rows.sort((a,b)=>b.worth-a.worth);acts.sort((a,b)=>(a.k==='Hold')-(b.k==='Hold')||b.worth-a.worth);
@@ -342,20 +346,21 @@ function priceCV(id){let pts=[];const h=S.umbral?.hist;
 // How actively an item sells on the Horde auction house, from Umbral Market: units sold a day, the share of listings that sell,
 // how many days of supply are already listed, and how steady the price has been. L runs 0 (never sells) to 1 (sells at once).
 const liqMemo={src:null,m:{}};
-function liquidity(id,price){if(liqMemo.src!==S.umbral){liqMemo.src=S.umbral;liqMemo.m={}}const key=id+'|'+(price||0);if(liqMemo.m[key])return liqMemo.m[key];return liqMemo.m[key]=liquidity0(id,price)}
+function liquidity(id,price,nt){if(liqMemo.src!==S.umbral||liqMemo.nsrc!==S.neutral){liqMemo.src=S.umbral;liqMemo.nsrc=S.neutral;liqMemo.m={}}const key=(nt?'n|':'')+id+'|'+(price||0);if(liqMemo.m[key])return liqMemo.m[key];return liqMemo.m[key]=liquidity0(id,price,nt)}
 // What you can expect to sell at. Busy items sell at today's price; for thin ones (gear, odd drops) listings often sit far above
 // the prices sales actually go through at, so blend toward Umbral's average sale price the fewer sell a day.
 function expectPrice(id,price){const u=S.umbral?.items?.[id];if(!price||!u||!u[6]||u[6]>=0.6*price)return price;const trust=Math.min(1,(u[4]||0)/20);return Math.round(Math.min(price,price*trust+u[6]*1.25*(1-trust)))}
-const liqTag=(id,price,sub=true)=>{const q=liquidity(id,price);return `<span class="tag liq-${q.k}" title="${esc([q.txt,...q.flags].join('\n'))}">${LIQ[q.k]}</span>${sub&&q.flags.length?`<span class="flag">${esc(q.flags[0])}</span>`:''}`};
+const liqTag=(id,price,sub=true,nt=false)=>{const q=liquidity(id,price,nt);return `<span class="tag liq-${q.k}" title="${esc([q.txt,...q.flags].join('\n'))}">${LIQ[q.k]}</span>${sub&&q.flags.length?`<span class="flag">${esc(q.flags[0])}</span>`:''}`};
 const fmtSpd=v=>v<10?String(Math.round(v*10)/10):Math.round(v).toLocaleString('en-US');
 const liqSub=(id,price)=>{if(!price)return '';const q=liquidity(id,price);return `<span class="sub liq-${q.k}" title="${esc([q.txt,...q.flags].join('\n'))}">${LIQ[q.k]}${q.spd!=null?` · ≈${fmtSpd(q.spd)} sold a day`:''}</span>`};
 const liqShort=(id,price)=>{if(!price)return '';const q=liquidity(id,price);return `<span class="sub liq-${q.k}" style="white-space:nowrap" title="${esc([q.txt,...q.flags].join('\n'))}">${LIQ[q.k]}${q.spd!=null?` · ${fmtSpd(q.spd)}/day`:''}</span>`};
-function liquidity0(id,price){const u=S.umbral?.items?.[id];
+// nt: the neutral (Goblin) house instead of Horde. Its 14-day price swing isn't loaded, so that check is skipped there.
+function liquidity0(id,price,nt){const u=(nt?S.neutral:S.umbral)?.items?.[id];
   if(!u||u[4]==null)return {k:'unknown',L:0.2,txt:u?`${(u[2]||0).toLocaleString('en-US')} listed, no sales data`:'Not listed on Umbral Market',flags:[]};
   const spd=u[4]||0,rate=u[5]||0,listed=u[2]||0,supply=spd>0?listed/spd:Infinity,flags=[];
   let L=0.6*Math.min(1,rate/0.8)+0.4*Math.min(1,spd/3);
   if(supply>20){L*=0.35;flags.push(supply>99?'Over 99 days of supply already listed':`${Math.round(supply)} days of supply already listed`)}else if(supply>7){L*=0.6;flags.push(`${Math.round(supply)} days of supply already listed`)}
-  const cv=priceCV(id);if(cv!=null&&cv>0.3){L*=0.7;flags.push(`Price swings ±${Math.round(cv*100)}% day to day`)}
+  const cv=nt?null:priceCV(id);if(cv!=null&&cv>0.3){L*=0.7;flags.push(`Price swings ±${Math.round(cv*100)}% day to day`)}
   if(u[6]&&price&&u[6]<0.6*price){L*=0.7;flags.push(`Sales usually go through nearer ${g(u[6])}`)}
   const k=L>=0.55?'fast':L>=0.3?'steady':L>=0.12?'slow':'rare';
   return {k,L,spd,rate,listed,flags,txt:`≈${spd<10?(Math.round(spd*10)/10):Math.round(spd).toLocaleString('en-US')} sold a day · ${Math.round(rate*100)}% of listings sell · ${listed.toLocaleString('en-US')} listed`}}
@@ -450,6 +455,77 @@ function craftFilterBar(profs){const key=profs.join('|'),old=document.querySelec
 $('craftMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;craftMode=b.dataset.m;local('gp-craft-mode',craftMode);renderCraft()};
 
 /* ---- render ---- */
+/* ---- Goblin AH flips, both ways, and price grabs ----
+   A price grab: someone buys out the cheap listings on one house and relists high. Umbral's hourly history shows it as the number
+   listed collapsing while the cheapest price jumps. The neutral (Goblin) house takes 15% of the sale, Horde 5%.
+   Bait-proofing: a flip's profit is always counted at the lower of today's price and the 5-day average on the house you sell on
+   (and, on the Goblin AH, never above what Alliance asks, since Alliance buyers can shop at home). A grab only adds upside on top.
+   A grab is only reported when the market is real (10+ listed before, the item sells across the realm), the new price has held
+   for 3+ hourly scans, and more than two listings sit at it. Umbral doesn't say who posted a listing, so a one-seller wall is
+   judged from the listing count. Umbral's sales numbers cover the whole realm, not one house. */
+const NCUT=0.15,GRAB_UP=1.4,GRAB_HOLD=1.25,GRAB_QTY=0.5,GRAB_SCAN=60,GRAB_MINQ=10,GRAB_HELD=3;
+// Typical number listed over the last 5 days (daily history), for spotting a buyout without the hourly lookup.
+function typQty(src,id){const h=src?.hist;if(!h?.items?.[id])return null;const iQ=h.fields.indexOf('qty');if(iQ<0)return null;return median(h.items[id].slice(-6,-1).map(v=>v&&v[iQ]))}
+// Today's listings look bought out: half or less of the usual count, with the price up.
+function boughtOut(src,id){const u=src?.items?.[id],t=typQty(src,id);return !!(u&&t&&t>=GRAB_MINQ&&(u[2]||0)<=t*GRAB_QTY&&u[1]&&u[0]>=u[1]*GRAB_UP)}
+// pts: [ts, cheapest, market, listed] hourly. Looks for a jump in the last 3 days: price 40%+ over the 3 days before it, with the
+// number listed down to half its usual level in the 6 hours up to it.
+function findGrab(pts,now){pts=pts.filter(p=>p[1]>0).sort((a,b)=>a[0]-b[0]);const HR=3600;if(pts.length<24)return null;
+  for(let j=0;j<pts.length;j++){const t=pts[j][0];if(t<now-72*HR)continue;
+    const pre=pts.filter(p=>p[0]<t&&p[0]>=t-72*HR);if(pre.length<12)continue;
+    const bP=median(pre.map(p=>p[1])),bQ=median(pre.map(p=>p[3]||0));if(!bP||!bQ||pts[j][1]<bP*GRAB_UP)continue;
+    const lowQ=Math.min(...pts.filter(p=>p[0]>=t-6*HR&&p[0]<=t).map(p=>p[3]||0));if(lowQ>bQ*GRAB_QTY)continue;
+    const last=pts[pts.length-1];let held=0;for(let k=pts.length-1;k>=j&&pts[k][1]>=bP*GRAB_HOLD;k--)held++;
+    const g={at:t,before:bP,beforeQ:Math.round(bQ),lowQ,peak:Math.max(...pts.slice(j).map(p=>p[1])),now:last[1],nowQ:last[3]||0,held,
+      active:last[1]>=bP*GRAB_HOLD&&last[0]>=now-6*HR};
+    g.bait=g.beforeQ<GRAB_MINQ?'Thin market: only '+g.beforeQ+' were listed before':held<GRAB_HELD?`Only ${held} hour${held>1?'s':''} old: wait to see if it holds`:g.nowQ<=2?`Only ${g.nowQ} listing${g.nowQ>1?'s':''} at the new price: one seller's ask, not a market`:'';
+    return g}
+  return null}
+// Does the item actually sell (realm-wide numbers from Umbral)?
+const trades=id=>{const u=S.umbral?.items?.[id];return !!(u&&(u[4]||0)>=3&&(u[5]||0)>=0.15)};
+const allyP=id=>S.ally?.[id]||null;
+// What you can count on getting for one unit on the Goblin AH: today's cheapest, its 5-day average, and Alliance's price.
+function neutralSell(id){const n=S.neutral?.items?.[id];if(!n||!n[0])return null;let v=n[1]?Math.min(n[0],n[1]):n[0];const a=allyP(id);if(a)v=Math.min(v,a);return v}
+// Every flip worth doing at bait-proof prices. dir 'n2h': buy on the Goblin AH, sell on Horde; 'h2n': the other way.
+function flipList(){const P=S.prices?.items||{},N=S.neutral?.items||{},G=S.grabs?.g||{},out=[];
+  for(const id in N){const h=P[id],n=N[id];if(!n[0])continue;
+    if(h&&h[1]){const list=Math.min(h[0],h[1]),sell=expectPrice(id,list)*(1-CUT),pr=sell-n[0];
+      if(pr>=FLIP_MIN&&pr>=n[0]*FLIP_MARGIN)out.push({id,dir:'n2h',buy:n[0],sell,list,pr,nq:n[2]||0,hq:h[2]||0,L:liquidity(id,list).L,grab:G[id+'|h']||null,cut:CUT,now:h[0]})}
+    if(h&&h[0]){const list=neutralSell(id),sell=list*(1-NCUT),pr=sell-h[0];
+      if(pr>=FLIP_MIN&&pr>=h[0]*FLIP_MARGIN)out.push({id,dir:'h2n',buy:h[0],sell,list,pr,nq:n[2]||0,hq:h[2]||0,L:liquidity(id,list,true).L,grab:G[id+'|n']||null,cut:NCUT,now:n[0]})}}
+  for(const f of out){const g=f.grab;if(!g||!g.active||g.bait)f.grab=null;else f.up=g.now*(1-f.cut)-f.buy}
+  // Best first: profit weighted by how actively the item sells.
+  return out.sort((a,b)=>b.pr*b.L-a.pr*a.L)}
+const heldAll=()=>{const o={};for(const ch of Object.values(S.chars))for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))o[k]=(o[k]||0)+v;return o};
+// Checks the hourly history (about 60 lookups, cached an hour) for the items that matter, then redraws:
+// the house each top flip sells into, what you hold, and items on either house priced 40%+ over their 5-day average.
+let grabBusy=false;
+async function scanGrabs(){if(grabBusy||!S.neutral||!S.umbral)return;grabBusy=true;
+  try{const Hh=S.umbral.house||113,Nh=S.neutral.house||116,now=Date.now()/1000,jobs=new Map(),g={};let fails=0;
+    const add=(id,w)=>{const k=id+'|'+w;if(jobs.size<GRAB_SCAN&&!jobs.has(k))jobs.set(k,{id:String(id),w})};
+    for(const f of flipList().slice(0,25))add(f.id,f.dir==='n2h'?'h':'n');
+    const U=S.umbral.items,N=S.neutral.items,held=heldAll();
+    Object.keys(held).filter(id=>U[id]?.[0]).sort((a,b)=>U[b][0]*held[b]-U[a][0]*held[a]).slice(0,15).forEach(id=>add(id,'h'));
+    const outs=(src,w)=>Object.keys(src.items).filter(id=>trades(id)&&src.items[id][1]&&src.items[id][0]>=src.items[id][1]*GRAB_UP).sort((a,b)=>(src.items[b][0]-src.items[b][1])-(src.items[a][0]-src.items[a][1])).slice(0,10).forEach(id=>add(id,w));
+    outs(S.umbral,'h');outs(S.neutral,'n');
+    const list=[...jobs.values()];
+    for(let i=0;i<list.length;i+=6)await Promise.all(list.slice(i,i+6).map(async j=>{
+      try{const r=findGrab(await umbralItemHistory(j.id,j.w==='h'?Hh:Nh,'7d'),now);if(r&&r.active){if(!r.bait&&!trades(j.id))r.bait='Hardly sells across the realm';g[j.id+'|'+j.w]=r}}catch(e){fails++}}));
+    S.grabs={g,at:now,n:list.length,fails};render()}finally{grabBusy=false}}
+const hoursAgo=t=>{const s=Date.now()/1000-t;if(s<1800)return 'just now';const h=Math.round(s/3600);return h<48?h+'h ago':Math.round(h/24)+' days ago'};
+// What to do about one grab. w: 'h' Horde, 'n' Goblin AH.
+function grabAdvice(id,w,r,held){const P=S.prices?.items||{},N=S.neutral?.items||{},h0=P[id]?.[0],n0=N[id]?.[0],a0=allyP(id),under=Math.floor(r.now*0.99);
+  const crafts=Object.values(S.chars).some(c=>Object.values(c.recipes||{}).some(p=>(p.known||[]).some(x=>String(x[1])===String(id))));
+  if(w==='h'){if(held)return {k:'sell',t:`Sell your ${held}: list just under ${g(under)} while it holds`};
+    if(n0&&under*(1-CUT)-n0>=FLIP_MIN)return {k:'flip',t:`Buy on the Goblin AH at ${g(n0)} and relist just under ${g(under)}: ≈${g(under*(1-CUT)-n0)} each while it holds, ${g(r.before*(1-CUT)-n0)} if it falls back`};
+    if(crafts)return {k:'craft',t:`You can craft it: make a few and list just under ${g(under)}`};
+    return {k:'watch',t:'Nothing to do unless you have some'}}
+  const cheaper=[h0&&h0<r.now?`Horde ${g(h0)}`:'',a0&&a0<r.now?`Alliance ${g(a0)}`:''].filter(Boolean);
+  if(a0&&a0<r.now*0.85)return {k:'risky',t:`Risky: Alliance sells it for ${g(a0)}, so few buyers will pay this on the Goblin AH${held?`. If you list some of your ${held}, keep it to a few`:''}`};
+  if(held)return {k:'sell',t:`List a few of your ${held} just under ${g(under)} (15% cut)${cheaper.length?`; cheaper on ${cheaper.join(', ')}`:''}`};
+  if(h0&&under*(1-NCUT)-h0>=FLIP_MIN)return {k:'flip',t:`Buy on Horde at ${g(h0)} and list on the Goblin AH just under ${g(under)}: ≈${g(under*(1-NCUT)-h0)} each while it holds, ${g(r.before*(1-NCUT)-h0)} if it falls back`};
+  if(crafts)return {k:'craft',t:`You can craft it: make a few and list just under ${g(under)} on the Goblin AH`};
+  return {k:'watch',t:'Nothing to do unless you have some'}}
 function render(){
   const main=S.chars[S.set.main];const A=analyse();const sameSrc=t=>fSources(t).length===3;const Aact=sameSrc('tAct')?A:analyse(fSources('tAct')),Ahold=sameSrc('tHold')?A:analyse(fSources('tHold'));
   // identity: name, then "Level 40 Orc Warrior" (class in its game colour), then how fresh inventory and prices are
@@ -495,14 +571,21 @@ function render(){
   const holds=Ahold.rows.filter(r=>(!holdWho||r.who===holdWho)&&fText('tHold',r.name)&&fChip('tHold','type',itemType(r.id)));
   updateFilters('tHold',{shown:holds.length,total:Ahold.rows.length,names:holdNames,present:new Set(Ahold.rows.map(r=>itemType(r.id)))});
   tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}${r.sig!=='Vendor'&&r.sig!=='Keep'?liqSub(r.id,r.now):''}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor':'vendor',Disenchant:'de'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${!fSources('tHold').length?'Bags, bank and mail are all switched off. Turn one on to see items.':Ahold.rows.length||A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
-  // neutral -> Horde flips
-  const N=S.neutral?.items||{},flips=[];for(const id in N){const h=P[id],n=N[id];if(!h||!h[1]||!n[0])continue;const list=Math.min(h[0],h[1]),sell=expectPrice(id,list)*(1-CUT),pr=sell-n[0];
-    if(pr>=FLIP_MIN&&pr>=n[0]*FLIP_MARGIN)flips.push({id,buy:n[0],sell,list,pr,nq:n[2]||0,hq:h[2]||0,L:liquidity(id,list).L})}
-  // Best first: profit weighted by how actively the item sells on the Horde side.
-  flips.sort((a,b)=>b.pr*b.L-a.pr*a.L);$('nFlip').textContent=flips.length;
-  const flipsF=flips.filter(f=>fText('tFlip',meta(f.id).name)&&fChip('tFlip','type',itemType(f.id)));
+  // Goblin AH flips, both directions, with price grabs flagged
+  const flips=flipList();
+  $('nFlip').textContent=flips.length;
+  const DIRS={n2h:'Goblin → Horde',h2n:'Horde → Goblin'},HS={n2h:['Goblin','Horde'],h2n:['Horde','Goblin']},HN={h:'Horde',n:'Goblin AH'};
+  const flipsF=flips.filter(f=>fText('tFlip',meta(f.id).name)&&fChip('tFlip','dir',DIRS[f.dir])&&fChip('tFlip','type',itemType(f.id)));
   updateFilters('tFlip',{shown:Math.min(150,flipsF.length),total:flips.length,present:new Set(flips.map(f=>itemType(f.id)))});
-  tb('flipT').innerHTML=flipsF.slice(0,150).map(f=>`<tr><td>${itemLink(f.id,meta(f.id).name||'Item '+f.id)}<span class="sub">${f.nq.toLocaleString('en-US')} neutral · ${f.hq.toLocaleString('en-US')} on Horde</span></td><td class="num">${gh(f.buy)}</td><td class="num">${gh(f.sell)}</td><td class="num sell">${gh(f.pr)}</td><td class="num sell">+${Math.round(f.pr/f.buy*100)}%</td><td>${liqTag(f.id,f.list)}</td></tr>`).join('')||`<tr><td colspan="6" class="mut">${flips.length?'Nothing matches these filters.':S.neutral?'No flips worth it right now.':'Loading neutral prices…'}</td></tr>`;
+  {const gs=S.grabs,all=gs?Object.entries(gs.g).map(([k,r])=>{const[id,w]=k.split('|');return {id,w,r}}):[],real=all.filter(x=>!x.r.bait),baits=all.filter(x=>x.r.bait),hv=heldAll();
+    const tip=x=>`${HN[x.w]}: listed fell from about ${x.r.beforeQ.toLocaleString('en-US')} to ${x.r.lowQ.toLocaleString('en-US')} and the cheapest price jumped from ${g(x.r.before)} to ${g(x.r.peak)}, ${hoursAgo(x.r.at)}. Held for ${x.r.held} hourly scans. Now ${g(x.r.now)} with ${x.r.nowQ.toLocaleString('en-US')} listed.`;
+    real.sort((a,b)=>(b.r.now-b.r.before)*(hv[b.id]||1)-(a.r.now-a.r.before)*(hv[a.id]||1));
+    $('grabNote').innerHTML=!gs?'Checking the hourly history for price grabs…':`${real.length?`<b>${real.length} price grab${real.length>1?'s':''} right now.</b> Someone bought out the cheap listings and relisted high. Other sellers usually undercut within hours, so act soon or not at all.`:'No price grabs right now.'} <span class="mut">Checked ${gs.n} items ${hoursAgo(gs.at)}${baits.length?`, ignored ${baits.length} that look${baits.length>1?'':'s'} like bait`:''}${gs.fails?`, ${gs.fails} couldn't be checked`:''}.</span>`;
+    $('grabT').hidden=!real.length&&!baits.length;
+    tb('grabT').innerHTML=real.map(x=>{const a=grabAdvice(x.id,x.w,x.r,hv[x.id]);return `<tr><td>${itemLink(x.id,meta(x.id).name||'Item '+x.id)}<span class="sub">${HN[x.w]} · ${hoursAgo(x.r.at)}</span></td><td class="num" title="${esc(tip(x))}">${gh(x.r.before)}<span class="sub">before</span></td><td class="num" title="${esc(tip(x))}">${gh(x.r.now)}<span class="sub">+${Math.round((x.r.now/x.r.before-1)*100)}%</span></td><td class="num">${x.r.beforeQ.toLocaleString('en-US')} → ${x.r.nowQ.toLocaleString('en-US')}<span class="sub">listed</span></td><td class="g-${a.k}">${esc(a.t)}</td></tr>`}).join('')
+      +(baits.length?`<tr><td colspan="5"><details class="baits"><summary>Ignored as likely bait (${baits.length})</summary>${baits.map(x=>`<div>${itemLink(x.id,meta(x.id).name||'Item '+x.id)} <span class="mut">on ${HN[x.w]}, ${g(x.r.before)} → ${g(x.r.now)}: ${esc(x.r.bait)}</span></div>`).join('')}</details></td></tr>`:'')}
+  tb('flipT').innerHTML=flipsF.slice(0,150).map(f=>{const[from,to]=HS[f.dir],gr=f.grab,hh=held[f.id];
+    return `<tr${gr?' class="grabrow"':''}><td>${itemLink(f.id,meta(f.id).name||'Item '+f.id)}<span class="sub">${DIRS[f.dir]} · ${f.nq.toLocaleString('en-US')} on Goblin · ${f.hq.toLocaleString('en-US')} on Horde${hh?` · <b>you hold ${hh}</b>`:''}</span>${gr?`<span class="sub"><span class="tag grab">Price grab</span> on ${to}, ${hoursAgo(gr.at)}: up to ${gh(f.up)} each while it holds</span>`:''}</td><td class="num">${gh(f.buy)}<span class="sub">${from}</span></td><td class="num" title="${esc(`Counted at the lower of today's ${to} price (${g(f.now)}) and its 5-day average${f.dir==='h2n'?', and no higher than Alliance asks':''}, after the ${Math.round(f.cut*100)}% cut`)}">${gh(f.sell)}<span class="sub">${to}, after ${Math.round(f.cut*100)}%</span></td><td class="num sell">${gh(f.pr)}</td><td class="num sell">+${Math.round(f.pr/f.buy*100)}%</td><td>${liqTag(f.id,f.list,true,f.dir==='h2n')}</td></tr>`}).join('')||`<tr><td colspan="6" class="mut">${flips.length?'Nothing matches these filters.':S.neutral?'No flips worth it right now.':'Loading neutral prices…'}</td></tr>`;
   renderCraft();
   const all=Object.keys(S.chars).sort();$('mainSel').innerHTML=all.map(n=>`<option ${n===S.set.main?'selected':''}>${esc(n)}</option>`).join('')||'<option>No characters yet</option>';
   $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">None yet. Import a code on an alt.</div>';
@@ -677,7 +760,7 @@ showNotif();
   put('tAct',[{type:'q'},{type:'chips',k:'where',label:'Where',opts:['Bags','Bank','Mail']},{type:'who'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
   put('tGoods',[{type:'q'},{type:'chips',k:'cat',label:'Kind',opts:['Ore & stone','Herbs','Cloth & leather','Elementals','Gems']}]);
   put('tHold',[{type:'q'},{type:'chips',k:'where',label:'Where',opts:['Bags','Bank','Mail']},{type:'who'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
-  put('tFlip',[{type:'q'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
+  put('tFlip',[{type:'q'},{type:'chips',k:'dir',label:'Direction',opts:['Goblin → Horde','Horde → Goblin']},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
   put('tCraft',craftSpec([]))}
 $('mainSel').onchange=e=>{S.set.main=e.target.value;S.set.alts=S.set.alts.filter(a=>a!==S.set.main);saveSet();render()};
 $('alts').onchange=e=>{if(e.target.type!=='checkbox')return;S.set.alts=[...$('alts').querySelectorAll('input:checked')].map(x=>x.value);saveSet();render()};
@@ -692,7 +775,7 @@ $('keep').onchange=e=>{S.set.keep=e.target.value.split('\n').map(s=>s.trim()).fi
 
 /* ---- start ---- */
 S.set={...S.set,...(local('gp-set')||{})};
-if(!Array.isArray(S.set.goals)){S.set.goals=[{name:'Riding',gold:+S.set.ride||0},{name:'Dual spec',gold:+S.set.dual||0}].filter(x=>x.gold>0);saveSet()}S.chars=local('gp-chars')||{};for(const c of Object.values(S.chars)){c.sold=luaArr(c.sold);c.goldLog=luaArr(c.goldLog);c.costs=c.costs==null?null:normCosts(c.costs)}S.umbral=local('gp-umbral');S.neutral=local('gp-umbral-n');S.scan=local('gp-scan');
+if(!Array.isArray(S.set.goals)){S.set.goals=[{name:'Riding',gold:+S.set.ride||0},{name:'Dual spec',gold:+S.set.dual||0}].filter(x=>x.gold>0);saveSet()}S.chars=local('gp-chars')||{};for(const c of Object.values(S.chars)){c.sold=luaArr(c.sold);c.goldLog=luaArr(c.goldLog);c.costs=c.costs==null?null:normCosts(c.costs)}S.umbral=local('gp-umbral');S.neutral=local('gp-umbral-n');S.ally=local('gp-umbral-a');S.scan=local('gp-scan');
 if(!S.set.main&&Object.keys(S.chars).length)S.set.main=Object.keys(S.chars)[0];
 for(const ch of Object.values(S.chars))recordGold(ch);
 pickPrices();
