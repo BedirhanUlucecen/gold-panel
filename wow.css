@@ -243,3 +243,6 @@
 [data-skin=wow] .tabs .badge{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:21px;min-width:21px;padding:0 5px 1px;line-height:1;vertical-align:middle;position:relative;top:-1px}
 /* tooltips in Alegreya Sans (Bedo's pick) */
 [data-skin=wow] .tip,[data-skin=wow] .chipbtn.icon::after,[data-skin=wow] .iconbtn::after,[data-skin=wow] .thhelp::after,[data-skin=wow] .toast{font-family:'Alegreya Sans',sans-serif!important;font-size:14px}
+/* goal bar labels: crisp text with a soft shadow instead of a thick outline */
+[data-skin=wow] #purse text{stroke:none;paint-order:normal;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px rgb(0 0 0/.8));font-family:var(--wowfont);font-size:13px}
+[data-skin=wow] #purse text[fill="#b5a283"]{fill:#e0d4b8}
