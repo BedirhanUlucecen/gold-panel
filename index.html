@@ -6,7 +6,7 @@
 <title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="style.css?v=52">
 <link rel="stylesheet" href="wow.css?v=52">
 <link rel="stylesheet" href="ledger.css?v=9">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower|kalimdor|ekingdoms|orgarena|moltencore|stratholme|wailing|zulgurub|zulfarrak|maraudon|brd|goldrush|goblinmine|goldencity)$/.test(b.img||'forge'))d.dataset.bg=b.img||'forge';if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
@@ -93,6 +93,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <button role="tab" aria-selected="false" data-tab="tTrend" data-tip="Your gold over time and the best hours to sell"><img class="tabic" src="img/wow/tab-market.png" alt="">Market</button>
   </div>
   <section id="tAct" role="tabpanel">
+    <p class="mut costhint" id="costHint" hidden></p>
     <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Do</th><th>Item</th><th>Trend · Liquidity <span class="thhelp" tabindex="0" role="img" aria-label="14-day price trend and how fast it sells" data-tip="14-day price trend and how fast it sells">?</span></th><th>Who</th><th>Reason</th><th class="num">Value</th></tr></thead><tbody></tbody></table></div>
     <div class="panelfoot"><span class="sellsum" id="sellSum" hidden></span><button class="fclear" id="undoAll" hidden>Uncheck all</button></div>
   </section>
@@ -195,7 +196,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=33"></script>
+<script src="common.js?v=34"></script>
 <script src="charts.js?v=18"></script>
 <script src="forecast.js?v=1"></script>
 <script src="filters.js?v=22"></script>
@@ -305,6 +306,16 @@ function analyse(src=['bags','bank','mail']){
     if(kept)sig='Keep';else if(jg&&jg[0]!=='ok'){[sig,note]=jg;kept=true}
     else if(deOK){sig='Disenchant';note=jg?jg[1]:''}
     else{sig=where==='AH'?(avg?(now>=avg*SELL?'Sell':now<=avg*HOLD?'Hold':'Neutral'):'—'):'Vendor';note=jg?jg[1]:''}
+    // Never advise a sale without the purchase price (Bedo's rule). Gathered and looted items cost nothing;
+    // bought ones (KorksanLink 0.3.4 costs) only sell at or above what they cost after the cut.
+    const cb=costIdx()[id],bought=cb&&cb.left>0?Math.min(n,cb.left):0,own=n-bought;let costWhy='',block=null,sellN=n;
+    if(bought&&!kept&&(sig==='Sell'||sig==='Vendor')){const per=sig==='Sell'?ex*(1-CUT):m.vsell;
+      if(cb.unit==null)block={txt:`You bought ${bought>1?bought:'it'} but the price wasn't logged. Check what you paid before selling`,html:`you bought ${bought>1?bought:'it'} but the price wasn't logged: <span class="hold">check what you paid before selling</span>`};
+      else if(per<cb.unit)block={txt:`Below what you paid: ${g(cb.unit)} each, selling brings ${g(per)}`,html:`<span class="hold">below what you paid</span>: ${gh(cb.unit)} each, ${sig==='Sell'?'selling':'the vendor'} brings ${gh(per)}`};
+      else costWhy=` · paid ${gh(cb.unit)} each, <span class="sell">+${gh((per-cb.unit)*bought)}</span> profit`;
+      if(block&&own>0){sellN=own;worth=worth*own/n;costWhy=` · <b>only the ${own} you gathered</b>; the ${bought} bought: ${block.html}`;block=null}
+      else if(block){rows.push({id,name,who:ch.name,n,now,avg,sig:'Hold',note:block.txt,worth});
+        acts.push({k:'Hold',id,now,avg,name,who:ch.name,n,why:block.html,worth});continue}}
     rows.push({id,name,who:ch.name,n,now,avg,sig,note,worth});
     // Spikes only count as "sell today" when the item actually sells: for slow ones, list a few and expect it to take days.
     const thin=now&&['slow','rare'].includes(liquidity(id,now).k),sp=now>=avg*SPIKE;
@@ -312,8 +323,8 @@ function analyse(src=['bags','bank','mail']){
         by=ENCH.includes(who)?'':ENCH.length?` · <span class="hold">mail it to ${esc(ENCH[0])}</span>`:` · <span class="vendor">needs an enchanter</span>`;
       acts.push({k:'Disenchant',id,now,avg,name,who,n,why:`≈${gh(deTot)} in ${esc(meta(dv.parts[0].id).name)}${dv.parts.length>1?' and more':''} vs ${gh(alt)} ${alt===vend?'from a vendor':'selling it'}${by}`,
         full:`Expected from ${n>1?n+' disenchants':'one disenchant'}: ${mats}. Mats priced at what they sell for after the AH cut.${ENCH.length?'':' None of your characters has Enchanting: trade it to an enchanter, or learn Enchanting on an alt (any skill level can disenchant on Forever).'}${note?' '+note+'.':''}`,worth:deTot})}
-    else if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n,spike:sp&&!thin,why:`${gh(now)} now vs ${gh(avg)} avg${sp?(thin?' · spike, but it <span class="hold">sells slowly</span>: list a few at a time':' · <b>spike, sell today</b>'):thin?' · <span class="hold">sells slowly</span>, expect it to take days':''}${fcWhy(id,sp?'spike':'sell')}`,worth});
-    else if(!kept&&sig==='Vendor'&&vend>=1500)acts.push({k:'Vendor',id,name,who:ch.name,n,why:'Vendor pays more than the AH'+(note?` · ${esc(note.replace(/, .*/,''))}`:''),full:note,worth});
+    else if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n:sellN,spike:sp&&!thin,why:`${gh(now)} now vs ${gh(avg)} avg${costWhy}${sp?(thin?' · spike, but it <span class="hold">sells slowly</span>: list a few at a time':' · <b>spike, sell today</b>'):thin?' · <span class="hold">sells slowly</span>, expect it to take days':''}${fcWhy(id,sp?'spike':'sell')}`,worth});
+    else if(!kept&&sig==='Vendor'&&vend>=1500)acts.push({k:'Vendor',id,name,who:ch.name,n:sellN,why:'Vendor pays more than the AH'+costWhy+(note?` · ${esc(note.replace(/, .*/,''))}`:''),full:note,worth});
     else if(sig==='Hold'&&worth>=5000)acts.push({k:'Hold',id,now,avg,name,who:ch.name,n,why:`${gh(now)} now vs ${gh(avg)} avg · <span class="wait">wait</span>${fcWhy(id,'hold')}`,worth})}
   rows.sort((a,b)=>b.worth-a.worth);acts.sort((a,b)=>(a.k==='Hold')-(b.k==='Hold')||b.worth-a.worth);
   return {rows,acts};
@@ -429,6 +440,7 @@ function render(){
   $('cPrice').textContent=S.prices?`Prices ${ago(S.prices.at)}`:'Prices loading…';
   drawPurse(gold,sellNow);
   const alerts=A.acts.filter(a=>a.spike);
+  {const old=(main?[main,...S.set.alts.filter(a=>a!==main.name&&S.chars[a]).map(a=>S.chars[a])]:[]).filter(c=>c.costs==null).map(c=>c.name),h=$('costHint');h.hidden=!old.length;if(old.length)h.textContent=`${old.join(', ')}: this code doesn't say what you paid for items. Update KorksanLink to 0.3.4 and paste a new code. Until then, check what you paid before selling anything you bought.`}
   // header: class portrait with level, and the single best sale right now
   {const pp=$('pport'),cls=(main?.class||'').toLowerCase();pp.hidden=!main||!['druid','hunter','mage','paladin','priest','rogue','shaman','warlock','warrior'].includes(cls);
    if(!pp.hidden){const por=portraitOf(main);$('pportImg').src=por||`img/wow/class-${cls}.png`;$('pport').classList.toggle('race',!!por);$('pportImg').alt=cls[0].toUpperCase()+cls.slice(1);$('plvl').textContent=main.level||''}
@@ -501,6 +513,13 @@ function careIds(){const A=analyse(),ids=new Set();for(const r of A.rows.slice(0
   for(const s of allSales())if(s.id)ids.add(String(s.id));return [...ids]}
 function recordPrices(){const ids=careIds();if(S.umbral?.hist)recordUmbralDaily(S.umbral.hist,ids);if(S.umbral?.items)recordHourly(S.umbral.items,S.umbral.at,ids);if(S.scan?.hist)recordScanDaily(S.scan.hist,ids);render();renderTrends(true)}
 // Every recorded sale of every character: {at, id, name, qty, unit, who}
+// Purchase cost per item over all characters (KorksanLink 0.3.4+). left = bought and not sold since; unit = average paid (null when no buy had a price).
+let costMemo={k:null,m:{}};
+function costIdx(){const key=Object.keys(ITEMS).length+'|'+Object.values(S.chars).map(c=>c.name+':'+c.at).join('|');if(costMemo.k===key)return costMemo.m;const m={};
+  for(const ch of Object.values(S.chars))for(const r of ch.costs||[]){const id=String(r[0]||Object.keys(ch.names||{}).find(k=>ch.names[k]===r[1])||idByName(r[1])||'');if(!id)continue;
+    const o=m[id]||(m[id]={qty:0,paid:0,unk:0,sold:0,last:0});o.qty+=r[2];o.paid+=r[3];o.unk+=r[4];o.sold+=r[5];o.last=Math.max(o.last,r[6])}
+  for(const o of Object.values(m)){o.left=Math.max(0,o.qty+o.unk-o.sold);o.unit=o.qty?o.paid/o.qty:null}
+  costMemo={k:key,m};return m}
 let nameIdx=null;const idByName=n=>{if(!nameIdx){const e=Object.entries(ITEMS);if(!e.length)return null;nameIdx={};for(const[k,v]of e)if(!nameIdx[v[0]])nameIdx[v[0]]=k}return nameIdx[n]||null};
 function allSales(){const out=[];for(const ch of Object.values(S.chars))for(const s of ch.sold||[]){const id=s[2]?String(s[2]):Object.keys(ch.names||{}).find(k=>ch.names[k]===s[1])||idByName(s[1]);out.push({at:s[0],name:s[1],id,qty:s[3],unit:s[4],who:ch.name})}return out.sort((a,b)=>a.at-b.at)}
 
@@ -646,7 +665,7 @@ $('keep').onchange=e=>{S.set.keep=e.target.value.split('\n').map(s=>s.trim()).fi
 
 /* ---- start ---- */
 S.set={...S.set,...(local('gp-set')||{})};
-if(!Array.isArray(S.set.goals)){S.set.goals=[{name:'Riding',gold:+S.set.ride||0},{name:'Dual spec',gold:+S.set.dual||0}].filter(x=>x.gold>0);saveSet()}S.chars=local('gp-chars')||{};for(const c of Object.values(S.chars)){c.sold=luaArr(c.sold);c.goldLog=luaArr(c.goldLog)}S.umbral=local('gp-umbral');S.neutral=local('gp-umbral-n');S.scan=local('gp-scan');
+if(!Array.isArray(S.set.goals)){S.set.goals=[{name:'Riding',gold:+S.set.ride||0},{name:'Dual spec',gold:+S.set.dual||0}].filter(x=>x.gold>0);saveSet()}S.chars=local('gp-chars')||{};for(const c of Object.values(S.chars)){c.sold=luaArr(c.sold);c.goldLog=luaArr(c.goldLog);c.costs=c.costs==null?null:normCosts(c.costs)}S.umbral=local('gp-umbral');S.neutral=local('gp-umbral-n');S.scan=local('gp-scan');
 if(!S.set.main&&Object.keys(S.chars).length)S.set.main=Object.keys(S.chars)[0];
 for(const ch of Object.values(S.chars))recordGold(ch);
 pickPrices();

@@ -69,18 +69,31 @@ function idCounts(t){const o={};if(t&&t.items)for(const[k,v]of Object.entries(t.
 function fromKorksan(db){const s=db.snapshot||{},c=s.character||{};const gear={};for(const[sl,v]of Object.entries(s.gear||{}))if(v&&v.id)gear[sl]={id:v.id,name:utf8(v.name||''),ilvl:v.ilvl,sub:v.subType};
   const prof={};for(const p of Object.values(s.professions||{}))if(p&&p.name)prof[utf8(p.name)]=[p.level,p.max];
   return {name:utf8(c.name||'?'),class:c.class,race:c.race,sex:c.sex,level:c.level,gold:c.goldCopper,at:s.at||0,gear,professions:prof,bags:idCounts(db.bags),bank:idCounts(db.bank),mail:idCounts(db.mail),
-    goldLog:Object.values(db.goldLog||{}).map(p=>[p[1],p[2]]).filter(p=>p[0]&&p[1]!=null),sold:salesFromLedger(db.ledger),recipes:recipesFromDB(db.recipes),src:'save file'}}
+    goldLog:Object.values(db.goldLog||{}).map(p=>[p[1],p[2]]).filter(p=>p[0]&&p[1]!=null),sold:salesFromLedger(db.ledger),costs:costsFromLedger(db.ledger),recipes:recipesFromDB(db.recipes),src:'save file'}}
 /* Known recipes from KorksanLink's profession scan → {prof:{level,max,known:[[recipeID,itemID,makes,[[id,n]],name]]}} (same shape the export code carries since 0.3.2). */
 function recipesFromDB(rec){const out={};for(const[k,p]of Object.entries(rec||{})){if(!k||!p||!p.recipes)continue;
   out[utf8(k)]={level:p.level,max:p.max,date:p.date,known:Object.values(p.recipes).filter(r=>r&&r.learned!==false).map(r=>[r.recipeID||0,r.itemID||0,r.makes||1,Object.values(r.reagents||{}).filter(x=>x&&x.itemID).map(x=>[x.itemID,x.count||1]),utf8(r.name||'')])}}return out}
 /* Sales from KorksanLink's trade ledger → [[soldAt, name, id, qty, unit]]. Sale letters are logged when the mail is read, so the sale time is worked out from the letter's age. */
 function salesFromLedger(led){return Object.values(led||{}).filter(e=>e&&e.kind==='sold'&&(e.item||e.id)).map(e=>{const q=e.qty||1;return [(e.at||0)-Math.floor((e.approxDaysAgo||0)*86400),utf8(e.item||''),e.id||0,q,e.unit||(e.total?Math.round(e.total/q):0)]}).slice(-60)}
+/* What you paid for auction-house buys → [[id, name, qty with known price, copper paid, qty at unknown price, qty sold since first buy, last buy]].
+   Same as KorksanLink 0.3.4's Export.lua: a buy hook is dropped when an "Auction won" letter for the same item and count comes within 2 days. */
+function costsFromLedger(led){const L=Object.values(led||{}).filter(e=>e&&(e.item||e.id)),hooks=[],buys=[],ago=e=>(e.at||0)-Math.floor((e.approxDaysAgo||0)*86400),lc=x=>utf8(x||'').toLowerCase();
+  for(const e of L){const q=e.qty||null,paid=e.total||(e.unit&&q?e.unit*q:null);
+    if(e.kind==='bought'){const b={id:e.id||0,name:utf8(e.item||''),qty:q,paid,at:e.at||0};hooks.push(b);buys.push(b)}
+    else if(e.kind==='won'){const at=ago(e),b={id:e.id||0,name:utf8(e.item||''),qty:q,paid,at};const h=hooks.find(h=>!h.dup&&h.name&&lc(h.name)===lc(e.item)&&(!q||!h.qty||h.qty===q)&&Math.abs(h.at-at)<=172800);
+      if(h){h.dup=true;b.paid=b.paid||h.paid;b.qty=b.qty||h.qty;b.id=b.id||h.id}buys.push(b)}}
+  const rows={},order=[];for(const b of buys){if(b.dup)continue;const k=b.id?'i'+b.id:'n'+b.name.toLowerCase();let r=rows[k];if(!r){r=rows[k]={id:b.id,name:b.name,qty:0,paid:0,unk:0,sold:0,first:b.at,last:b.at};order.push(k)}
+    if(b.qty>0&&b.paid)r.qty+=b.qty,r.paid+=b.paid;else r.unk+=b.qty||1;r.first=Math.min(r.first,b.at);r.last=Math.max(r.last,b.at)}
+  for(const e of L)if(e.kind==='sold'){const r=(e.id&&rows['i'+e.id])||rows['n'+lc(e.item)]||order.map(k=>rows[k]).find(r=>r.name.toLowerCase()===lc(e.item));if(r&&ago(e)>=r.first)r.sold+=e.qty||1}
+  return order.map(k=>{const r=rows[k];return [r.id,r.name,r.qty,r.paid,r.unk,r.sold,r.last]})}
+// Purchase costs from an export code (0.3.4, v4+). Older codes don't carry them: null means "not known".
+const normCosts=c=>c==null?null:luaArr(c).map(r=>{r=luaArr(r);return [+r[0]||0,String(r[1]||''),+r[2]||0,+r[3]||0,+r[4]||0,+r[5]||0,+r[6]||0]});
 /* ---- export codes from the KorksanLink button (KLP1 = panel, KLD1 = duo) ---- */
 function decodeCode(code){const m=/^(KLP1|KLD1):([A-Za-z0-9+/=]+)$/.exec((code||'').trim());if(!m)throw new Error('That isn\'t a KorksanLink code: it should start with KLP1: or KLD1:.');return {kind:m[1],data:JSON.parse(utf8(atob(m[2])))}}
 // Lua's JSON writes an empty list as {} (and sometimes a list as {"1":..}): always hand back an array.
 const luaArr=x=>Array.isArray(x)?x:x&&typeof x==='object'?Object.values(x):[];
 function fromCode(code){const {kind,data:d}=decodeCode(code);if(kind==='KLD1')throw new Error('That is a duo code: it goes into the duo panel. Left-click the button in game for your panel code.');
-  return {name:d.name,class:d.class,race:d.race,sex:d.sex,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},goldLog:luaArr(d.goldLog),sold:luaArr(d.sold),recipes:normRecipes(d.recipes),src:'export code'}}
+  return {name:d.name,class:d.class,race:d.race,sex:d.sex,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},goldLog:luaArr(d.goldLog),sold:luaArr(d.sold),costs:(d.v||0)>=4?normCosts(d.costs??[]):null,recipes:normRecipes(d.recipes),src:'export code'}}
 // Lua's JSON writes an empty list as {}: turn every reagent list back into an array.
 function normRecipes(r){const out={};for(const[k,p]of Object.entries(r||{})){if(!p)continue;out[k]={level:p.level,max:p.max,date:p.date,known:Object.values(p.known||{}).map(x=>[x[0],x[1],x[2]||1,Object.values(x[3]||{}),x[4]||''])}}return out}
 /* ---- browser storage ---- */

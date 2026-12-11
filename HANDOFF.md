@@ -44,11 +44,11 @@ Game facts that matter everywhere: server **WoW: Forever**, EU, **PvP ruleset, H
 
 ### Cache tags: bump them
 
-`index.html` and `duo.html` load CSS/JS with `?v=N` tags. **When you change one of those files, bump its number in both HTML files**, or people (Bedo) keep the old copy. Current values (2026-12-11): `style.css?v=51` (duo.html still says 50), `wow.css?v=51`, `ledger.css?v=9`, `common.js?v=32`, `charts.js?v=18`, `forecast.js?v=1`, `filters.js?v=22`.
+`index.html` and `duo.html` load CSS/JS with `?v=N` tags. **When you change one of those files, bump its number in both HTML files**, or people (Bedo) keep the old copy. Current values (2026-12-11): `style.css?v=52` (duo.html still says 50), `wow.css?v=52`, `ledger.css?v=9`, `common.js?v=34`, `charts.js?v=18`, `forecast.js?v=1`, `filters.js?v=22`.
 
 ### Data sources
 
-**KorksanLink code** (main input). The user pastes a `KLP1:` code, or drops `KorksanLink.lua` / `Auctionator.lua` SavedVariables, or picks their `_forever_` folder once (Chrome/Edge File System Access). Code = `KLP1:` + base64(JSON). Export version 3 carries character, gold, gear, professions, bags/bank/mail, `goldLog` (last 150 gold points), `sold` (last 60 sales), `recipes` (`{prof:{level,max,known:[[recipeID,itemID,makes,[[reagentId,n]],name]]}}`). 0.3.3 also adds `race` and `sex` for the portrait.
+**KorksanLink code** (main input). The user pastes a `KLP1:` code, or drops `KorksanLink.lua` / `Auctionator.lua` SavedVariables, or picks their `_forever_` folder once (Chrome/Edge File System Access). Code = `KLP1:` + base64(JSON). Export version 3 carries character, gold, gear, professions, bags/bank/mail, `goldLog` (last 150 gold points), `sold` (last 60 sales), `recipes` (`{prof:{level,max,known:[[recipeID,itemID,makes,[[reagentId,n]],name]]}}`). 0.3.3 also adds `race` and `sex` for the portrait. Version 4 (0.3.4) adds `costs` = `[[itemId or 0, name, qty bought at a known price, copper paid, qty bought at an unknown price, qty sold since first buy, last buy time]]` from the trade ledger (`bought` hooks + `Auction won` letters, a hook dropped when a letter for the same item and count comes within 2 days). Older codes give `costs: null` (unknown). Empty Lua lists arrive as `{}`: always go through `luaArr()`.
 
 **Umbral Market API** (live prices). Base `https://umbralmarket.com/api/forever/v1`. The site **must** show a "Data by Umbral Market" link (it does, in the footer). Endpoints in use:
 - `/houses?region=eu` → `sets[]`; pick `ruleset==='pvp'`, then `houses.horde` / `houses.neutral`.
@@ -91,6 +91,7 @@ Quirks:
 - **Market**: gold over time, best hours to sell, price forecasts, trends.
 
 Feature notes:
+- **Purchase cost rule** (Bedo's rule: never advise a sale without knowing the purchase price): `costIdx()` in index.html pools `costs` over all characters; `left` = bought minus sold since. In `analyse()`, a Sell/Vendor on bought stock shows the profit vs what was paid, turns into Hold when it would sell below cost or the price wasn't logged, and sells only the gathered part when the stack is mixed. Gathered/looted items cost nothing. An old code (no `costs`) shows a hint on To-Do asking for KorksanLink 0.3.4.
 - **Liquidity** (site-wide): `liquidity()` labels each item Sells fast / Steady / Slow / Rarely sells from sale rate, sold per day, days of supply listed, 14-day price swing (CV) and the avg-sale gap. A spike on a slow seller never triggers "sell today". `expectPrice()` is what one unit realistically brings after the cut and a slow-seller haircut.
 - **Disenchant**: To-Do shows a purple "Disenchant" action when expected mats are worth ≥1.15× and ≥10s more than selling (liquidity-adjusted) or vendoring. On Forever any Enchanting skill can disenchant anything. BoP gear is skipped unless that character has Enchanting.
 - **Price forecasts** (`forecast.js`): one pooled 3-term regression in log prices (gap to 14-day median, 10-day slope, weekday effect) on Umbral's ~32-day house history, 1–3 days ahead. Each item is backtested on its last 10 days against "no change"; a forecast is only shown if it is ≥5% better. On real data: ~8% closer than no-change overall, wins on ~64% of items, but only ~6 of 30 gathered goods. Appears in To-Do reasons (`fcWhy()`), the item dialog (`fcStats()` + dashed chart line) and a card on Market.
@@ -102,10 +103,10 @@ Feature notes:
 
 ## 2. KorksanLink addon
 
-- Latest: **0.3.3** (`## Interface: 16001`, `SavedVariablesPerCharacter: KorksanLinkDB`, Author: Sinan). Bedo can send `KorksanLink-0.3.3.zip` (top folder `KorksanLink/`). It is not in this repo yet.
+- Latest: **0.3.4** (`## Interface: 16001`, `SavedVariablesPerCharacter: KorksanLinkDB`, Author: Sinan). Bedo can send `KorksanLink-0.3.4.zip` (top folder `KorksanLink/`). It is not in this repo yet.
 - Files: `KorksanLink.toc`, `KorksanLink.lua` (Sinan's snapshot code; `/klink`, `/korksanlink`, and `/rl` if no other addon owns it), `Export.lua` (added on Bedo's side).
-- `Export.lua`: an export button at the bottom right of the Game Menu (Escape). Left-click = `KLP1` code for your own panel, the other option = `KLD1` duo code. `EXPORT_VERSION = 3`. Also logs gold to `KorksanLinkDB.goldLog` (`{at, copper}` on `PLAYER_MONEY`, at most one point per 10 minutes). Profession windows trigger a full recipe scan (learned or not) into `KorksanLinkDB.recipes`. The wide "Save & Reload" button under the Game Menu is hidden (the corner icon does the same).
-- Version history: 0.3.1 gold log + sales in the code; 0.3.2 recipes in the code; 0.3.3 race + sex for the portrait.
+- `Export.lua`: an export button at the bottom right of the Game Menu (Escape). Left-click = `KLP1` code for your own panel, the other option = `KLD1` duo code. `EXPORT_VERSION = 4`. Also logs gold to `KorksanLinkDB.goldLog` (`{at, copper}` on `PLAYER_MONEY`, at most one point per 10 minutes). Profession windows trigger a full recipe scan (learned or not) into `KorksanLinkDB.recipes`. The wide "Save & Reload" button under the Game Menu is hidden (the corner icon does the same).
+- Version history: 0.3.1 gold log + sales in the code; 0.3.2 recipes in the code; 0.3.3 race + sex for the portrait; 0.3.4 purchase costs (`costs`).
 - Installs to `World of Warcraft\_forever_\Interface\AddOns\KorksanLink`. Saved data lands in `WTF\Account\<account>\<realm>\<character>\SavedVariables\KorksanLink.lua`.
 - **If you change the code format**, bump `EXPORT_VERSION` and keep `fromCode()` / `normRecipes()` in `common.js` reading older versions; people paste old codes.
 
