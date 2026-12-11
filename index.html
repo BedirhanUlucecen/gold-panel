@@ -6,7 +6,7 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 <link rel="stylesheet" href="wow.css?v=30">
 <link rel="stylesheet" href="ledger.css?v=2">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow'}catch(e){}</script>
@@ -69,12 +69,12 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 <div class="wrap layout">
 <main class="card">
   <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="tAct">To-Do<span class="badge" id="nAct">0</span></button>
-    <button role="tab" aria-selected="false" data-tab="tGoods">Gathering</button>
-    <button role="tab" aria-selected="false" data-tab="tHold">Inventory</button>
-    <button role="tab" aria-selected="false" data-tab="tFlip">Goblin AH<span class="badge" id="nFlip">0</span></button>
-    <button role="tab" aria-selected="false" data-tab="tCraft">Crafting<span class="badge" id="nCraft">0</span></button>
-    <button role="tab" aria-selected="false" data-tab="tTrend">Market</button>
+    <button role="tab" aria-selected="true" data-tab="tAct" data-tip="What to sell, vendor or keep from your bags, bank and mail today">To-Do<span class="badge" id="nAct">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="tGoods" data-tip="Today's prices for gathered goods against their 5-day average">Gathering</button>
+    <button role="tab" aria-selected="false" data-tab="tHold" data-tip="Everything you hold, with a price signal and what it's worth">Inventory</button>
+    <button role="tab" aria-selected="false" data-tab="tFlip" data-tip="Buy on the neutral auction house, resell on the Horde one">Goblin AH<span class="badge" id="nFlip">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="tCraft" data-tip="Recipes that make money at today's prices">Crafting<span class="badge" id="nCraft">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="tTrend" data-tip="Your gold over time and the best hours to sell">Market</button>
   </div>
   <section id="tAct" role="tabpanel">
     <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Action</th><th>Item</th><th>Trend · Liquidity <span class="thhelp" tabindex="0" role="img" aria-label="14-day price trend and how fast it sells" data-tip="14-day price trend and how fast it sells">?</span></th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
@@ -460,6 +460,12 @@ function renderGold(){const who=$('goldWho'),names=Object.keys(H.gold).filter(n=
   timeChart($('goldChart'),{label:'Gold over time',height:220,x0,x1:now,series:[{name:'Gold',pts:series,color:'var(--gold)',step:true,area:true}],refs:goal&&goal.v<hi*2.5?[goal]:[],
     tip:t=>{const p=[...pts].reverse().find(q=>q[0]<=t+1)||pts[0];return `<b>${esc(fmtWhen(p[0]))}</b><div>${gh(p[1])}</div>`}})}
 $('goldWho').onchange=renderGold;
+// Tab tooltips: one floating tip in the site's tooltip style, under the hovered tab
+{const tip=document.createElement('div');tip.className='tip tabtip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);let t;
+  const show=b=>{clearTimeout(t);t=setTimeout(()=>{tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.bottom+6)+'px'},250)};
+  const hide=()=>{clearTimeout(t);tip.hidden=true};
+  for(const b of document.querySelectorAll('.tabs [data-tip]')){b.addEventListener('mouseenter',()=>show(b));b.addEventListener('mouseleave',hide);b.addEventListener('focus',()=>show(b));b.addEventListener('blur',hide);b.addEventListener('click',hide)}}
+
 // tab counts of 0 hide their badge
 {const zero=()=>{for(const b of document.querySelectorAll('.tabs .badge'))b.toggleAttribute('data-zero',b.textContent.trim()==='0')};
   new MutationObserver(zero).observe(document.querySelector('main .tabs'),{subtree:true,childList:true,characterData:true});zero()}
