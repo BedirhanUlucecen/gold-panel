@@ -6,8 +6,8 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=34">
-<link rel="stylesheet" href="wow.css?v=26">
+<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="wow.css?v=28">
 <link rel="stylesheet" href="ledger.css?v=2">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow'}catch(e){}</script>
 <style>
@@ -468,7 +468,7 @@ $('goldWho').onchange=renderGold;
 function renderSideGold(){const box=$('sideGold'),sum=$('sideGoldSum'),name=S.set.main,pts=(H.gold[name]||[]);
   if(pts.length<2){box.innerHTML='';sum.textContent=pts.length?`One reading so far: ${g(pts[0][1])}. Each code you paste adds a point.`:'No gold readings yet. Each code you paste adds a point.';return}
   const now=Date.now()/1000,end=pts[pts.length-1],start=pts[0],d=end[1]-start[1];
-  timeChart(box,{label:'Gold over time',height:130,x0:start[0],x1:Math.max(now,end[0]),series:[{name:'Gold',pts,color:'var(--gold)',step:true,area:true}],
+  timeChart(box,{label:'Gold over time',height:200,x0:start[0],x1:Math.max(now,end[0]),series:[{name:'Gold',pts,color:'var(--gold)',step:true,area:true}],
     tip:t=>{const p=[...pts].reverse().find(q=>q[0]<=t+1)||pts[0];return `<b>${esc(fmtWhen(p[0]))}</b><div>${gh(p[1])}</div>`}});
   sum.innerHTML=`<span class="${d>=0?'sell':'hold'}">${d>=0?'+':'−'}${gh(Math.abs(d))}</span> since ${esc(fmtDay(start[0]))}`}
 new ResizeObserver(()=>renderSideGold()).observe($('goldCard'));
