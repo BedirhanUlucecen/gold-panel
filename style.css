@@ -176,3 +176,10 @@ th{white-space:nowrap}
 .chipbtn.icon .gicon{display:none}
 /* Bags/Bank/Mail tooltips open leftward so the last one isn't clipped by the panel edge */
 .ficons .chipbtn.icon::after{left:auto;right:0}
+/* keep the hidden switch input inside its label, so it can't stretch the page past a scrolled sidebar */
+.switch{position:relative}
+/* small "?" beside a column header, with a hover tip */
+.thhelp{position:relative;display:inline-grid;place-items:center;width:15px;height:15px;margin-left:4px;border:1px solid currentColor;border-radius:50%;font:600 10px/1 Inter,system-ui,sans-serif;vertical-align:1px;cursor:help;opacity:.75}
+.thhelp:hover,.thhelp:focus-visible{opacity:1}
+.thhelp::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:6;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:400 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;box-shadow:0 4px 12px rgb(0 0 0/.25);opacity:0;pointer-events:none;transition:opacity .12s .2s}
+.thhelp:hover::after,.thhelp:focus-visible::after{opacity:1}

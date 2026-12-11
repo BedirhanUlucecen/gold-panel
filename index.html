@@ -6,9 +6,9 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=32">
-<link rel="stylesheet" href="wow.css?v=22">
-<link rel="stylesheet" href="ledger.css?v=1">
+<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="wow.css?v=23">
+<link rel="stylesheet" href="ledger.css?v=2">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow'}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -39,7 +39,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 /* Narrower or portrait windows (e.g. a vertical 1440x2560 monitor): Update and Alerts sit side by side below the table, which gets the full width */
 @media(min-width:861px) and (max-width:1399px) and (min-height:900px),(min-width:861px) and (orientation:portrait){
   .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-  aside{order:1;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;align-items:stretch}
+  aside{order:1;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;align-items:stretch}
 }
 /* Do this now as a checklist: the Action tag is a button; done rows stay, dimmed, until the next import */
 .tag.donebtn{min-height:0;background:transparent;font:inherit;font-size:12px;font-weight:500;line-height:1.4;padding:1px 8px;cursor:pointer;border-radius:999px}
@@ -77,7 +77,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <button role="tab" aria-selected="false" data-tab="tTrend">Trends</button>
   </div>
   <section id="tAct" role="tabpanel">
-    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Action</th><th>Item</th><th title="14-day price trend and how fast it sells">Trend · Liquidity</th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Action</th><th>Item</th><th>Trend · Liquidity <span class="thhelp" tabindex="0" role="img" aria-label="14-day price trend and how fast it sells" data-tip="14-day price trend and how fast it sells">?</span></th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
     <div class="panelfoot"><span class="sellsum" id="sellSum" hidden></span><button class="fclear" id="undoAll" hidden>Uncheck all</button></div>
   </section>
   <section id="tGoods" role="tabpanel" hidden>
@@ -113,6 +113,11 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 </main>
 
 <aside>
+  <section class="card" id="goldCard">
+    <h2 style="font-size:17px;margin-bottom:6px">Gold over time</h2>
+    <div class="chartbox" id="sideGold"></div>
+    <p class="mut" id="sideGoldSum" style="margin:4px 0 0"></p>
+  </section>
   <section class="card">
     <h2 style="font-size:17px;margin-bottom:8px">Update</h2>
     <textarea id="paste" rows="2" placeholder="Paste the code from the Escape menu button" style="width:100%;font-size:13px;resize:vertical"></textarea>
@@ -350,7 +355,7 @@ function render(){
   drawPurse(gold,ride,dual,sellNow);
   const alerts=A.acts.filter(a=>a.spike);
   $('alert').style.display=alerts.length?'block':'none';$('alert').textContent=alerts.length?`Sell today: ${alerts.map(a=>a.name).join(', ')} spiked 22% or more over the average.`:'';
-  if(!$('tTrend').hidden)renderGold();
+  if(!$('tTrend').hidden)renderGold();renderSideGold();
   document.title=(alerts.length?`(${alerts.length}) `:'')+'Gold panel';$('nAct').textContent=A.acts.length;document.body.classList.toggle('solo',!S.set.alts.some(a=>S.chars[a]&&a!==S.set.main));notify(alerts);
   const tb=t=>$(t).tBodies[0],P0=S.prices?.items||{};
   const whoOf=(tab,names)=>{const w=fget(tab,'who');return w&&names.includes(w)?w:''};
@@ -455,6 +460,15 @@ function renderGold(){const who=$('goldWho'),names=Object.keys(H.gold).filter(n=
   timeChart($('goldChart'),{label:'Gold over time',height:220,x0,x1:now,series:[{name:'Gold',pts:series,color:'var(--gold)',step:true,area:true}],refs:goal&&goal.v<hi*2.5?[goal]:[],
     tip:t=>{const p=[...pts].reverse().find(q=>q[0]<=t+1)||pts[0];return `<b>${esc(fmtWhen(p[0]))}</b><div>${gh(p[1])}</div>`}})}
 $('goldWho').onchange=renderGold;
+// Sidebar: the main character's gold over time, small
+function renderSideGold(){const box=$('sideGold'),sum=$('sideGoldSum'),name=S.set.main,pts=(H.gold[name]||[]);
+  if(pts.length<2){box.innerHTML='';sum.textContent=pts.length?`One reading so far: ${g(pts[0][1])}. Each code you paste adds a point.`:'No gold readings yet. Each code you paste adds a point.';return}
+  const now=Date.now()/1000,end=pts[pts.length-1],start=pts[0],d=end[1]-start[1];
+  timeChart(box,{label:'Gold over time',height:130,x0:start[0],x1:Math.max(now,end[0]),series:[{name:'Gold',pts,color:'var(--gold)',step:true,area:true}],
+    tip:t=>{const p=[...pts].reverse().find(q=>q[0]<=t+1)||pts[0];return `<b>${esc(fmtWhen(p[0]))}</b><div>${gh(p[1])}</div>`}});
+  sum.innerHTML=`<span class="${d>=0?'sell':'hold'}">${d>=0?'+':'−'}${gh(Math.abs(d))}</span> since ${esc(fmtDay(start[0]))}`}
+new ResizeObserver(()=>renderSideGold()).observe($('goldCard'));
+
 $('goldRange').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;goldRange=+b.dataset.r;for(const x of $('goldRange').children)x.setAttribute('aria-pressed',x===b);renderGold()};
 
 // Main items: the six you hold the most worth of, plus the ones you sell most.

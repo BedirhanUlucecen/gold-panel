@@ -220,3 +220,5 @@
 [data-skin=wow] .chipbtn.icon .gicon{display:block;width:19px;height:19px}
 [data-skin=wow] .chipbtn.icon[aria-pressed=false] .gicon{filter:grayscale(1) brightness(.55)}
 
+[data-skin=wow] .thhelp{text-shadow:none}
+[data-skin=wow] .thhelp::after{background:rgb(9 9 19/.94) padding-box;color:#fff;border:5px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 10px stretch;border-radius:0;font-family:Inter,system-ui,sans-serif}
