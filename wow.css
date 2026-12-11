@@ -204,3 +204,14 @@
 [data-skin=wow] th.num{font-family:var(--wowfont)!important}
 /* gold total: the loot toast's dark plate with a gold rim (Bedo's pick) */
 [data-skin=wow] .big .money{border:8px solid transparent;border-image:url(img/wow/plate-loot.png) 8 fill / 8px stretch;background:none;padding:4px 12px 2px 10px}
+/* goal bar: the achievement window's progress bar (Bedo's pick), an HTML bar under the SVG labels */
+[data-skin=wow] #purse rect{fill:transparent!important;stroke:none!important}
+[data-skin=wow] .pbar{display:block;position:absolute;left:8px;right:8px;top:calc(50% - 11px);height:22px;background:rgb(0 0 0/.8)}
+[data-skin=wow] .pbar i{position:absolute;left:0;top:0;bottom:0}
+[data-skin=wow] .pbar .psell{width:var(--sell);background:url(img/wow/statusbar.png) 0 0/100% 100%,#6b4d00;background-blend-mode:multiply}
+[data-skin=wow] .pbar .phave{width:var(--have);background:url(img/wow/statusbar.png) 0 0/100% 100%,#ffc400;background-blend-mode:multiply}
+[data-skin=wow] .pbar::after{content:'';position:absolute;pointer-events:none;inset:-6px;border:6px solid transparent;border-image:url(img/wow/bar-ach.png) 8 7 7 7 / 6px stretch}
+/* Do this now: the Action tag is a silver game button with the action's colour; done shows a check */
+[data-skin=wow] .tag.donebtn{border:4px solid transparent;border-image:url(img/wow/button-silver-up.png) 7 fill / 4px stretch;border-radius:0;background:none;min-height:0;padding:0 7px;font-size:13px;text-shadow:0 1px 1px #000}
+[data-skin=wow] .tag.donebtn:active{border-image-source:url(img/wow/button-silver-down.png);padding:1px 6px 0 8px}
+[data-skin=wow] .tag.donebtn[aria-pressed=true]{color:#9d9d9d;filter:none}

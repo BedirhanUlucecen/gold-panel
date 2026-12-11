@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
 <link rel="stylesheet" href="style.css?v=29">
-<link rel="stylesheet" href="wow.css?v=20">
+<link rel="stylesheet" href="wow.css?v=21">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin='wow'}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -40,12 +40,11 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   aside{order:1;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;align-items:stretch}
 }
-/* Do this now as a checklist: crossed-out rows stay, dimmed and struck through, until the next import */
-#actT .donebox{margin:0 8px 0 0;vertical-align:middle;width:20px;height:20px;cursor:pointer;accent-color:var(--gold)}
-#actT tbody tr[data-done]{cursor:pointer}
-#actT tr.done>td{opacity:.42}
-#actT tr.done td:nth-child(2),#actT tr.done td.why{text-decoration:line-through;text-decoration-thickness:1.5px}
-#actT tr.done>td:first-child{opacity:1}#actT tr.done .tag{opacity:.42}
+/* Do this now as a checklist: the Action tag is a button; done rows stay, dimmed, until the next import */
+.tag.donebtn{min-height:0;background:transparent;font:inherit;font-size:12px;font-weight:500;line-height:1.4;padding:1px 8px;cursor:pointer;border-radius:999px}
+.tag.donebtn:hover{background:color-mix(in srgb,currentColor 16%,transparent)}
+.tag.donebtn[aria-pressed=true]{color:var(--mut);border-style:dashed}
+#actT tr.done>td{opacity:.4}#actT tr.done>td:first-child{opacity:.75}
 #actT td:first-child{white-space:nowrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -359,7 +358,7 @@ function render(){
   updateFilters('tAct',{shown:acts.length,total:Aact.acts.length,names:actNames,present:new Set(Aact.acts.map(a=>itemType(a.id)))});
   const DONE=new Set(local('gp-done')||[]);const dkey=a=>a.k+':'+a.id+':'+a.who;
   {const n=acts.filter(a=>DONE.has(dkey(a))).length,u=$('undoAll');u.hidden=!n;u.textContent=`Uncheck all (${n} done)`}
-  tb('actT').innerHTML=acts.length?acts.map(a=>{const k=dkey(a),d=DONE.has(k);return `<tr data-done="${esc(k)}"${d?' class="done"':''}><td><input type="checkbox" class="donebox" aria-label="Done: ${esc(a.k)} ${esc(a.name)}"${d?' checked':''}><span class="tag ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}">${a.k}</span></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}${a.k!=='Vendor'?liqShort(a.id,a.now??P0[a.id]?.[0]):''}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`}).join(''):`<tr><td colspan="6" class="mut">${Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
+  tb('actT').innerHTML=acts.length?acts.map(a=>{const k=dkey(a),d=DONE.has(k);return `<tr data-done="${esc(k)}"${d?' class="done"':''}><td><button type="button" class="tag donebtn ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}" aria-pressed="${d}" title="${d?'Done. Click to put it back on the list':'Click when done'}">${d?'✓ Done':a.k}</button></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}${a.k!=='Vendor'?liqShort(a.id,a.now??P0[a.id]?.[0]):''}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`}).join(''):`<tr><td colspan="6" class="mut">${Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
   const P=S.prices?.items||{};const held={};if(main)for(const ch of[main,...S.set.alts.map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
   const goodsAll=WATCH.filter(id=>P[id]),goods=goodsAll.filter(id=>fText('tGoods',meta(id).name)&&fChip('tGoods','cat',itemCat(id)));
   updateFilters('tGoods',{shown:goods.length,total:goodsAll.length,present:new Set(goodsAll.map(itemCat))});
@@ -481,8 +480,7 @@ new ResizeObserver(()=>{if(!$('tTrend').hidden)renderGold();if($('itemDlg').open
 
 /* ---- events ---- */
 {const toggle=tr=>{const k=tr.dataset.done,d=new Set(local('gp-done')||[]);d.has(k)?d.delete(k):d.add(k);local('gp-done',[...d]);render()};
-  $('actT').tBodies[0].addEventListener('click',e=>{const tr=e.target.closest('tr[data-done]');if(!tr)return;if(e.target.classList.contains('donebox')){toggle(tr);return}
-    if(e.target.closest('a,button,input,label,.itemlink')||getSelection().toString())return;toggle(tr)});
+  $('actT').tBodies[0].addEventListener('click',e=>{const tr=e.target.closest('tr[data-done]');if(!tr)return;if(e.target.closest('.donebtn'))toggle(tr)});
   $('undoAll').onclick=()=>{local('gp-done',[]);render()}}
 $('useCode').onclick=async()=>{try{await addChar(fromCode($('paste').value));$('paste').value=''}catch(e){sayErr(e.message)}};
 $('paste').addEventListener('paste',()=>setTimeout(()=>$('useCode').click(),50));

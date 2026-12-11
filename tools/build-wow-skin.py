@@ -74,4 +74,7 @@ from PIL import Image as _I
 t = load('LootFrame/LootToast.PNG').crop((585, 83, 818, 137)); W, H = t.size
 t.paste(t.crop((24, 6, 40, H - 5)).resize((W - 14, H - 11), _I.BILINEAR), (7, 6))
 save(t, 'plate-loot.png')
+# goal bar: the achievement progress bar frame, filled with the plain status bar texture tinted in CSS
+save(load('ACHIEVEMENTFRAME/UI-Achievement-ProgressBar-Border.PNG').crop((2, 2, 222, 23)), 'bar-ach.png')
+save(load('TARGETINGFRAME/UI-StatusBar.PNG'), 'statusbar.png')
 print('wrote', sorted(os.listdir(OUT)))
