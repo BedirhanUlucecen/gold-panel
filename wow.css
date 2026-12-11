@@ -6,18 +6,18 @@
    (#ffd100) with the black outline the game draws, in the game's Friz Quadrata. */
 /* The game's own font (Friz Quadrata TT, from FRIZQT__.TTF as shipped with WoW addons), used for all text in this look. */
 @font-face{font-family:'Friz Quadrata TT';src:url(fonts/frizqt.woff2) format('woff2');font-display:swap}
-/* Arial Narrow (ARIALN.TTF): the game's chat, number and long-text font. Used here for tables, notes and tooltips. */
+/* Arial Narrow (ARIALN.TTF): the game's chat, number and long-text font. Used here for prices, counts, small labels and tooltips. */
 @font-face{font-family:'WoW Arial Narrow';src:url(fonts/arialn.woff2) format('woff2');font-display:swap}
 
 :root[data-skin=wow]{color-scheme:dark;
   --bg:#0b0a09;--card:#14110d;--ink:#f2efe6;--mut:#a8a08c;--line:#3b352b;--gold:#ffd100;--band:transparent;--bandink:#f2efe6;
   --ok:#1eff00;--bad:#ff4a3d;--wowfont:'Friz Quadrata TT','Friz Quadrata',Georgia,serif;--wowtext:'WoW Arial Narrow','Arial Narrow',Arial,sans-serif;
   --outline:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
-[data-skin=wow] body{background:#050505 url(img/wow/marble.png);color:var(--ink);font-family:var(--wowtext);font-size:16px}
-/* Friz Quadrata for the interface itself (buttons, tabs, labels, column heads), as the game does; Arial Narrow for everything you read */
+[data-skin=wow] body{background:#050505 url(img/wow/marble.png);color:var(--ink);font-family:var(--wowfont);font-size:15px}
+/* Friz Quadrata for all text, as the game's windows do; Arial Narrow (the game's number font) only for prices, counts and small labels */
 [data-skin=wow] button,[data-skin=wow] .chipbtn,[data-skin=wow] .nav a,[data-skin=wow] th,[data-skin=wow] .tag,[data-skin=wow] .chip,[data-skin=wow] .who,[data-skin=wow] .switch,[data-skin=wow] label.mut{font-family:var(--wowfont)!important}
-[data-skin=wow] select,[data-skin=wow] input,[data-skin=wow] textarea,[data-skin=wow] .badge,[data-skin=wow] .tip,[data-skin=wow] .toast,[data-skin=wow] .chipbtn.icon::after,[data-skin=wow] .iconbtn::after,[data-skin=wow] #itemT .ext,[data-skin=wow] td,[data-skin=wow] .money,[data-skin=wow] .qty,[data-skin=wow] .nav .lookmenu button span{font-family:var(--wowtext)!important}
-[data-skin=wow] td{font-size:16px}[data-skin=wow] .mut,[data-skin=wow] .sub{font-size:14px}
+[data-skin=wow] select,[data-skin=wow] input,[data-skin=wow] textarea,[data-skin=wow] .badge,[data-skin=wow] .tip,[data-skin=wow] .toast,[data-skin=wow] .chipbtn.icon::after,[data-skin=wow] .iconbtn::after,[data-skin=wow] #itemT .ext,[data-skin=wow] .num,[data-skin=wow] .mut,[data-skin=wow] .sub,[data-skin=wow] .money,[data-skin=wow] .qty,[data-skin=wow] .nav .lookmenu button span{font-family:var(--wowtext)!important}
+[data-skin=wow] td{font-size:14px}[data-skin=wow] .mut,[data-skin=wow] .sub{font-size:14px}
 [data-skin=wow] .itemlink{font-size:15px;font-family:var(--wowfont)!important}
 [data-skin=wow] h1,[data-skin=wow] h2,[data-skin=wow] h3,[data-skin=wow] .brand,[data-skin=wow] .big,[data-skin=wow] .pname{font-family:var(--wowfont);font-weight:400;color:var(--gold);text-shadow:var(--outline);letter-spacing:.01em}
 [data-skin=wow] a{color:#ffd100}
