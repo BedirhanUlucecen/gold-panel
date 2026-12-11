@@ -81,9 +81,8 @@
 /* tables: game list rows, gold column headers */
 [data-skin=wow] th{background:#0f0d0a;color:var(--gold);font-family:var(--wowfont);font-weight:400;text-shadow:var(--outline);border-bottom:1px solid #5b5241}
 [data-skin=wow] td{border-bottom:1px solid rgb(255 255 255/.07)}
-/* row hover: one even tint across the whole row, gold edge on the left */
-[data-skin=wow] tbody tr:hover>td{background:rgb(255 209 0/.07)}
-[data-skin=wow] tbody tr:hover>td:first-child{box-shadow:inset 2px 0 0 rgb(255 209 0/.7)}
+/* row hover: the quest log's gold row highlight across the whole row, dimmed so the text stays readable */
+[data-skin=wow] tbody tr:hover{background:linear-gradient(rgb(9 9 19/.45),rgb(9 9 19/.45)),url(img/wow/hl-quest.png) center/100% 100% no-repeat}
 [data-skin=wow] .sell{color:#1eff00}[data-skin=wow] .hold{color:#ff4a3d}[data-skin=wow] .vendor{color:var(--gold)}
 [data-skin=wow] .tag{border-radius:2px;background:rgb(0 0 0/.5)}
 [data-skin=wow] .qty{background:#000;color:#fff;border:1px solid #3b352b}

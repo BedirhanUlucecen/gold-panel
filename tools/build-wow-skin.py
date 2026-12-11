@@ -69,5 +69,4 @@ def additive(p, name):
             px[x, y] = (0, 0, 0, 0) if m == 0 else (min(255, r * 255 // m), min(255, g * 255 // m), min(255, b * 255 // m), m * a // 255)
     save(im, name)
 additive('QUESTFRAME/UI-QuestTitleHighlight.PNG', 'hl-quest.png')
-additive('Buttons/UI-Listbox-Highlight2.PNG', 'hl-list.png')
 print('wrote', sorted(os.listdir(OUT)))
