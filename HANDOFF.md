@@ -44,7 +44,7 @@ Game facts that matter everywhere: server **WoW: Forever**, EU, **PvP ruleset, H
 
 ### Cache tags: bump them
 
-`index.html` and `duo.html` load CSS/JS with `?v=N` tags. **When you change one of those files, bump its number in both HTML files**, or people (Bedo) keep the old copy. Current values (2026-12-11): `style.css?v=52` (duo.html still says 50), `wow.css?v=52`, `ledger.css?v=9`, `common.js?v=34`, `charts.js?v=18`, `forecast.js?v=1`, `filters.js?v=22`.
+`index.html` and `duo.html` load CSS/JS with `?v=N` tags. **When you change one of those files, bump its number in both HTML files**, or people (Bedo) keep the old copy. Current values (2026-12-11): `style.css?v=52` (duo.html still says 50), `wow.css?v=52`, `ledger.css?v=9`, `common.js?v=35`, `charts.js?v=18`, `forecast.js?v=1`, `filters.js?v=22`.
 
 ### Data sources
 
