@@ -218,3 +218,14 @@ dialog.drawer .body{gap:0}
 .lookpick button::before{grid-row:auto}
 .goalrow input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .goalrow input[type=number]::-webkit-inner-spin-button,.goalrow input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* tab icons (in-game icons) and item-type chip silhouettes */
+.tabs button .tabic{width:20px;height:20px;margin-right:6px;vertical-align:-4px;border:1px solid #000;box-shadow:0 0 0 1px rgb(150 120 50/.7);border-radius:2px;flex:none}
+.tabs button{display:inline-flex;align-items:center}
+.gearbtn .gearic{display:none}
+.chipbtn .ftic{display:inline-block;width:15px;height:15px;margin-right:5px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--u) center/contain no-repeat;mask:var(--u) center/contain no-repeat}
+.chipbtn{display:inline-flex;align-items:center}
+/* narrow / vertical windows: smaller tab icons and tighter tabs so all six fit */
+@media(max-width:1300px){.tabs button .tabic{width:16px;height:16px;margin-right:4px}.tabs button{padding-left:9px;padding-right:9px}}
+@media(max-width:640px){.tabs button .tabic{margin-right:0;width:20px;height:20px}.tabs button{font-size:0!important;gap:3px;padding-left:7px!important;padding-right:7px!important}.tabs button .badge{font-size:11px!important}}
+#bgSet{display:none}
+@media(max-width:640px){.nav{flex-wrap:nowrap;gap:8px}.nav .brand img{display:none}}

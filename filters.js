@@ -9,6 +9,8 @@ function itemCat(id){const m=meta(id);if(GEMS.has(+id))return 'Gems';
   if(m.cls==='Weapon'||m.cls==='Armor')return 'Gear';if(m.cls==='Consumable')return 'Consumables';if(m.cls==='Recipe')return 'Recipes';return 'Other'}
 
 // Item type, the way the game groups items.
+// gold silhouettes on item-type chips (game-icons.net, CC BY 3.0: Lorc, Delapouite, Caro Asercion)
+const TYPEIC={Equipment:'equipment',Reagents:'reagents',Consumables:'consumables',Other:'other'};
 const TYPES=['Equipment','Reagents','Consumables','Recipes','Quest items','Containers','Other'];
 function itemType(id){const c=meta(id).cls;return c==='Weapon'||c==='Armor'?'Equipment':c==='Trade Goods'||c==='Reagent'?'Reagents':c==='Consumable'?'Consumables':c==='Recipe'?'Recipes':c==='Quest'?'Quest items':c==='Container'?'Containers':'Other'}
 const SRC={Bags:'bags',Bank:'bank',Mail:'mail'};
@@ -41,7 +43,7 @@ function buildFilters(tab,spec,onChange){const box=document.createElement('div')
   const pressed=(k,o)=>(fget(tab,k)||[]).includes(o);let left='',right='';
   for(const s of spec){
     if(s.type==='chips'&&s.k==='where')right+=`<div class="ficons" role="group" aria-label="Where" data-k="where">${s.opts.map(o=>`<button type="button" class="chipbtn icon" data-v="${esc(o)}" aria-pressed="${!(fget(tab,'hide')||[]).includes(o)}" aria-label="${esc(TIPS[o]||o)}" data-tip="${esc(o)}">${ICONS[o]||esc(o)}<img class="gicon" src="img/wow/icon-${o.toLowerCase()}.png" alt=""></button>`).join('')}</div>`;
-    else if(s.type==='chips')left+=`<div class="fchips" role="group" aria-label="${esc(s.label)}" data-k="${s.k}">${s.opts.map(o=>`<button type="button" class="chipbtn" data-v="${esc(o)}" aria-pressed="${pressed(s.k,o)}">${esc(o)}</button>`).join('')}</div>`;
+    else if(s.type==='chips')left+=`<div class="fchips" role="group" aria-label="${esc(s.label)}" data-k="${s.k}">${s.opts.map(o=>`<button type="button" class="chipbtn" data-v="${esc(o)}" aria-pressed="${pressed(s.k,o)}">${TYPEIC[o]?`<i class="ftic" style="--u:url(img/gi/type-${TYPEIC[o]}.svg)" aria-hidden="true"></i>`:''}${esc(o)}</button>`).join('')}</div>`;
     else if(s.type==='who')right=`<select class="fwho" data-k="who" aria-label="Character"></select>`+right;}
   left+=`<button type="button" class="fclear" hidden>Clear</button>`;
   if(spec.some(s=>s.type==='q'))right+=`<input type="search" class="fq" data-k="q" placeholder="Search" aria-label="Search items" value="${esc(fget(tab,'q')||'')}">`;

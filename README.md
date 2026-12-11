@@ -46,3 +46,7 @@ service cloud.firestore {
 4. Project settings → Your apps → Web (`</>`) → register, copy the `firebaseConfig` values into `firebase-config.js`.
 
 A room is a long random ID in the page link (`duo.html#r=...`). Anyone with the link can read and edit that room, so share it only with your partner.
+
+## Credits
+
+Item-type filter icons (img/gi/) are from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and Caro Asercion, under CC BY 3.0. Game textures and icons come from Gethe/wow-ui-textures.
