@@ -276,3 +276,12 @@ dialog.drawer .body{gap:0}
 .rcol .low .alert[style*="none"]{display:none!important}
 .rcol .purse{min-height:0}
 @media(max-width:860px){.top .hero{grid-template-columns:1fr}.rcol .low{flex-direction:column}.rcol .low .topopp{max-width:none}}
+/* compact player card + goal bar right under the opportunity row (Bedo: top section was too tall, bar too low) */
+.charcard{gap:6px;padding:10px 14px;min-width:0}
+.charcard .idrow{gap:4px}
+.charcard .pport{width:52px;height:52px}.charcard .pport img.ic{inset:3px;width:46px;height:46px}
+.charcard .fresh{margin-top:2px}
+.top .charcard .big{font-size:30px}
+.rcol{justify-content:center;gap:16px}
+.rcol .low .topopp{padding-top:6px;padding-bottom:6px}
+.rcol .low .alert{padding-top:6px;padding-bottom:6px}

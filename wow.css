@@ -347,3 +347,8 @@
 [data-skin=wow] .charcard{border:5px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 10px stretch;border-radius:0;background:rgb(9 9 19/.82) padding-box}
 [data-skin=wow] .charcard .pport img.ic{inset:7px;width:50px;height:50px}
 [data-skin=wow] .charcard .pport .plvl{min-width:22px;height:22px;font-size:12px}
+[data-skin=wow] .charcard .pport img.ic{inset:6px;width:40px;height:40px}
+[data-skin=wow] .charcard .pport .plvl{min-width:18px;height:18px;font-size:11px}
+[data-skin=wow] .top .charcard .big{font-size:30px}
+[data-skin=wow] .top .charcard .big .money{padding:2px 10px 0 8px}
+[data-skin=wow] .charcard .who.named{font-size:17px}
