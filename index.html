@@ -6,7 +6,7 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .who{font-size:13px;opacity:.8}
@@ -91,8 +91,9 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </section>
   <section class="card">
     <h2 style="font-size:17px;margin-bottom:6px">Alerts</h2>
-    <p class="mut" style="margin:0 0 8px">Sell spikes show in the red banner and the tab title. A browser alert at most once an hour, while this tab is open.</p>
-    <button class="ghost" id="notif">Turn on browser alerts</button>
+    <p class="mut" style="margin:0 0 8px">Sell spikes always show in the red banner and the tab title.</p>
+    <label class="switch"><input type="checkbox" role="switch" id="notif"><span class="track" aria-hidden="true"></span>Browser alerts</label>
+    <p class="mut" id="notifNote" style="margin:6px 0 0"></p>
   </section>
 </aside>
 </div>
@@ -127,9 +128,9 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=10"></script>
-<script src="charts.js?v=10"></script>
-<script src="filters.js?v=10"></script>
+<script src="common.js?v=11"></script>
+<script src="charts.js?v=11"></script>
+<script src="filters.js?v=11"></script>
 <script>
 {
 const CUT=0.05, SELL=1.10, HOLD=0.90, SPIKE=1.22, FLIP_MIN=1000, FLIP_MARGIN=0.20;
@@ -267,7 +268,13 @@ function drawPurse(gold,ride,dual,sell){const s=$('purse'),W=s.clientWidth||400,
   <text x="8" y="${H/2+44}" fill="#b5a283" font-size="12">Dark gold: after selling today's list</text>
   ${gold?`<text x="${W-22}" y="${H/2+5}" fill="#f3e6c4" font-size="13" font-weight="500" text-anchor="end">${gold>=tot?'All goals covered':gold>=ride?g(tot-gold)+' to dual spec':g(ride-gold)+' to riding'}</text>`:''}`}
 new ResizeObserver(()=>render()).observe($('purse'));
-let lastNote=0;function notify(al){if(!al.length||Date.now()-lastNote<3600e3||!('Notification'in window)||Notification.permission!=='granted')return;lastNote=Date.now();try{new Notification('Gold panel',{body:`Sell today: ${al.map(a=>a.name).join(', ')}`})}catch(e){}}
+// Browser alerts (switch in the sidebar, kept in this browser): one notification when an item starts spiking; the same item again only after 12 hours.
+const canNotify=()=>'Notification'in window&&Notification.permission==='granted';
+function notify(al){if(!local('gp-alerts')||!canNotify()||!al.length)return;const seen=local('gp-alerted')||{},now=Date.now(),fresh=al.filter(a=>!seen[a.name]||now-seen[a.name]>12*3600e3);if(!fresh.length)return;
+  for(const a of fresh)seen[a.name]=now;for(const k in seen)if(now-seen[k]>3*86400e3)delete seen[k];local('gp-alerted',seen);
+  try{new Notification('Gold panel: sell today',{body:fresh.map(a=>`${a.name}${a.n>1?' ×'+a.n:''}`).join(', ')+' spiked 22% or more over the average.',icon:'icon.svg',tag:'gp-spike'})}catch(e){}}
+function showNotif(){const on=!!local('gp-alerts'),sup='Notification'in window,perm=sup?Notification.permission:'unsupported';$('notif').checked=on&&perm==='granted';$('notif').disabled=!sup;
+  $('notifNote').textContent=!sup?'This browser can\'t show notifications.':perm==='denied'?'Notifications are blocked for this site in your browser settings. Allow them there, then turn this on.':on&&perm==='granted'?'You\'ll get a notification when an item starts spiking, while this tab is open.':'Off: alerts stay in the page and the tab title.'}
 
 /* ---- history: which items to remember, and the charts ---- */
 const itemLink=(id,name)=>id?`<button type="button" class="itemlink" data-item="${esc(id)}">${esc(name)}</button>`:esc(name);
@@ -358,7 +365,8 @@ $('folder').onclick=async()=>{if(!window.showDirectoryPicker){say('This browser 
 $('reread').onclick=()=>scanFolder(true);
 setInterval(()=>{loadUmbral();if(dirHandle)scanFolder(false)},15*60e3);
 $('refresh').onclick=async()=>{$('refresh').textContent='Refreshing…';await loadUmbral();if(dirHandle)await scanFolder(true);$('refresh').textContent='Refresh prices'};
-$('notif').onclick=async()=>{try{const r=await Notification.requestPermission();say(r==='granted'?'You\'ll get a browser alert (at most hourly) while this tab is open.':'Alerts stay in the page and the tab title.')}catch(e){say('This page can\'t show browser notifications; alerts stay in the page and tab title.')}};
+$('notif').onchange=async e=>{if(e.target.checked){let r='denied';try{r=await Notification.requestPermission()}catch(err){}local('gp-alerts',r==='granted')}else local('gp-alerts',false);showNotif();render()};
+showNotif();
 /* ---- filter bars (kept in this browser between visits) ---- */
 {const put=(tab,spec)=>{const sec=$(tab);const bar=buildFilters(tab,spec,render);sec.insertBefore(bar,sec.querySelector('.scroll'))};
   put('tAct',[{type:'q'},{type:'chips',k:'where',label:'Where',opts:['Bags','Bank','Mail']},{type:'who'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
