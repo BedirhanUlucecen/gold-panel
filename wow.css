@@ -29,8 +29,8 @@
 [data-skin=wow] aside .card h2{display:flex;align-items:center;gap:10px}
 [data-skin=wow] aside .card h2::after{content:'';flex:1;height:8px;background:url(img/wow/divider.png) left center/100% 100% no-repeat;opacity:.8}
 
-/* top band: Horde wood planks with the gold border trim along the bottom edge */
-[data-skin=wow] .top{position:relative;z-index:1;background:linear-gradient(rgb(0 0 0/.05),rgb(0 0 0/.3)),url(img/wow/horde-wood.png) center/256px;border-bottom:0;padding-bottom:20px}
+/* top band: Ragefire Chasm art (darkened behind the text) with the gold border trim along the bottom edge */
+[data-skin=wow] .top{position:relative;z-index:1;background:linear-gradient(90deg,rgb(0 0 0/.75),rgb(0 0 0/.35) 45%,rgb(0 0 0/.55)),#1a0802 url(img/wow/ragefire.jpg) center 40%/cover;border-bottom:0;padding-bottom:20px}
 [data-skin=wow] .top::after{content:'';position:absolute;left:0;right:0;top:calc(100% - 11px);height:32px;background:url(img/wow/gold-trim.png) left top/256px 32px repeat-x;pointer-events:none}
 [data-skin=wow] .layout{margin-top:24px}
 [data-skin=wow] .nav a{color:#d6cfb8;font-family:var(--wowfont);text-shadow:var(--outline)}

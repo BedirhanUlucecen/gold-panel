@@ -47,7 +47,8 @@ for d in ('Up', 'Down'):
 for st in ('Up', 'Down', 'Highlight'):
     copy(f'Buttons/UI-Panel-MinimizeButton-{st}.PNG', f'close-{st.lower()}.png')
 crop('AUCTIONFRAME/UI-AuctionFrame-FilterBg.PNG', (0, 0, 136, 20), 'filter-bg.png')
-copy('FrameGeneral/UIFrameHordeBackground.PNG', 'horde-wood.png')
+# top bar: Ragefire Chasm art from the dungeon journal (Orgrimmar), trimmed to the picture
+_im = load('EncounterJournal/UI-EJ-BACKGROUND-RagefireChasm.PNG'); _im.crop(_im.getbbox()).convert('RGB').save(os.path.join(OUT, 'ragefire.jpg'), quality=88)
 crop('COMMON/UI-Goldborder-_tile.PNG', (0, 0, 256, 32), 'gold-trim.png')
 # site logo (all looks): the gold coin stack icon, 64px with its icon border
 save(load('ICONS/INV_Misc_Coin_02.PNG'), os.path.join('..', 'logo-coins.png'))
