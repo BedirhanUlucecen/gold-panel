@@ -91,6 +91,8 @@ dialog .body{padding:16px;overflow:auto}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.legend span{display:inline-flex;align-items:center;gap:6px}
 .legend .lk{display:inline-block;width:16px;height:2px;border-radius:1px}.legend .lk.dash{background:repeating-linear-gradient(90deg,var(--mut) 0 5px,transparent 5px 9px)}
 .legend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.itemstats .fcrow{grid-column:1/-1}.fcdays{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.fcdays>span{display:inline-flex;gap:6px;align-items:center}
+.legend .lk.fcl{background:repeating-linear-gradient(90deg,var(--gold) 0 3px,transparent 3px 7px)}
 .itemstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.itemstats>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 #itemT .ext{font:400 13px Inter,system-ui,sans-serif;margin-left:8px}
 #itemDlg{width:min(860px,96vw)}

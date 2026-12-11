@@ -6,7 +6,7 @@
 <title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
 <link rel="stylesheet" href="wow.css?v=51">
 <link rel="stylesheet" href="ledger.css?v=9">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower|kalimdor|ekingdoms|orgarena|moltencore|stratholme|wailing|zulgurub|zulfarrak|maraudon|brd|goldrush|goblinmine|goldencity)$/.test(b.img))d.dataset.bg=b.img;if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
@@ -125,6 +125,12 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
       <div id="bestGrid"></div>
       <p class="mut" id="bestNote" style="margin:6px 0 0"></p>
     </div>
+    <div class="trend">
+      <div class="trendhead"><h3>Price forecasts</h3></div>
+      <p id="fcSum" style="margin:2px 0 6px"></p>
+      <div class="scroll"><table class="stack" id="fcT"><thead><tr><th>Item</th><th class="num">Now</th><th class="num">In 3 days</th><th>Best day to sell</th><th class="num" title="How much smaller the forecast's misses were than assuming the price stays put, on this item's last 10 days">Track record</th></tr></thead><tbody></tbody></table></div>
+      <p class="mut" id="fcNote" style="margin:6px 0 0"></p>
+    </div>
   </section>
 </main>
 
@@ -179,7 +185,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   <div class="head"><h2 id="itemT">Item</h2><button class="ghost" id="closeItem">Close</button></div>
   <div class="body">
     <div class="itemstats" id="itemStats"></div>
-    <div class="trendhead" style="margin-top:10px"><div class="legend"><span><i class="lk" style="background:var(--gold)"></i>Lowest buyout</span><span><i class="lk dash"></i>5-day average</span><span><i class="dot"></i>You sold</span></div><span class="sp"></span>
+    <div class="trendhead" style="margin-top:10px"><div class="legend"><span><i class="lk" style="background:var(--gold)"></i>Lowest buyout</span><span><i class="lk dash"></i>5-day average</span><span id="fcLeg" hidden><i class="lk fcl"></i>Forecast</span><span><i class="dot"></i>You sold</span></div><span class="sp"></span>
       <div class="seg" id="itemRange" role="group" aria-label="Time range"><button class="ghost" data-r="7" aria-pressed="true">7 days</button><button class="ghost" data-r="30">30 days</button><button class="ghost" data-r="90">90 days</button></div></div>
     <div class="chartbox" id="itemPrice"></div>
     <div class="mut" style="margin:8px 0 0">Listed on the Horde auction house</div>
@@ -191,13 +197,14 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 
 <script src="common.js?v=31"></script>
 <script src="charts.js?v=18"></script>
+<script src="forecast.js?v=1"></script>
 <script src="filters.js?v=22"></script>
 <script>
 {
 const CUT=0.05, SELL=1.10, HOLD=0.90, SPIKE=1.22, FLIP_MIN=1000, FLIP_MARGIN=0.20;
 const WATCH=[7068,7067,7069,7070,7076,7078,7080,7082,3858,2772,2776,7911,3860,3575,3577,6037,7912,2838,4338,4306,3356,3357,3821,3818,3358,3355,1705,1529,7909,3864];
 const TOOLS=new Set(['Mining Pick','Blacksmith Hammer','Fishing Pole','Arclight Spanner','Skinning Knife']);
-const S={chars:{}, prices:null, set:{main:'', alts:[], ride:90, dual:50, keep:['Cozy Sleeping Bag']}};
+const S={chars:{}, prices:null, set:{main:'', alts:[], ride:90, dual:50, keep:['Cozy Sleeping Bag']}};fcUse(()=>S.umbral);
 // Goals run in order; each one's gold is on top of the ones before. at = running total in copper.
 // Character portrait: the game's race/sex portrait when the export carries race (and sex, or Settings says which); else the class icon.
 const RACES={orc:'orc',troll:'troll',tauren:'tauren',scourge:'scourge',undead:'scourge',human:'human',dwarf:'dwarf',gnome:'gnome',nightelf:'nightelf','night elf':'nightelf',bloodelf:'bloodelf','blood elf':'bloodelf',draenei:'draenei',goblin:'goblin'};
@@ -305,9 +312,9 @@ function analyse(src=['bags','bank','mail']){
         by=ENCH.includes(who)?'':ENCH.length?` · <span class="hold">mail it to ${esc(ENCH[0])}</span>`:` · <span class="vendor">needs an enchanter</span>`;
       acts.push({k:'Disenchant',id,now,avg,name,who,n,why:`≈${gh(deTot)} in ${esc(meta(dv.parts[0].id).name)}${dv.parts.length>1?' and more':''} vs ${gh(alt)} ${alt===vend?'from a vendor':'selling it'}${by}`,
         full:`Expected from ${n>1?n+' disenchants':'one disenchant'}: ${mats}. Mats priced at what they sell for after the AH cut.${ENCH.length?'':' None of your characters has Enchanting: trade it to an enchanter, or learn Enchanting on an alt (any skill level can disenchant on Forever).'}${note?' '+note+'.':''}`,worth:deTot})}
-    else if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n,spike:sp&&!thin,why:`${gh(now)} now vs ${gh(avg)} avg${sp?(thin?' · spike, but it <span class="hold">sells slowly</span>: list a few at a time':' · <b>spike, sell today</b>'):thin?' · <span class="hold">sells slowly</span>, expect it to take days':''}`,worth});
+    else if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n,spike:sp&&!thin,why:`${gh(now)} now vs ${gh(avg)} avg${sp?(thin?' · spike, but it <span class="hold">sells slowly</span>: list a few at a time':' · <b>spike, sell today</b>'):thin?' · <span class="hold">sells slowly</span>, expect it to take days':''}${fcWhy(id,sp?'spike':'sell')}`,worth});
     else if(!kept&&sig==='Vendor'&&vend>=1500)acts.push({k:'Vendor',id,name,who:ch.name,n,why:'Vendor pays more than the AH'+(note?` · ${esc(note.replace(/, .*/,''))}`:''),full:note,worth});
-    else if(sig==='Hold'&&worth>=5000)acts.push({k:'Hold',id,now,avg,name,who:ch.name,n,why:`${gh(now)} now vs ${gh(avg)} avg · <span class="wait">wait</span>`,worth})}
+    else if(sig==='Hold'&&worth>=5000)acts.push({k:'Hold',id,now,avg,name,who:ch.name,n,why:`${gh(now)} now vs ${gh(avg)} avg · <span class="wait">wait</span>${fcWhy(id,'hold')}`,worth})}
   rows.sort((a,b)=>b.worth-a.worth);acts.sort((a,b)=>(a.k==='Hold')-(b.k==='Hold')||b.worth-a.worth);
   return {rows,acts};
 }
@@ -502,7 +509,7 @@ let itemOpen=null,itemRange=7;
 async function openItem(id){itemOpen=String(id);const m=meta(id),P=S.prices?.items?.[id],name=m.name||Object.values(S.chars).map(c=>c.names?.[id]).find(Boolean)||`Item ${id}`;
   $('itemT').innerHTML=`${esc(name)} <a class="mut ext" href="https://umbralmarket.com/forever/item/${esc(id)}" target="_blank" rel="noopener">on Umbral Market</a>`;
   const sales=allSales().filter(s=>s.id===String(id)),last=sales[sales.length-1];
-  $('itemStats').innerHTML=`<div><span class="mut">Now</span>${gh(P?.[0])}</div><div><span class="mut">5-day average</span>${gh(P?.[1])}</div><div><span class="mut">Listed</span><b>${P?.[2]!=null?P[2].toLocaleString('en-US'):'—'}</b></div>${P?.[0]?(()=>{const q=liquidity(id,P[0]);return `<div><span class="mut">Liquidity</span><b class="liq-${q.k}">${LIQ[q.k]}</b> <span class="mut">${esc(q.txt)}</span>${q.flags.map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</div>`})():''}<div><span class="mut">You last sold</span>${last?`<b>${esc(fmtDay(last.at))}</b> <span class="mut">${last.qty}× at</span> ${gh(last.unit)}`:'<span class="mut">no sale recorded</span>'}</div>`;
+  $('itemStats').innerHTML=`<div><span class="mut">Now</span>${gh(P?.[0])}</div><div><span class="mut">5-day average</span>${gh(P?.[1])}</div><div><span class="mut">Listed</span><b>${P?.[2]!=null?P[2].toLocaleString('en-US'):'—'}</b></div>${P?.[0]?(()=>{const q=liquidity(id,P[0]);return `<div><span class="mut">Liquidity</span><b class="liq-${q.k}">${LIQ[q.k]}</b> <span class="mut">${esc(q.txt)}</span>${q.flags.map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</div>`})():''}${fcStats(id)}<div><span class="mut">You last sold</span>${last?`<b>${esc(fmtDay(last.at))}</b> <span class="mut">${last.qty}× at</span> ${gh(last.unit)}`:'<span class="mut">no sale recorded</span>'}</div>`;
   $('itemSales').innerHTML=sales.length?`<details><summary>Your sales (${sales.length})</summary><table><thead><tr><th>When</th><th>Who</th><th class="num">Qty</th><th class="num">Each</th></tr></thead><tbody>${sales.slice(-15).reverse().map(s=>`<tr><td>${esc(fmtWhen(s.at))}</td><td>${esc(s.who)}</td><td class="num">${s.qty}</td><td class="num">${gh(s.unit)}</td></tr>`).join('')}</tbody></table></details>`:'';
   $('itemNote').textContent=sales.length?'':'Sales come from KorksanLink\'s trade log, which fills when you open auction mail. Paste a new code (addon 0.3.1 or later) or read KorksanLink.lua to bring them in.';
   if(!$('itemDlg').open)$('itemDlg').showModal();drawItem()}
@@ -520,8 +527,12 @@ async function drawItem(){const id=itemOpen;if(!id)return;const house=S.umbral?.
   const P=S.prices?.items?.[id],nowPt=P&&S.prices.src==='Umbral Market'?[[S.prices.at,P[0]]]:[];
   const near=t=>rows.reduce((b,r)=>Math.abs(r[0]-t)<Math.abs((b?.[0]??1e12)-t)?r:b,null);
   const tip=t=>{const r=near(t),s=sales.filter(x=>Math.abs(x.at-t)<(itemRange===7?3600:DAY/2));return `<b>${esc(itemRange===7?fmtWhen(t):fmtDay(t))}</b>${r?`<div>Lowest ${gh(r[1])}</div><div class="mut">Market ${gh(r[2])}</div>`:''}<div class="mut">5-day avg ${gh(avgAt(t))}</div>${r?.[3]!=null?`<div class="mut">${r[3].toLocaleString('en-US')} listed</div>`:''}${s.map(x=>`<div class="sell">You sold ${x.qty}× at ${gh(x.unit)}</div>`).join('')}`};
-  timeChart($('itemPrice'),{label:'Price history',height:220,x0,x1:now,xfmt:xf,series:[avgSeries,{name:'Lowest buyout',pts:[...rows.map(r=>[r[0],r[1]]).filter(p=>!nowPt.length||p[0]<nowPt[0][0]),...nowPt],color:'var(--gold)'}],dayTicks:itemRange===7,marks:sales.map(s=>({t:s.at,v:s.unit,label:`You sold ${s.qty} at ${g(s.unit)}`})),tip});
-  timeChart($('itemQty'),{label:'Units listed',height:90,x0,x1:now,xfmt:xf,yZero:true,yfmt:v=>v>=1000?Math.round(v/100)/10+'k':String(Math.round(v)),series:[],bars:{pts:rows.map(r=>[r[0],r[3]]),color:'var(--mut)'},dayTicks:itemRange===7,tip});
+  // forecast: dashed line from today's market value over the next 3 days (only where it beat "no change" on this item)
+  const fc=forecast(id),fcPts=fc?.ok?[[now,fc.start],...fc.path.map((p,i)=>[now+(i+1)*DAY,p.price])]:[],x1=fcPts.length?now+3*DAY:now;
+  $('fcLeg').hidden=!fcPts.length;
+  const tip0=tip,tipF=t=>{if(t>now+60){const k=Math.round((t-now)/DAY),p=fc.path[k-1];return p?`<b>${esc(fcDay(p.day))} (forecast)</b><div>≈${gh(p.price)}</div><div class="mut">${fcPct(p.price/fc.start-1)} from today</div>`:''}return tip0(t)};
+  timeChart($('itemPrice'),{label:'Price history',height:220,x0,x1,xfmt:xf,series:[avgSeries,{name:'Lowest buyout',pts:[...rows.map(r=>[r[0],r[1]]).filter(p=>!nowPt.length||p[0]<nowPt[0][0]),...nowPt],color:'var(--gold)'},...(fcPts.length?[{name:'Forecast',pts:fcPts,color:'var(--gold)',dash:'3 4',width:2}]:[])],dayTicks:itemRange===7,marks:sales.map(s=>({t:s.at,v:s.unit,label:`You sold ${s.qty} at ${g(s.unit)}`})),tip:tipF});
+  timeChart($('itemQty'),{label:'Units listed',height:90,x0,x1,xfmt:xf,yZero:true,yfmt:v=>v>=1000?Math.round(v/100)/10+'k':String(Math.round(v)),series:[],bars:{pts:rows.map(r=>[r[0],r[3]]),color:'var(--mut)'},dayTicks:itemRange===7,tip});
   if(err)$('itemNote').textContent=err}
 $('closeItem').onclick=()=>$('itemDlg').close();$('itemDlg').addEventListener('close',()=>{itemOpen=null});
 $('itemRange').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;itemRange=+b.dataset.r;for(const x of $('itemRange').children)x.setAttribute('aria-pressed',x===b);drawItem()};
@@ -591,7 +602,15 @@ async function renderBest(){const sel=$('bestItem'),ids=mainItems(),cur=sel.valu
   const days=Math.round(G.n/24/Math.max(1,pick.length));
   $('bestNote').textContent=`Market value of ${sel.value?'this item':'these items'} by weekday and hour in your local time, compared with each item's usual price. From about ${days} days of hourly Umbral Market prices${own?` plus ${own} readings this page saved`:''}${fails?` (${fails} item${fails>1?'s':''} couldn't be fetched)`:''}. With one week, each square is a single reading: treat small differences as noise. Auctions run 12–48 hours, so post a little before the best window.`}
 $('bestItem').onchange=renderBest;
-let trendAt=0;function renderTrends(force){if($('tTrend').hidden)return;renderGold();if(force||Date.now()-trendAt>10*60e3){trendAt=Date.now();renderBest()}}
+// Market tab: forecasts for what you hold and your farmed goods, where the model beat "no change" on the item's own recent days.
+function renderForecasts(){const tb=$('fcT').tBodies[0];if(!S.umbral?.hist){$('fcSum').textContent='';tb.innerHTML='<tr><td colspan="5" class="mut">Loading prices…</td></tr>';$('fcNote').textContent='';return}
+  const A=analyse(),ids=[...new Set([...A.rows.filter(r=>r.sig!=='Keep'&&r.sig!=='Vendor').slice(0,60).map(r=>String(r.id)),...WATCH.map(String)])];
+  const all=ids.map(id=>({id,f:forecast(id)})).filter(x=>x.f),ok=all.filter(x=>x.f.ok).sort((a,b)=>Math.abs(fcChg(b.f,3))-Math.abs(fcChg(a.f,3)));
+  const fit=fcMemo.fit;
+  $('fcSum').innerHTML=ok.length?`${ok.length} of the ${all.length} items you hold or farm have a forecast that beat a no-change guess on their last 10 days.`:'';
+  tb.innerHTML=ok.slice(0,20).map(({id,f})=>{const c=fcChg(f,3),d=f.path[2];return `<tr><td>${itemLink(id,meta(id).name||'Item '+id)}</td><td class="num">${gh(f.start)}</td><td class="num">${gh(d.price)} <span class="${c>=0.03?'sell':c<=-0.03?'hold':'mut'}">${fcPct(c)}</span><span class="sub">by ${esc(fcDay(d.day))}</span></td><td>${f.best?`${FCWD[f.best.wd]} <span class="sell">${fcPct(f.best.v)}</span>`:'<span class="mut">no clear day</span>'}</td><td class="num">${Math.round(f.skill*100)}% better<span class="sub">miss ±${Math.round(f.err*100)}%</span></td></tr>`}).join('')||`<tr><td colspan="5" class="mut">${all.length?'None of your items has a forecast that beat a no-change guess right now.':'Paste your character code first: this looks at the items you hold.'}</td></tr>`;
+  $('fcNote').textContent=`Market value over the next 3 days, from the last 30 days of Umbral Market prices: how far today sits from the 14-day median (spikes tend to fall back), the 10-day trend, and each item's weekday pattern. One small regression is fitted on all ${fit?.n?.toLocaleString('en-US')||''} items on the Horde auction house, then checked on the last 10 days it never saw: across the house it came ${Math.round((fit?.skill||0)*100)}% closer than "no change", and won on ${fit?.tested?Math.round(fit.won/fit.tested*100):0}% of items. Items where it didn't win get no forecast. Supply dumps and patches still move prices without warning.`}
+let trendAt=0;function renderTrends(force){if($('tTrend').hidden)return;renderGold();renderForecasts();if(force||Date.now()-trendAt>10*60e3){trendAt=Date.now();renderBest()}}
 new ResizeObserver(()=>{if(!$('tTrend').hidden)renderGold();if($('itemDlg').open)drawItem()}).observe($('tAct').parentElement);
 
 /* ---- events ---- */
