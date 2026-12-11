@@ -352,3 +352,12 @@
 [data-skin=wow] .top .charcard .big{font-size:30px}
 [data-skin=wow] .top .charcard .big .money{padding:2px 10px 0 8px}
 [data-skin=wow] .charcard .who.named{font-size:17px}
+/* tighter top bar (Bedo): no tagline, smaller title row, slimmer card */
+[data-skin=wow] .brand::after{display:none}
+[data-skin=wow] .brand{font-size:30px;gap:10px}
+[data-skin=wow] .brand img{width:40px;height:40px;padding:6px}
+[data-skin=wow] .top .nav{margin-bottom:8px}
+[data-skin=wow] .top{padding-top:6px;padding-bottom:14px}
+[data-skin=wow] .top .charcard .big{font-size:26px}
+[data-skin=wow] .charcard .pport{width:46px;height:46px}
+[data-skin=wow] .charcard .pport img.ic{inset:5px;width:36px;height:36px}

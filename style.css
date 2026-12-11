@@ -285,3 +285,8 @@ dialog.drawer .body{gap:0}
 .rcol{justify-content:center;gap:16px}
 .rcol .low .topopp{padding-top:6px;padding-bottom:6px}
 .rcol .low .alert{padding-top:6px;padding-bottom:6px}
+.top .hero{gap:20px}
+.charcard{gap:4px;padding:8px 14px}
+.charcard .pport{width:46px;height:46px}.charcard .pport img.ic{inset:3px;width:40px;height:40px}
+.top .charcard .big{font-size:26px}
+.rcol{gap:12px}
