@@ -71,8 +71,10 @@ function fromKorksan(db){const s=db.snapshot||{},c=s.character||{};const gear={}
   return {name:utf8(c.name||'?'),class:c.class,race:c.race,sex:c.sex,level:c.level,gold:c.goldCopper,at:s.at||0,gear,professions:prof,bags:idCounts(db.bags),bank:idCounts(db.bank),mail:idCounts(db.mail),
     goldLog:Object.values(db.goldLog||{}).map(p=>[p[1],p[2]]).filter(p=>p[0]&&p[1]!=null),sold:salesFromLedger(db.ledger),costs:costsFromLedger(db.ledger),recipes:recipesFromDB(db.recipes),src:'save file'}}
 /* Known recipes from KorksanLink's profession scan → {prof:{level,max,known:[[recipeID,itemID,makes,[[id,n]],name]]}} (same shape the export code carries since 0.3.2). */
-function recipesFromDB(rec){const out={};for(const[k,p]of Object.entries(rec||{})){if(!k||!p||!p.recipes)continue;
-  out[utf8(k)]={level:p.level,max:p.max,date:p.date,known:Object.values(p.recipes).filter(r=>r&&r.learned!==false).map(r=>[r.recipeID||0,r.itemID||0,r.makes||1,Object.values(r.reagents||{}).filter(x=>x&&x.itemID).map(x=>[x.itemID,x.count||1]),utf8(r.name||'')])}}return out}
+function recipesFromDB(rec){const out={};for(const[k,p]of Object.entries(rec||{})){if(!p||!p.recipes)continue;
+  const row=r=>[r.recipeID||0,r.itemID||0,r.makes||1,Object.values(r.reagents||{}).filter(x=>x&&x.itemID).map(x=>[x.itemID,x.count||1]),utf8(r.name||'')],all=Object.values(p.recipes).filter(Boolean);
+  // `other` = recipes the profession window lists that this character has not learned: Coffer offers them as learnable.
+  out[utf8(k)]={level:p.level,max:p.max,date:p.date,known:all.filter(r=>r.learned!==false).map(row),other:all.filter(r=>r.learned===false).map(row)}}return out}
 /* Sales from KorksanLink's trade ledger → [[soldAt, name, id, qty, unit]]. Sale letters are logged when the mail is read, so the sale time is worked out from the letter's age. */
 function salesFromLedger(led){return Object.values(led||{}).filter(e=>e&&e.kind==='sold'&&(e.item||e.id)).map(e=>{const q=e.qty||1;return [(e.at||0)-Math.floor((e.approxDaysAgo||0)*86400),utf8(e.item||''),e.id||0,q,e.unit||(e.total?Math.round(e.total/q):0)]}).slice(-60)}
 /* What you paid for auction-house buys → [[id, name, qty with known price, copper paid, qty at unknown price, qty sold since first buy, last buy]].
@@ -95,7 +97,7 @@ const luaArr=x=>Array.isArray(x)?x:x&&typeof x==='object'?Object.values(x):[];
 function fromCode(code){const {kind,data:d}=decodeCode(code);if(kind==='KLD1')throw new Error('That is a duo code: it goes into the duo panel. Left-click the button in game for your panel code.');
   return {name:d.name,class:d.class,race:d.race,sex:d.sex,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},goldLog:luaArr(d.goldLog),sold:luaArr(d.sold),costs:(d.v||0)>=4?normCosts(d.costs??[]):null,recipes:normRecipes(d.recipes),src:'export code'}}
 // Lua's JSON writes an empty list as {}: turn every reagent list back into an array.
-function normRecipes(r){const out={};for(const[k,p]of Object.entries(r||{})){if(!p)continue;out[k]={level:p.level,max:p.max,date:p.date,known:Object.values(p.known||{}).map(x=>[x[0],x[1],x[2]||1,Object.values(x[3]||{}),x[4]||''])}}return out}
+function normRecipes(r){const out={};for(const[k,p]of Object.entries(r||{})){if(!p)continue;out[k]={level:p.level,max:p.max,date:p.date,known:Object.values(p.known||{}).map(x=>[x[0],x[1],x[2]||1,Object.values(x[3]||{}),x[4]||'']),other:Object.values(p.other||{}).map(x=>[x[0],x[1],x[2]||1,Object.values(x[3]||{}),x[4]||''])}}return out}
 /* ---- browser storage ---- */
 function local(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function loadItems(cb){return fetch('items.json').then(r=>r.json()).then(j=>{ITEMS=j;cb&&cb()}).catch(()=>{})}

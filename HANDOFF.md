@@ -36,7 +36,7 @@ Game facts that matter everywhere: server **WoW: Forever**, EU, **PvP ruleset, H
 | `wow.css` | **WoW** look, every rule under `[data-skin=wow]`. Textures in `img/wow/`. |
 | `ledger.css` | **Ledger** look, every rule under `[data-skin=ledger]`; copies the Clockwork Companion app's Ledger theme; follows system light/dark. |
 | `items.json` | Item metadata (names, icons, quality, vendor price, type...), ~1.9 MB. |
-| `recipes.json` | Every Blacksmithing and Mining recipe Forever shows in game (from a KorksanLink scan), with skill levels (AtlasLoot Classic) and vendor sources (CMaNGOS classic-db). Forever-custom recipes have skill estimated from item level. |
+| `recipes.json` | Every crafting profession's recipes (Alchemy, Blacksmithing, Cooking, Enchanting items, Engineering, First Aid, Leatherworking, Mining, Tailoring). Blacksmithing/Mining come from an in-game KorksanLink scan; the rest from AtlasLoot Classic (reagents, skill), QuestieDB's Forever data (who sells each recipe) and CMaNGOS classic-db (limited stock, reputation). Forever-custom recipes found in KorksanLink scans get skill estimated from item level (`est` 1); classic recipes AtlasLoot gives no learn skill get one guessed (`est` 2). Rebuild with `tools/build-recipes.py` (see its docstring). |
 | `fonts/` | `frizqt.woff2` (Friz Quadrata) and `arialn.woff2` (Arial Narrow), converted from the TTFs that the DialogueUI addon ships. |
 | `img/wow/` | Game UI textures, class icons, race/sex portraits (`portrait-{sex}-{race}.png`), tab icons. Rebuilt by `python3 tools/build-wow-skin.py PATH_TO_wow-ui-textures` from [Gethe/wow-ui-textures](https://github.com/Gethe/wow-ui-textures) (live branch). |
 | `img/bg/` | Top-bar backgrounds (fan art + official loading screens). Keys listed in `BGS` in `common.js`. `img/top-beach.jpg` is the "sunset" one. |
@@ -87,7 +87,7 @@ Quirks:
 - **Gathering**: gathered goods today vs 5-day average, 14-day sparkline.
 - **Inventory**: everything held, with price signal and value.
 - **Goblin AH**: buy on the neutral AH (15% cut), resell on Horde (5% cut).
-- **Crafting**: Known recipes (from the code) or Learnable ones (from `recipes.json`), ranked by profit after the 5% cut and weighted by liquidity.
+- **Crafting**: Known recipes (from the code) or Learnable ones, ranked by profit after the 5% cut and weighted by liquidity. Learnable = `recipes.json` plus any recipe an imported character's scan lists that `recipes.json` lacks (`learnPool()`), for every crafting profession the main has (`mainProfs()`). A dropped `KorksanLink.lua` also keeps unlearned recipes (`other`). Forever can save a profession with an empty name (seen for First Aid); `charRecipes()` names it by its recipes. Profession filter chips follow the main's professions.
 - **Market**: gold over time, best hours to sell, price forecasts, trends.
 
 Feature notes:

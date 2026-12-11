@@ -332,7 +332,7 @@ function analyse(src=['bags','bank','mail']){
 
 /* ---- craft profit ---- */
 let RECIPES=null,craftMode=local('gp-craft-mode')==='learn'?'learn':'known';
-fetch('recipes.json').then(r=>r.json()).then(j=>{RECIPES=j;render()}).catch(()=>{});
+fetch('recipes.json?v=2').then(r=>r.json()).then(j=>{RECIPES=j;render()}).catch(()=>{});
 const LIQ={fast:'Sells fast',steady:'Steady',slow:'Slow',rare:'Rarely sells',unknown:'No sales data',vendor:'Vendor buys'};
 const LIQCHIP={fast:'Sells fast',steady:'Steady',slow:'Slow',rare:'Slow',unknown:'Slow',vendor:'Vendor buys'};
 // Price swing over the last 14 days (standard deviation / mean of the daily market price).
@@ -359,9 +359,27 @@ function liquidity0(id,price){const u=S.umbral?.items?.[id];
   if(u[6]&&price&&u[6]<0.6*price){L*=0.7;flags.push(`Sales usually go through nearer ${g(u[6])}`)}
   const k=L>=0.55?'fast':L>=0.3?'steady':L>=0.12?'slow':'rare';
   return {k,L,spd,rate,listed,flags,txt:`≈${spd<10?(Math.round(spd*10)/10):Math.round(spd).toLocaleString('en-US')} sold a day · ${Math.round(rate*100)}% of listings sell · ${listed.toLocaleString('en-US')} listed`}}
+// Crafting professions Coffer has recipes for (every one in recipes.json, plus any a character's scan names).
+const CRAFT_PROFS=()=>{const s=new Set(Object.values(RECIPES?.rec||{}).map(v=>v[0]));for(const ch of Object.values(S.chars||{}))for(const k of Object.keys(ch.recipes||{}))if(k)s.add(k);return s};
+let itemProfMemo=null;
+const itemProf=()=>itemProfMemo&&itemProfMemo.src===RECIPES?itemProfMemo.m:(itemProfMemo={src:RECIPES,m:Object.fromEntries(Object.values(RECIPES?.rec||{}).map(v=>[v[2],v[0]]))}).m;
+// A character's scanned professions as [name, {known, other, level}]. Forever sometimes saves a profession with no name
+// (seen for First Aid): name it by the profession most of its recipes belong to.
+function charRecipes(ch){return Object.entries(ch?.recipes||{}).map(([k,p])=>{if(k)return [k,p];const m=itemProf(),votes={};
+  for(const r of[...(p.known||[]),...(p.other||[])]){const x=m[r[1]];if(x)votes[x]=(votes[x]||0)+1}
+  const best=Object.entries(votes).sort((a,b)=>b[1]-a[1])[0];return best?[best[0],p]:null}).filter(Boolean)}
+// Skill guess for a recipe the classic data doesn't have (Forever-custom), from the item's level; same rule recipes.json uses.
+const estSkill=item=>{const il=meta(item).ilvl;return il>=15?Math.min(300,5*il+10):null};
+// Every recipe that could be learned: recipes.json, plus whatever any imported character's profession scan lists that
+// recipes.json lacks (learned or not), so Forever-custom recipes show up for everyone with that profession.
+function learnPool(){const rec=RECIPES?.rec||{},pool=Object.entries(rec).map(([id,v])=>({id,v})),seen=new Set(Object.values(rec).map(v=>v[0]+'|'+v[2]));
+  for(const ch of Object.values(S.chars||{}))for(const[prof,p]of charRecipes(ch))for(const r of[...(p.known||[]),...(p.other||[])]){
+    const id=String(r[0]),key=prof+'|'+r[1];if(!r[1]||rec[id]||seen.has(key))continue;seen.add(key);
+    pool.push({id,v:[prof,r[4]||'',r[1],r[2]||1,r[3]||[],estSkill(r[1]),1,null,[]]})}
+  return pool}
 function craftCtx(main){const P=S.prices?.items||{},V=RECIPES?.vreag||{},held={},known={},make={};
   for(const ch of[main,...S.set.alts.filter(a=>a!==main.name).map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
-  for(const[prof,p]of Object.entries(main.recipes||{}))for(const r of p.known||[]){const o={id:String(r[0]),prof,item:r[1],makes:r[2]||1,reag:r[3]||[],name:r[4]||''};known[o.id]=o;if(o.item&&!make[o.item])make[o.item]=o}
+  for(const[prof,p]of charRecipes(main))for(const r of p.known||[]){const o={id:String(r[0]),prof,item:r[1],makes:r[2]||1,reag:r[3]||[],name:r[4]||''};known[o.id]=o;if(o.item&&!make[o.item])make[o.item]=o}
   const memo={};
   // Cheapest way to get one unit: auction house, a vendor, or making it yourself (smelting the bar, grinding the stone).
   const buy=(id,d=0)=>{if(id in memo)return memo[id];memo[id]=null;const opts=[],p=P[id];if(p&&p[0])opts.push({c:p[0],how:'AH'});if(V[id])opts.push({c:V[id],how:'vendor'});
@@ -374,6 +392,8 @@ function costRecipe(ctx,reag){let total=0,missing=false;const lines=[];
   for(const[id,n]of reag){const have=Math.min(n,ctx.held[id]||0),b=ctx.buy(id),sv=ctx.sellVal(id);if(n>have&&!b)missing=true;
     total+=have*(b?Math.min(sv,b.c):sv)+(n-have)*(b?.c||0);lines.push({id,n,have,held:ctx.held[id]||0,how:have>=n?'held':b?.how||'?'})}
   return {total,lines,missing}}
+// The main character's crafting professions: from its skill list and its recipe scans.
+function mainProfs(main){const C=CRAFT_PROFS();return new Set([...charRecipes(main).map(x=>x[0]),...Object.keys(main?.professions||{})].filter(p=>C.has(p)))}
 function craftRows(){const main=S.chars[S.set.main];if(!main||!RECIPES||!S.prices)return null;
   const ctx=craftCtx(main),N=S.neutral?.items||{},out={known:[],learn:[],ctx};
   const evalRec=r=>{if(!r.item)return null;const m=meta(r.item),p=ctx.P[r.item];
@@ -383,17 +403,17 @@ function craftRows(){const main=S.chars[S.set.main];if(!main||!RECIPES||!S.price
     return {...r,name:m.name||r.name||`Item ${r.item}`,list,price,sale,cost,profit,margin:profit/cost.total,liq,viaVendor,score:profit*liq.L}};
   const ok=x=>x&&x.profit>=100&&x.margin>=0.05;
   for(const r of Object.values(ctx.known)){const x=evalRec(r);if(ok(x))out.known.push(x)}
-  const profs=new Set([...Object.keys(main.recipes||{}),...Object.keys(main.professions||{})]);
-  const skillOf=prof=>main.professions?.[prof]?.[0]||main.recipes?.[prof]?.level||0;
-  if(Object.keys(ctx.known).length)for(const[id,v]of Object.entries(RECIPES.rec)){const[prof,name,item,makes,reag,skill,est,plan,vend]=v;
-    if(!profs.has(prof)||ctx.known[id])continue;const lvl=skillOf(prof);if(skill!=null&&skill>lvl+25)continue;
+  const profs=mainProfs(main),knownItem=new Set(Object.values(ctx.known).map(r=>r.prof+'|'+r.item));
+  const skillOf=prof=>main.professions?.[prof]?.[0]||charRecipes(main).find(x=>x[0]===prof)?.[1]?.level||0;
+  for(const{id,v}of learnPool()){const[prof,name,item,makes,reag,skill,est,plan,vend]=v;
+    if(!profs.has(prof)||ctx.known[id]||knownItem.has(prof+'|'+item))continue;const lvl=skillOf(prof);if(skill!=null&&skill>lvl+25)continue;
     const x=evalRec({id,prof,item,makes,reag,name});if(!ok(x))continue;
     const ways=[];
     if(plan){for(const[npc,lim]of vend){const n=RECIPES.npc[npc];if(!n||n[2]==='A')continue;ways.push({k:'Vendor',c:meta(plan).vbuy||null,txt:`${n[0]}, ${n[1]}${lim?' (limited stock)':''}`})}
       if(ctx.P[plan]?.[0])ways.push({k:'Auction house',c:ctx.P[plan][0],txt:`Horde auction house (${(ctx.P[plan][2]||0)} listed)`});
       if(N[plan]?.[0])ways.push({k:'Auction house',c:N[plan][0],txt:'Neutral auction house'});
       if(!ways.length)ways.push({k:'Drop',c:null,txt:`${meta(plan).name||'Plans'}: a drop, not on the auction house now`})}
-    else ways.push({k:'Trainer',c:null,txt:est?'Blacksmithing trainer (probably: not in the classic data)':`${prof} trainer`});
+    else ways.push({k:'Trainer',c:null,txt:est===1?`${prof} trainer (probably: not in the classic data)`:`${prof} trainer`});
     ways.sort((a,b)=>(a.c??1e12)-(b.c??1e12));
     const now=skill==null||skill<=lvl;x.skill=skill;x.est=est;x.now=now;x.ways=ways;x.src=ways[0].k;x.learnCost=ways[0].c;x.score*=(now?1:0.5)*(x.src==='Drop'?0.4:1);out.learn.push(x)}
   out.known.sort((a,b)=>b.score-a.score);out.learn.sort((a,b)=>b.score-a.score);return out}
@@ -404,11 +424,12 @@ function renderCraft(){const C=craftRows(),main=S.chars[S.set.main];const learn=
   $('tCraft').classList.toggle('learn',learn);$('craftT').classList.toggle('learn',learn);
   for(const b of $('craftMode').children)b.setAttribute('aria-pressed',b.dataset.m===craftMode);
   const tb=$('craftT').tBodies[0],cols=learn?6:5;
-  const knownN=main?Object.values(main.recipes||{}).reduce((s,p)=>s+(p.known||[]).length,0):0;
-  if(!C||!knownN){$('nCraft').textContent=0;$('nKnown').textContent=0;$('nLearn').textContent=0;$('craftNote').textContent='';
-    tb.innerHTML=`<tr><td colspan="${cols}" class="mut">${!main?'No character yet.':!RECIPES||!S.prices?'Loading recipes and prices…':'Your character data has no recipes yet. In game, open your Blacksmithing window and your Smelting window once (KorksanLink 0.3.2 saves them), then paste a new code or drop KorksanLink.lua here.'}</td></tr>`;return}
+  const knownN=main?Object.values(main.recipes||{}).reduce((s,p)=>s+(p.known||[]).length,0):0,profs=main&&RECIPES?[...mainProfs(main)]:[];
+  if(RECIPES)craftFilterBar(profs);
+  if(!C||(!knownN&&!(learn&&profs.length))){$('nCraft').textContent=0;$('nKnown').textContent=0;$('nLearn').textContent=0;$('craftNote').textContent='';
+    tb.innerHTML=`<tr><td colspan="${cols}" class="mut">${!main?'No character yet.':!RECIPES||!S.prices?'Loading recipes and prices…':(profs.length?`Your character data has no recipes yet. In game, open your ${profs.join(' and ')} window${profs.length>1?'s':''} once (KorksanLink 0.3.2 saves them), then paste a new code or drop KorksanLink.lua here. Learnable recipes already work: switch to Learnable above.`:'No crafting profession found for this character. In game, open each profession window once (KorksanLink 0.3.2 saves them), then paste a new code or drop KorksanLink.lua here.')}</td></tr>`;return}
   $('nCraft').textContent=C.known.length;$('nKnown').textContent=C.known.length;$('nLearn').textContent=C.learn.length;
-  const sk=Object.keys(main.recipes||{}).map(n=>`${n} ${main.professions?.[n]?.[0]||main.recipes[n].level||'?'}`).join(', ');
+  const sk=profs.map(n=>`${n} ${main.professions?.[n]?.[0]||charRecipes(main).find(x=>x[0]===n)?.[1]?.level||'?'}`).join(', ');
   $('craftNote').textContent=(learn?`Up to 25 points above your skill (${sk}). `:`${knownN} recipes known (${sk}). `)+'Sorted by profit and how fast it sells.';
   $('craftNote').title='Mats you hold count at what they would sell for; the rest at the cheapest of auction house, vendor or making it yourself. Sale price: today\'s or the 5-day average, whichever is lower, after the 5% auction cut, or the vendor price if that is higher. How it sells comes from Umbral Market: units sold a day, the share of listings that sell, days of supply already listed and how much the price swings.';
   const all=learn?C.learn:C.known;
@@ -420,6 +441,12 @@ function renderCraft(){const C=craftRows(),main=S.chars[S.set.main];const learn=
     <td class="liq"><span class="tag liq-${x.liq.k}">${LIQ[x.liq.k]}</span><span class="sub">${esc(x.liq.txt)}</span>${x.liq.flags.map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</td>
     ${learn?`<td class="learncol"><div>${esc(x.ways[0].k)}${x.ways[0].c?` ${gh(x.ways[0].c)}`:''}</div><span class="sub">${esc(x.ways[0].txt)}</span>${x.ways.length>1?`<span class="sub" title="${esc(x.ways.slice(1).map(w=>`${w.k}${w.c?' '+g(w.c):''}: ${w.txt}`).join('\n'))}">+${x.ways.length-1} more way${x.ways.length>2?'s':''}</span>`:''}<span class="sub">${x.skill==null?'Skill needed unknown':x.now?`Skill ${x.skill}${x.est?' (estimated)':''}: you can learn it now`:`<span class="hold">At skill ${x.skill}${x.est?' (estimated)':''}</span>`}${x.learnCost&&x.profit?` · pays back after ${Math.ceil(x.learnCost/x.profit)} craft${Math.ceil(x.learnCost/x.profit)>1?'s':''}`:''}</span></td>`:''}</tr>`).join('')
     ||`<tr><td colspan="${cols}" class="mut">${all.length?'Nothing matches these filters.':learn?'No learnable recipe would make money at today\'s prices.':'None of your recipes makes money at today\'s prices.'}</td></tr>`}
+// Crafting filter bar: one Profession chip per crafting profession the main character has; rebuilt when that changes.
+function craftSpec(profs){return [{type:'q'},...(profs.length>1?[{type:'chips',k:'prof',label:'Profession',opts:profs}]:[]),{type:'chips',k:'liq',label:'Liquidity',opts:['Sells fast','Steady','Slow','Vendor buys']},{type:'chips',k:'src',label:'Where to learn',opts:['Trainer','Vendor','Auction house','Drop']}]}
+let craftProfKey='';
+function craftFilterBar(profs){const key=profs.join('|'),old=document.querySelector('.filters[data-ftab="tCraft"]');if(key===craftProfKey||!old)return;craftProfKey=key;
+  const keep=(fget('tCraft','prof')||[]).filter(p=>profs.includes(p));fset('tCraft','prof',profs.length>1?keep:[]);
+  old.replaceWith(buildFilters('tCraft',craftSpec(profs),render))}
 $('craftMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;craftMode=b.dataset.m;local('gp-craft-mode',craftMode);renderCraft()};
 
 /* ---- render ---- */
@@ -651,7 +678,7 @@ showNotif();
   put('tGoods',[{type:'q'},{type:'chips',k:'cat',label:'Kind',opts:['Ore & stone','Herbs','Cloth & leather','Elementals','Gems']}]);
   put('tHold',[{type:'q'},{type:'chips',k:'where',label:'Where',opts:['Bags','Bank','Mail']},{type:'who'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
   put('tFlip',[{type:'q'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
-  put('tCraft',[{type:'q'},{type:'chips',k:'prof',label:'Profession',opts:['Blacksmithing','Mining']},{type:'chips',k:'liq',label:'Liquidity',opts:['Sells fast','Steady','Slow','Vendor buys']},{type:'chips',k:'src',label:'Where to learn',opts:['Trainer','Vendor','Auction house','Drop']}])}
+  put('tCraft',craftSpec([]))}
 $('mainSel').onchange=e=>{S.set.main=e.target.value;S.set.alts=S.set.alts.filter(a=>a!==S.set.main);saveSet();render()};
 $('alts').onchange=e=>{if(e.target.type!=='checkbox')return;S.set.alts=[...$('alts').querySelectorAll('input:checked')].map(x=>x.value);saveSet();render()};
 {const gl=$('goalList'),row=e=>+e.target.closest('.goalrow')?.dataset.i;
