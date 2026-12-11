@@ -239,3 +239,5 @@
 /* sidebar top lines up with the main panel: the gold card's title plate sticks up into the sidebar's own top padding instead of pushing the card down */
 [data-skin=wow] aside{margin-top:-22px;padding-top:22px}
 [data-skin=wow] aside #goldCard{margin-top:0}
+/* badge numbers centred: Friz sits low in its line box, so nudge the text up and line the disc up with the tab label */
+[data-skin=wow] .tabs .badge{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:21px;min-width:21px;padding:0 5px 1px;line-height:1;vertical-align:middle;position:relative;top:-1px}
