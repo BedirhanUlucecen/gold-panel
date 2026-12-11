@@ -181,3 +181,7 @@
 [data-skin=wow] .money:not(.bare){border:3px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 6px stretch;background:rgb(9 9 19/.95) padding-box;border-radius:0;box-shadow:none;padding:0 4px;color:#fff}
 [data-skin=wow] .num.sell .money{color:#7dff6a}
 [data-skin=wow] .big .money{color:#fff;text-shadow:var(--outline);font-family:var(--wowfont)!important;border-width:6px;border-image-width:13px;padding:4px 12px 2px 10px}
+
+/* prices in Arial Narrow at the size of the text around them (Arial Narrow runs small next to Friz) */
+[data-skin=wow] .money,[data-skin=wow] .why .money{font-size:16px!important;line-height:1.2}
+[data-skin=wow] .big .money{font-size:inherit!important}

@@ -6,8 +6,8 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=25">
-<link rel="stylesheet" href="wow.css?v=11">
+<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="wow.css?v=12">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin='wow'}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -65,7 +65,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <button role="tab" aria-selected="false" data-tab="tTrend">Trends</button>
   </div>
   <section id="tAct" role="tabpanel">
-    <p class="sellsum" id="sellSum" hidden></p>
+    <span class="sellsum" id="sellSum" hidden></span>
     <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Action</th><th>Item</th><th>14 days</th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tGoods" role="tabpanel" hidden>
@@ -332,7 +332,7 @@ function render(){
   const ride=S.set.ride*1e4,dual=S.set.dual*1e4,gold=main?.gold||0;
   const sellNow=A.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0),sellShown=Aact.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0);
   $('goalLine').hidden=!!main;
-  $('sellSum').hidden=!(main&&sellShown);$('sellSum').innerHTML=`Selling everything on this list adds about ${gh(sellShown)}${sameSrc('tAct')?'':` (${fget('tAct','where').join(' and ').toLowerCase()} only)`}.`;
+  {const ss=$('sellSum'),fr=document.querySelector('#tAct .fright');if(fr&&ss.parentElement!==fr)fr.prepend(ss);ss.hidden=!(main&&sellShown);ss.title='What selling everything on this list adds';ss.innerHTML=`Total price ${gh(sellShown)}${sameSrc('tAct')?'':` <span class="mut">(${fget('tAct','where').join(' and ').toLowerCase()} only)</span>`}`;}
   $('cData').textContent=`Character data: ${main?ago(main.at):'none'}`;
   $('cPrice').textContent=S.prices?`Prices: ${S.prices.src}, scanned ${ago(S.prices.at)}`:'Prices: loading…';
   drawPurse(gold,ride,dual,sellNow);
