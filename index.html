@@ -6,8 +6,8 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=29">
-<link rel="stylesheet" href="wow.css?v=21">
+<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="wow.css?v=22">
 <link rel="stylesheet" href="ledger.css?v=1">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow'}catch(e){}</script>
 <style>
@@ -163,7 +163,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 
 <script src="common.js?v=24"></script>
 <script src="charts.js?v=17"></script>
-<script src="filters.js?v=19"></script>
+<script src="filters.js?v=20"></script>
 <script>
 {
 const CUT=0.05, SELL=1.10, HOLD=0.90, SPIKE=1.22, FLIP_MIN=1000, FLIP_MARGIN=0.20;
@@ -344,7 +344,7 @@ function render(){
   const ride=S.set.ride*1e4,dual=S.set.dual*1e4,gold=main?.gold||0;
   const sellNow=A.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0),sellShown=Aact.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0);
   $('goalLine').hidden=!!main;
-  {const ss=$('sellSum');ss.hidden=!(main&&sellShown);ss.title='What selling everything on this list adds';ss.innerHTML=`Total price ${gh(sellShown)}${sameSrc('tAct')?'':` <span class="mut">(${fget('tAct','where').join(' and ').toLowerCase()} only)</span>`}`;}
+  {const ss=$('sellSum');ss.hidden=!(main&&sellShown);ss.title='What selling everything on this list adds';ss.innerHTML=`Total price ${gh(sellShown)}${sameSrc('tAct')?'':` <span class="mut">(${fSourceNames('tAct').join(' and ').toLowerCase()||'nothing'} only)</span>`}`;}
   $('cData').textContent=`Character data: ${main?ago(main.at):'none'}`;
   $('cPrice').textContent=S.prices?`Prices: ${S.prices.src}, scanned ${ago(S.prices.at)}`:'Prices: loading…';
   drawPurse(gold,ride,dual,sellNow);
@@ -359,7 +359,7 @@ function render(){
   updateFilters('tAct',{shown:acts.length,total:Aact.acts.length,names:actNames,present:new Set(Aact.acts.map(a=>itemType(a.id)))});
   const DONE=new Set(local('gp-done')||[]);const dkey=a=>a.k+':'+a.id+':'+a.who;
   {const n=acts.filter(a=>DONE.has(dkey(a))).length,u=$('undoAll');u.hidden=!n;u.textContent=`Uncheck all (${n} done)`}
-  tb('actT').innerHTML=acts.length?acts.map(a=>{const k=dkey(a),d=DONE.has(k);return `<tr data-done="${esc(k)}"${d?' class="done"':''}><td><button type="button" class="tag donebtn ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}" aria-pressed="${d}" title="${d?'Done. Click to put it back on the list':'Click when done'}">${d?'✓ Done':a.k}</button></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}${a.k!=='Vendor'?liqShort(a.id,a.now??P0[a.id]?.[0]):''}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`}).join(''):`<tr><td colspan="6" class="mut">${Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
+  tb('actT').innerHTML=acts.length?acts.map(a=>{const k=dkey(a),d=DONE.has(k);return `<tr data-done="${esc(k)}"${d?' class="done"':''}><td><button type="button" class="tag donebtn ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}" aria-pressed="${d}" title="${d?'Done. Click to put it back on the list':'Click when done'}">${d?'✓ Done':a.k}</button></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}${a.k!=='Vendor'?liqShort(a.id,a.now??P0[a.id]?.[0]):''}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`}).join(''):`<tr><td colspan="6" class="mut">${!fSources('tAct').length?'Bags, bank and mail are all switched off. Turn one on to see items.':Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
   const P=S.prices?.items||{};const held={};if(main)for(const ch of[main,...S.set.alts.map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
   const goodsAll=WATCH.filter(id=>P[id]),goods=goodsAll.filter(id=>fText('tGoods',meta(id).name)&&fChip('tGoods','cat',itemCat(id)));
   updateFilters('tGoods',{shown:goods.length,total:goodsAll.length,present:new Set(goodsAll.map(itemCat))});
@@ -367,7 +367,7 @@ function render(){
   const holdNames=[...new Set(Ahold.rows.map(r=>r.who))],holdWho=whoOf('tHold',holdNames);
   const holds=Ahold.rows.filter(r=>(!holdWho||r.who===holdWho)&&fText('tHold',r.name)&&fChip('tHold','type',itemType(r.id)));
   updateFilters('tHold',{shown:holds.length,total:Ahold.rows.length,names:holdNames,present:new Set(Ahold.rows.map(r=>itemType(r.id)))});
-  tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}${r.sig!=='Vendor it'&&r.sig!=='Keep'?liqSub(r.id,r.now):''}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor it':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${Ahold.rows.length||A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
+  tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}${r.sig!=='Vendor it'&&r.sig!=='Keep'?liqSub(r.id,r.now):''}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor it':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${!fSources('tHold').length?'Bags, bank and mail are all switched off. Turn one on to see items.':Ahold.rows.length||A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
   // neutral -> Horde flips
   const N=S.neutral?.items||{},flips=[];for(const id in N){const h=P[id],n=N[id];if(!h||!h[1]||!n[0])continue;const list=Math.min(h[0],h[1]),sell=expectPrice(id,list)*(1-CUT),pr=sell-n[0];
     if(pr>=FLIP_MIN&&pr>=n[0]*FLIP_MARGIN)flips.push({id,buy:n[0],sell,list,pr,nq:n[2]||0,hq:h[2]||0,L:liquidity(id,list).L})}

@@ -12,12 +12,15 @@ function itemCat(id){const m=meta(id);if(GEMS.has(+id))return 'Gems';
 const TYPES=['Equipment','Reagents','Consumables','Recipes','Quest items','Containers','Other'];
 function itemType(id){const c=meta(id).cls;return c==='Weapon'||c==='Armor'?'Equipment':c==='Trade Goods'||c==='Reagent'?'Reagents':c==='Consumable'?'Consumables':c==='Recipe'?'Recipes':c==='Quest'?'Quest items':c==='Container'?'Containers':'Other'}
 const SRC={Bags:'bags',Bank:'bank',Mail:'mail'};
-// Which inventories a tab counts: nothing picked = all three.
-const fSources=tab=>{const s=(fget(tab,'where')||[]).map(x=>SRC[x]).filter(Boolean);return s.length?s:['bags','bank','mail']};
+// Which inventories a tab counts. All three start on; each icon turns one off (stored as 'hide'); all off = nothing.
+const fSources=tab=>{const h=fget(tab,'hide')||[];return Object.keys(SRC).filter(x=>!h.includes(x)).map(x=>SRC[x])};
+const fSourceNames=tab=>{const h=fget(tab,'hide')||[];return Object.keys(SRC).filter(x=>!h.includes(x))};
 /* ---- state ---- */
 const FIL=local('gp-filters')||{};
+// Older versions stored the icons that were ON ('where', empty = all); turn that into the ones that are off.
+for(const o of Object.values(FIL))if(o&&Array.isArray(o.where)){const w=o.where.filter(x=>SRC[x]);if(w.length)o.hide=Object.keys(SRC).filter(x=>!w.includes(x));delete o.where}
 // Drop choices from older versions of the bars.
-for(const[t,o]of Object.entries(FIL))for(const k of Object.keys(o||{}))if(!['q','where','who','type'].includes(k)&&!(k==='cat'&&t==='tGoods')&&!(t==='tCraft'&&['prof','liq','src'].includes(k)))delete o[k];
+for(const[t,o]of Object.entries(FIL))for(const k of Object.keys(o||{}))if(!['q','hide','who','type'].includes(k)&&!(k==='cat'&&t==='tGoods')&&!(t==='tCraft'&&['prof','liq','src'].includes(k)))delete o[k];
 const fget=(tab,k)=>FIL[tab]?.[k];
 function fset(tab,k,v){FIL[tab]=FIL[tab]||{};if(v==null||v===''||(Array.isArray(v)&&!v.length))delete FIL[tab][k];else FIL[tab][k]=v;local('gp-filters',FIL)}
 const fActive=tab=>Object.keys(FIL[tab]||{}).length>0;
@@ -37,7 +40,7 @@ const TIPS={Bags:'Bags: count what you carry',Bank:'Bank: count your bank (as of
 function buildFilters(tab,spec,onChange){const box=document.createElement('div');box.className='filters';box.dataset.ftab=tab;
   const pressed=(k,o)=>(fget(tab,k)||[]).includes(o);let left='',right='';
   for(const s of spec){
-    if(s.type==='chips'&&s.k==='where')right+=`<div class="ficons" role="group" aria-label="Where" data-k="where">${s.opts.map(o=>`<button type="button" class="chipbtn icon" data-v="${esc(o)}" aria-pressed="${pressed('where',o)}" aria-label="${esc(TIPS[o]||o)}" data-tip="${esc(TIPS[o]||o)}">${ICONS[o]||esc(o)}</button>`).join('')}</div>`;
+    if(s.type==='chips'&&s.k==='where')right+=`<div class="ficons" role="group" aria-label="Where" data-k="where">${s.opts.map(o=>`<button type="button" class="chipbtn icon" data-v="${esc(o)}" aria-pressed="${!(fget(tab,'hide')||[]).includes(o)}" aria-label="${esc(TIPS[o]||o)}" data-tip="${esc(TIPS[o]||o)}">${ICONS[o]||esc(o)}<img class="gicon" src="img/wow/icon-${o.toLowerCase()}.png" alt=""></button>`).join('')}</div>`;
     else if(s.type==='chips')left+=`<div class="fchips" role="group" aria-label="${esc(s.label)}" data-k="${s.k}">${s.opts.map(o=>`<button type="button" class="chipbtn" data-v="${esc(o)}" aria-pressed="${pressed(s.k,o)}">${esc(o)}</button>`).join('')}</div>`;
     else if(s.type==='who')right=`<select class="fwho" data-k="who" aria-label="Character"></select>`+right;}
   left+=`<button type="button" class="fclear" hidden>Clear</button>`;
@@ -46,8 +49,9 @@ function buildFilters(tab,spec,onChange){const box=document.createElement('div')
   box.innerHTML=h;
   box.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||e.target.tagName==='SELECT')return;fset(tab,k,e.target.value.trim());onChange()});
   box.addEventListener('change',e=>{if(e.target.tagName!=='SELECT')return;fset(tab,'who',e.target.value);onChange()});
-  box.addEventListener('click',e=>{const b=e.target.closest('.chipbtn');if(b){const k=b.parentElement.dataset.k,cur=new Set(fget(tab,k)||[]);cur.has(b.dataset.v)?cur.delete(b.dataset.v):cur.add(b.dataset.v);fset(tab,k,[...cur]);b.setAttribute('aria-pressed',cur.has(b.dataset.v));onChange();return}
-    if(e.target.closest('.fclear')){delete FIL[tab];local('gp-filters',FIL);for(const i of box.querySelectorAll('input'))i.value='';for(const c of box.querySelectorAll('.chipbtn'))c.setAttribute('aria-pressed',false);const w=box.querySelector('.fwho');if(w)w.value='';onChange()}});
+  box.addEventListener('click',e=>{const b=e.target.closest('.chipbtn');if(b){const k=b.parentElement.dataset.k;if(k==='where'){const h=new Set(fget(tab,'hide')||[]);h.has(b.dataset.v)?h.delete(b.dataset.v):h.add(b.dataset.v);fset(tab,'hide',[...h]);b.setAttribute('aria-pressed',!h.has(b.dataset.v));onChange();return}
+    const cur=new Set(fget(tab,k)||[]);cur.has(b.dataset.v)?cur.delete(b.dataset.v):cur.add(b.dataset.v);fset(tab,k,[...cur]);b.setAttribute('aria-pressed',cur.has(b.dataset.v));onChange();return}
+    if(e.target.closest('.fclear')){delete FIL[tab];local('gp-filters',FIL);for(const i of box.querySelectorAll('input'))i.value='';for(const c of box.querySelectorAll('.chipbtn'))c.setAttribute('aria-pressed',!!c.closest('[data-k=where]'));const w=box.querySelector('.fwho');if(w)w.value='';onChange()}});
   return box}
 // After each render: character list, which category chips have anything, "showing x of y".
 function updateFilters(tab,{shown,total,names,present}){const box=document.querySelector(`.filters[data-ftab="${tab}"]`);if(!box)return;

@@ -215,3 +215,8 @@
 [data-skin=wow] .tag.donebtn{border:4px solid transparent;border-image:url(img/wow/button-silver-up.png) 7 fill / 4px stretch;border-radius:0;background:none;min-height:0;padding:0 7px;font-size:13px;text-shadow:0 1px 1px #000}
 [data-skin=wow] .tag.donebtn:active{border-image-source:url(img/wow/button-silver-down.png);padding:1px 6px 0 8px}
 [data-skin=wow] .tag.donebtn[aria-pressed=true]{color:#9d9d9d;filter:none}
+/* Bags / Bank / Mail: the game's sack, chest and letter icons; a switched-off source shows its icon greyed out */
+[data-skin=wow] .chipbtn.icon svg{display:none}
+[data-skin=wow] .chipbtn.icon .gicon{display:block;width:19px;height:19px}
+[data-skin=wow] .chipbtn.icon[aria-pressed=false] .gicon{filter:grayscale(1) brightness(.55)}
+
