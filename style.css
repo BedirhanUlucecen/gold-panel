@@ -149,3 +149,5 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 /* light theme: a fainter copy of the money frame so it doesn't turn grey on parchment */
 :root[data-theme=light] .money:not(.bare){border-image-source:url(img/money-frame-light.png?v=2)}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .money:not(.bare){border-image-source:url(img/money-frame-light.png?v=2)}}
+/* Why column: plain prices with coins, no frame */
+.why .money,:root .why .money:not(.bare){border:0;border-image:none;background:none;padding:0;font-size:inherit;line-height:inherit}
