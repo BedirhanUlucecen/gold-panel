@@ -247,13 +247,17 @@
 [data-skin=wow] #purse text{stroke:none;paint-order:normal;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px rgb(0 0 0/.8));font-family:var(--wowfont);font-size:13px}
 [data-skin=wow] #purse text[fill="#b5a283"]{fill:#e0d4b8}
 /* top bar: Bedo's sunset beach art */
-/* top bar picture on ::before so it can fade into the page (Settings > Background: Sunset or Ragefire, fade on/off) */
+/* top bar picture on ::before so it can fade into the page (Settings > Background picks the picture, fade on/off) */
 [data-skin=wow] .top{background:none}
-[data-skin=wow] .top::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgb(0 0 0/.72),rgb(0 0 0/.2) 45%,rgb(0 0 0/.55)),#2a0f05 url(img/top-beach.jpg) center 64%/cover}
-[data-skin=wow][data-bg=ragefire] .top::before{background:linear-gradient(90deg,rgb(0 0 0/.75),rgb(0 0 0/.35) 45%,rgb(0 0 0/.55)),#1a0802 url(img/wow/ragefire.jpg) center 40%/cover}
+[data-skin=wow]{--bgimg:url(img/top-beach.jpg);--bgpos:center 64%;--bgfill:#2a0f05}
+[data-skin=wow][data-bg=ragefire]{--bgimg:url(img/wow/ragefire.jpg);--bgpos:center 40%;--bgfill:#1a0802}
+[data-skin=wow][data-bg=oasis]{--bgimg:url(img/bg/oasis.jpg);--bgpos:center 42%;--bgfill:#3a1c0c}
+[data-skin=wow][data-bg=forge]{--bgimg:url(img/bg/forge.jpg);--bgpos:center 52%;--bgfill:#1c140a}
+[data-skin=wow][data-bg=castle]{--bgimg:url(img/bg/castle.jpg);--bgpos:center 30%;--bgfill:#2a3040}
+[data-skin=wow][data-bg=tower]{--bgimg:url(img/bg/tower.jpg);--bgpos:center 58%;--bgfill:#080c14}
+[data-skin=wow] .top::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgb(0 0 0/.72),rgb(0 0 0/.25) 45%,rgb(0 0 0/.6)),var(--bgfill) var(--bgimg) var(--bgpos)/cover}
 [data-skin=wow][data-fade] .top{padding-bottom:8px}
-[data-skin=wow][data-fade] .top::before{background-position:0 0,center 58%;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
-[data-skin=wow][data-fade][data-bg=ragefire] .top::before{background-position:0 0,center 40%}
+[data-skin=wow][data-fade] .top::before{-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
 [data-skin=wow][data-fade] .top::after{display:none}
 /* class portrait in the game's gold ring, level on a tooltip disc */
 [data-skin=wow] .pport img.ic{inset:6px;width:52px;height:52px;border:0}

@@ -7,9 +7,9 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
 <link rel="stylesheet" href="style.css?v=42">
-<link rel="stylesheet" href="wow.css?v=44">
+<link rel="stylesheet" href="wow.css?v=45">
 <link rel="stylesheet" href="ledger.css?v=6">
-<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(b.img==='ragefire')d.dataset.bg='ragefire';if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
+<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower)$/.test(b.img))d.dataset.bg=b.img;if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
 .idrow{display:flex;gap:14px;align-items:center}
@@ -145,7 +145,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   <div class="body">
     <section class="sset"><h3>Look</h3><div class="lookpick" id="lookPick" role="radiogroup" aria-label="Look"></div></section>
     <section class="sset" id="bgSet"><h3>Background</h3>
-      <select id="bgSel" aria-label="Top bar background" style="width:100%"><option value="sunset">Sunset</option><option value="ragefire">Ragefire</option></select>
+      <select id="bgSel" aria-label="Top bar background" style="width:100%"><option value="sunset">Sunset</option><option value="ragefire">Ragefire</option><option value="oasis">Canyon oasis</option><option value="forge">Blacksmith</option><option value="castle">Castle</option><option value="tower">Ruined tower</option></select>
       <label class="switch" style="margin-top:10px"><input type="checkbox" role="switch" id="bgFade"><span class="track" aria-hidden="true"></span>Fade into page</label></section>
     <section class="sset"><h3>Goals</h3>
       <p class="mut">In order. Each adds to the total.</p>
@@ -176,7 +176,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=28"></script>
+<script src="common.js?v=29"></script>
 <script src="charts.js?v=17"></script>
 <script src="filters.js?v=22"></script>
 <script>
