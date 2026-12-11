@@ -451,7 +451,7 @@ const itemLink=(id,name)=>id?`<button type="button" class="itemlink" data-item="
 // Items worth remembering a history for: what you hold (by worth), your farmed goods, and what you have sold.
 function careIds(){const A=analyse(),ids=new Set();for(const r of A.rows.slice(0,60))ids.add(String(r.id));for(const a of A.acts)if(a.id)ids.add(String(a.id));for(const id of WATCH)ids.add(String(id));
   for(const s of allSales())if(s.id)ids.add(String(s.id));return [...ids]}
-function recordPrices(){const ids=careIds();if(S.umbral?.hist)recordUmbralDaily(S.umbral.hist,ids);if(S.umbral?.items)recordHourly(S.umbral.items,S.umbral.at,ids);if(S.scan?.hist)recordScanDaily(S.scan.hist,ids);render()}
+function recordPrices(){const ids=careIds();if(S.umbral?.hist)recordUmbralDaily(S.umbral.hist,ids);if(S.umbral?.items)recordHourly(S.umbral.items,S.umbral.at,ids);if(S.scan?.hist)recordScanDaily(S.scan.hist,ids);render();renderTrends(true)}
 // Every recorded sale of every character: {at, id, name, qty, unit, who}
 let nameIdx=null;const idByName=n=>{if(!nameIdx){const e=Object.entries(ITEMS);if(!e.length)return null;nameIdx={};for(const[k,v]of e)if(!nameIdx[v[0]])nameIdx[v[0]]=k}return nameIdx[n]||null};
 function allSales(){const out=[];for(const ch of Object.values(S.chars))for(const s of ch.sold||[]){const id=s[2]?String(s[2]):Object.keys(ch.names||{}).find(k=>ch.names[k]===s[1])||idByName(s[1]);out.push({at:s[0],name:s[1],id,qty:s[3],unit:s[4],who:ch.name})}return out.sort((a,b)=>a.at-b.at)}
@@ -595,7 +595,8 @@ loadUmbral();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.umbral&&Date.now()/1000-S.umbral.at>1800)loadUmbral()});
 
 /* ---- layout: tabs, settings window, theme ---- */
-for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{for(const x of document.querySelectorAll('[data-tab]')){const on=x===b;x.setAttribute('aria-selected',on);$(x.dataset.tab).hidden=!on}if(b.dataset.tab==='tTrend')renderTrends()};
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{for(const x of document.querySelectorAll('[data-tab]')){const on=x===b;x.setAttribute('aria-selected',on);$(x.dataset.tab).hidden=!on}try{localStorage.setItem('gp-tab',b.dataset.tab)}catch(e){}if(b.dataset.tab==='tTrend')renderTrends()};
+{const t=localStorage.getItem('gp-tab'),b=t&&document.querySelector(`[data-tab="${CSS.escape(t)}"]`);if(b&&b.getAttribute('aria-selected')!=='true')b.click()}
 setupSettings($('gearBtn'),$('settingsDlg'),$('closeSet'),$('lookPick'));
 if(!Object.keys(S.chars).length)$('paste').focus();
 }
