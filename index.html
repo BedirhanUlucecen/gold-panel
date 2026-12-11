@@ -6,7 +6,7 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .who{font-size:13px;opacity:.8}
@@ -80,14 +80,10 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   <section class="card">
     <h2 style="font-size:17px;margin-bottom:8px">Update</h2>
     <textarea id="paste" rows="2" placeholder="Paste the code from the Escape menu button" style="width:100%;font-size:13px;resize:vertical"></textarea>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-      <button id="useCode">Use code</button>
-      <label class="ghost" id="drop">Files<input type="file" id="file" multiple accept=".lua" hidden></label>
-      <button class="ghost" id="folder">WoW folder</button>
-      <button class="ghost" id="reread" style="display:none">Read again</button>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button id="useCode" style="flex:1">Enter code</button>
+      <label class="ghost iconbtn" id="drop" tabindex="0" role="button" aria-label="Upload KorksanLink.lua or Auctionator.lua (you can also drop them anywhere on the page)" data-tip="Upload KorksanLink.lua or Auctionator.lua. You can also drop them anywhere on the page."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5V2.5M4.8 5.5 8 2.3l3.2 3.2"/><path d="M2.5 10v2.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10"/></svg><input type="file" id="file" multiple accept=".lua" hidden></label>
     </div>
-    <div class="mut" id="msg" role="status" style="margin-top:8px;min-height:1.2em"></div>
-    <p class="mut" style="margin:6px 0 0">You can also drop KorksanLink.lua or Auctionator.lua anywhere on the page. Nothing leaves this browser.</p>
   </section>
   <section class="card">
     <h2 style="font-size:17px;margin-bottom:6px">Alerts</h2>
@@ -97,6 +93,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </section>
 </aside>
 </div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <footer class="foot"><div class="wrap">Prices: data by <a href="https://umbralmarket.com/forever" target="_blank" rel="noopener">Umbral Market</a></div></footer>
 
 <dialog id="settingsDlg" aria-labelledby="setT">
@@ -128,34 +125,31 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=12"></script>
-<script src="charts.js?v=12"></script>
-<script src="filters.js?v=12"></script>
+<script src="common.js?v=13"></script>
+<script src="charts.js?v=13"></script>
+<script src="filters.js?v=13"></script>
 <script>
 {
 const CUT=0.05, SELL=1.10, HOLD=0.90, SPIKE=1.22, FLIP_MIN=1000, FLIP_MARGIN=0.20;
 const WATCH=[7068,7067,7069,7070,7076,7078,7080,7082,3858,2772,2776,7911,3860,3575,3577,6037,7912,2838,4338,4306,3356,3357,3821,3818,3358,3355,1705,1529,7909,3864];
 const TOOLS=new Set(['Mining Pick','Blacksmith Hammer','Fishing Pole','Arclight Spanner','Skinning Knife']);
-let dirHandle=null;
 const S={chars:{}, prices:null, set:{main:'', alts:[], ride:90, dual:50, keep:['Cozy Sleeping Bag']}};
 
-const say=t=>{$('msg').textContent=t};
+// Messages show as small toasts at the bottom right. Errors stay longer and are tinted red.
+function say(t,kind){if(!t)return;const box=$('toasts'),el=document.createElement('div');el.className='toast'+(kind==='err'?' err':'');el.innerHTML=`<span>${esc(t)}</span><button type="button" aria-label="Dismiss">×</button>`;
+  const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),200)};el.querySelector('button').onclick=close;box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(close,kind==='err'?9000:4500)}
+const sayErr=t=>say(t,'err');
 
 /* ---- storage (this browser only) ---- */
 const saveChars=()=>local('gp-chars',S.chars);
-async function addChar(ch){const old=S.chars[ch.name];if(old&&old.at>ch.at){say(`${ch.name}: you already have newer data (${ago(old.at)}).`);return}
+async function addChar(ch){const old=S.chars[ch.name];if(old&&old.at>ch.at){sayErr(`${ch.name}: you already have newer data (${ago(old.at)}).`);return}
   S.chars[ch.name]=ch;recordGold(ch);if(!S.set.main){S.set.main=ch.name;saveSet()}saveChars();render();recordPrices();say(`${ch.name} updated from ${ch.src}.`)}
 function saveSet(){local('gp-set',S.set)}
 // Two price sources; whichever was scanned more recently wins.
 function pickPrices(){const u=S.umbral,a=S.scan;S.prices=(u&&a)?(a.at>u.at?a:u):(u||a||null);render()}
 function setScan(p){S.scan=p;local('gp-scan',p);pickPrices();recordScanDaily(p.hist,careIds())}
 /* ---- Umbral Market (EU PvP, Horde) ---- */
-async function loadUmbral(){try{const[h,n]=await Promise.all([umbral('horde'),umbral('neutral',false).catch(()=>null)]);S.umbral=h;local('gp-umbral',h);if(n){S.neutral=n;local('gp-umbral-n',n)}pickPrices();recordPrices();return true}catch(e){say('Couldn\'t reach Umbral Market ('+e.message+'). Showing the last prices this page saw.');return false}}
-/* ---- folder handle kept in IndexedDB so the page can reread it next time ---- */
-const idb=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('gold-panel',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const tx=r.result.transaction('kv',mode);const q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}});
-const saveHandle=h=>idb('readwrite',st=>st.put(h,'dir')).catch(()=>{});
-const loadHandle=()=>idb('readonly',st=>st.get('dir')).catch(()=>null);
-
+async function loadUmbral(){try{const[h,n]=await Promise.all([umbral('horde'),umbral('neutral',false).catch(()=>null)]);S.umbral=h;local('gp-umbral',h);if(n){S.neutral=n;local('gp-umbral-n',n)}pickPrices();recordPrices();return true}catch(e){sayErr('Couldn\'t reach Umbral Market ('+e.message+'). Showing the last prices this page saw.');return false}}
 /* ---- files ---- */
 async function readFile(file){const txt=new TextDecoder('latin1').decode(await file.arrayBuffer());
   if(txt.includes('AUCTIONATOR_PRICE_DATABASE')){if(file.lastModified&&file.lastModified===S.scanFileAt)return;S.scanFileAt=file.lastModified;say('Reading Auctionator prices…');await new Promise(r=>setTimeout(r,30));const P=parseLua(txt),L=P.AUCTIONATOR_PRICE_DATABASE||{};
@@ -164,12 +158,7 @@ async function readFile(file){const txt=new TextDecoder('latin1').decode(await f
     setScan(withHist({...st,at,src:'your Auctionator scan'},st.hist));say(`Prices from Auctionator (${key}, ${Object.keys(st.items).length} items).`);return}
   if(txt.includes('KorksanLinkDB')){await addChar(fromKorksan(parseLua(txt).KorksanLinkDB||{}));return}
   throw new Error(file.name+' isn\'t a KorksanLink or Auctionator save.')}
-async function readFiles(list){for(const f of list){try{await readFile(f)}catch(e){say(e.message)}}}
-async function scanFolder(gesture){if(!dirHandle)return;const found=[];
-  const walk=async(h,depth,path)=>{for await(const[name,e]of h.entries()){if(e.kind==='file'&&(name==='KorksanLink.lua'||name==='Auctionator.lua')&&/SavedVariables$/.test(path))found.push(await e.getFile());else if(e.kind==='directory'&&depth<6&&!/^(Interface|Cache|Logs|Screenshots|Errors|Fonts)$/i.test(name))await walk(e,depth+1,name)}};
-  try{if((await dirHandle.queryPermission?.({mode:'read'}))!=='granted'){if(!gesture||(await dirHandle.requestPermission?.({mode:'read'}))!=='granted'){$('reread').style.display='';say('Click "Read folder again" to let the page read your WoW folder.');return}}
-    say('Looking through your WoW folder…');await walk(dirHandle,0,dirHandle.name);if(!found.length){say('No KorksanLink.lua or Auctionator.lua found under that folder.');return}
-    await readFiles(found.sort((a,b)=>a.name<b.name?-1:1));$('reread').style.display=''}catch(e){say('Couldn\'t read the folder: '+e.message)}}
+async function readFiles(list){for(const f of list){try{await readFile(f)}catch(e){sayErr(e.message)}}}
 
 /* ---- advice ---- */
 function analyse(src=['bags','bank','mail']){
@@ -355,16 +344,13 @@ let trendAt=0;function renderTrends(force){if($('tTrend').hidden)return;renderGo
 new ResizeObserver(()=>{if(!$('tTrend').hidden)renderGold();if($('itemDlg').open)drawItem()}).observe($('tAct').parentElement);
 
 /* ---- events ---- */
-$('useCode').onclick=async()=>{try{await addChar(fromCode($('paste').value));$('paste').value=''}catch(e){say(e.message)}};
+$('useCode').onclick=async()=>{try{await addChar(fromCode($('paste').value));$('paste').value=''}catch(e){sayErr(e.message)}};
 $('paste').addEventListener('paste',()=>setTimeout(()=>$('useCode').click(),50));
-$('file').onchange=e=>readFiles([...e.target.files]);
+$('file').onchange=e=>{readFiles([...e.target.files]);e.target.value=''};$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 const dz=$('drop');['dragover','dragenter'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.style.borderColor='var(--gold)'}));
 document.addEventListener('drop',e=>{e.preventDefault();dz.style.borderColor='';readFiles([...e.dataTransfer.files])});
-$('folder').onclick=async()=>{if(!window.showDirectoryPicker){say('This browser can\'t open folders from here. Use Chrome or Edge, or drop the files instead.');return}
-  try{dirHandle=await showDirectoryPicker({id:'wow',mode:'read'});saveHandle(dirHandle);await scanFolder(true)}catch(e){say(e.name==='AbortError'?'':'Couldn\'t open the folder: '+e.message+'. Drop the files instead.')}};
-$('reread').onclick=()=>scanFolder(true);
-setInterval(()=>{loadUmbral();if(dirHandle)scanFolder(false)},15*60e3);
-$('refresh').onclick=async()=>{$('refresh').textContent='Refreshing…';await loadUmbral();if(dirHandle)await scanFolder(true);$('refresh').textContent='Refresh prices'};
+setInterval(()=>loadUmbral(),15*60e3);
+$('refresh').onclick=async()=>{$('refresh').textContent='Refreshing…';await loadUmbral();$('refresh').textContent='Refresh prices'};
 $('notif').onchange=async e=>{if(e.target.checked){let r='denied';try{r=await Notification.requestPermission()}catch(err){}local('gp-alerts',r==='granted')}else local('gp-alerts',false);showNotif();render()};
 showNotif();
 /* ---- filter bars (kept in this browser between visits) ---- */
@@ -385,7 +371,6 @@ for(const ch of Object.values(S.chars))recordGold(ch);
 pickPrices();
 loadItems(render);
 loadUmbral();
-loadHandle().then(h=>{if(h){dirHandle=h;scanFolder(false)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.umbral&&Date.now()/1000-S.umbral.at>1800)loadUmbral()});
 
 /* ---- layout: tabs, settings window, theme ---- */

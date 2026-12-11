@@ -129,3 +129,20 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 .switch input:checked+.track::after{transform:translateX(16px)}
 .switch input:focus-visible+.track{outline:2px solid var(--gold);outline-offset:2px}
 .switch input:disabled+.track{opacity:.5}
+
+/* icon button (upload) with hover tooltip */
+.iconbtn{position:relative;width:40px;padding:0!important;justify-content:center}
+.iconbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);right:0;z-index:5;width:max-content;max-width:220px;white-space:normal;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px;font-weight:400;line-height:1.4;box-shadow:0 4px 12px rgb(0 0 0/.2);opacity:0;pointer-events:none;transition:opacity .12s .25s}
+.iconbtn:hover::after,.iconbtn:focus-visible::after{opacity:1}
+.iconbtn:hover{border-color:var(--gold)}
+
+/* toasts */
+.toasts{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;max-width:min(380px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:9px 10px 9px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 20px rgb(0 0 0/.25);animation:toastIn .18s ease-out}
+.toast.err{border-left-color:var(--bad)}
+.toast button{background:none;border:0;color:var(--mut);min-height:0;padding:0 2px;font-size:16px;line-height:1;font-weight:400}
+.toast button:hover{color:var(--ink)}
+.toast.out{opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}.toast.out{transition:none}}
