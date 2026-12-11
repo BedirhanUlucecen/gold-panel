@@ -229,3 +229,17 @@ dialog.drawer .body{gap:0}
 @media(max-width:640px){.tabs button .tabic{margin-right:0;width:20px;height:20px}.tabs button{font-size:0!important;gap:3px;padding-left:7px!important;padding-right:7px!important}.tabs button .badge{font-size:11px!important}}
 #bgSet{display:none}
 @media(max-width:640px){.nav{flex-wrap:nowrap;gap:8px}.nav .brand img{display:none}}
+/* goal bar: one equal section per goal */
+.gb{font-size:13px;color:var(--ink)}
+.gblab{display:flex;margin-bottom:8px}
+.gblab span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;color:var(--mut)}
+.gblab span.done{color:var(--gold)}
+.gbframe{position:relative;display:flex;height:24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.gbframe .seg{position:relative;flex:1;min-width:0;height:100%;overflow:hidden}
+.gbframe .seg+.seg{border-left:2px solid color-mix(in srgb,var(--gold) 70%,#000)}
+.gbframe .fill,.gbframe .sale{position:absolute;left:0;top:0;bottom:0}
+.gbframe .fill{background:var(--gold)}
+.gbframe .sale{background:color-mix(in srgb,var(--gold) 38%,transparent);cursor:help}
+.gbframe .in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:1;text-shadow:0 1px 2px rgb(0 0 0/.6);color:#fff}
+.gbempty{justify-content:center}.gbempty .in{position:static;color:var(--mut);text-shadow:none;font-weight:400}
+.gbrow{display:flex;justify-content:space-between;margin-top:8px;color:var(--mut);font-size:12.5px;min-height:1em}

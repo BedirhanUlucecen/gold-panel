@@ -6,9 +6,9 @@
 <title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=41">
-<link rel="stylesheet" href="wow.css?v=42">
-<link rel="stylesheet" href="ledger.css?v=5">
+<link rel="stylesheet" href="style.css?v=42">
+<link rel="stylesheet" href="wow.css?v=44">
+<link rel="stylesheet" href="ledger.css?v=6">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(b.img==='ragefire')d.dataset.bg='ragefire';if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
@@ -20,7 +20,7 @@
 .topopp .t{color:var(--gold);font-size:13px}.topopp .i{font-size:16px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topopp .i .qx{color:var(--mut);font-size:13px}.topopp .p{font-size:14px;color:var(--mut)}
 .who{font-size:13px;opacity:.8}
 .big{font-family:Cinzel,Georgia,serif;font-size:clamp(30px,4.5vw,44px);line-height:1;color:#f1c75b;margin-top:4px}
-.purse{position:relative;height:96px}.purse svg{position:absolute;inset:0;width:100%;height:100%}.pbar{display:none}
+.purse{position:relative;min-height:96px;display:flex;flex-direction:column;justify-content:center}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;margin-top:18px;margin-bottom:30px}
 aside{position:sticky;top:12px;display:grid;gap:14px}
 .panel{max-height:calc(100vh - 210px);min-height:280px}
@@ -69,7 +69,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
       <div id="goalLine" style="margin-top:4px">Paste your KorksanLink code to start.</div>
       <div class="chips"><span class="chip" id="cData">Inventory: none</span><span class="chip" id="cPrice">Prices: none</span></div>
     </div></div>
-    <div class="purse"><svg id="purse" role="img" aria-label="Progress toward your goals"></svg></div>
+    <div class="purse"><div id="purse" class="gb" role="img" aria-label="Progress toward your goals"></div></div>
     <div class="topopp" id="topOpp" hidden><div class="t">Top opportunity</div><div class="i" id="topOppI"></div><div class="p" id="topOppP"></div></div>
   </div>
   <div class="alert" id="alert" role="status"></div>
@@ -406,29 +406,21 @@ function render(){
   $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">None yet. Import a code on an alt.</div>';
   if(!$('goalList').contains(document.activeElement))drawGoalList();if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
 }
-function drawPurse(gold,sell){const s=$('purse'),W=s.clientWidth||400,H=s.clientHeight||150,st=goalSteps(),tot=st.length?st[st.length-1].at:Math.max(gold+sell,1),x=v=>Math.min(W-8,8+(W-16)*Math.min(v,tot)/tot);
-  {const P=s.parentElement;let b=P.querySelector('.pbar');if(!b){b=document.createElement('div');b.className='pbar';b.setAttribute('aria-hidden','true');b.innerHTML='<i class="psell"></i><i class="phave"></i>';P.prepend(b)}
-   const pc=v=>(Math.max(0,x(v)-8)/(W-16)*100).toFixed(2)+'%';b.style.setProperty('--have',pc(st.length?gold:0));b.style.setProperty('--sell',pc(st.length?gold+sell:0))}
-  // a marker for every goal (the last at the bar's end), a solid line across the bar that breaks around the text inside it.
-  // Labels go above the bar; one that would run into another moves below it, and if there's no room there either it shows on hover only.
-  const lw=t=>t.length*6.6+10,rows={up:[],dn:[]},fits=(r,l,rt)=>rows[r].every(([a,b])=>rt<=a||l>=b);
-  const labs=st.map((m,i)=>{const mx=x(m.at),t=`${esc(m.name)} ${m.gold}g`,last=i===st.length-1,w=lw(t);return{mx,t,last,l:last?mx-w:Math.max(8,mx-w/2),r:last?mx+2:Math.max(8,mx-w/2)+w}});
-  const next=st.find(m=>gold<m.at);
-  const msg=!st.length?'':gold?(next?g(next.at-gold)+' to '+next.name:'All goals covered'):'',msgL=W-22-msg.length*7.2-6;
-  const order=labs.length?[labs[labs.length-1],...labs.slice(0,-1)]:[];
-  for(const o of order){o.row=fits('up',o.l,o.r)?'up':fits('dn',o.l,o.r)?'dn':null;if(o.row)rows[o.row].push([o.l,o.r])}
-  const marks=labs.map(o=>`<g><title>${o.t}</title>${o.mx>msgL&&o.mx<W-16&&msg?`<line x1="${o.mx}" x2="${o.mx}" y1="${H/2-24}" y2="${H/2-12}" stroke="#f3e6c4" stroke-width="2"/><line x1="${o.mx}" x2="${o.mx}" y1="${H/2+12}" y2="${H/2+24}" stroke="#f3e6c4" stroke-width="2"/>`:`<line x1="${o.mx}" x2="${o.mx}" y1="${H/2-24}" y2="${H/2+24}" stroke="#f3e6c4" stroke-width="2"/>`}${o.row?`<text x="${(o.l+o.r)/2+(o.last?-1:0)}" y="${o.row==='up'?H/2-30:H/2+40}" fill="#f3e6c4" font-size="12" text-anchor="middle">${o.t}</text>`:''}</g>`).join('');
-  s.innerHTML=`<rect x="8" y="${H/2-14}" width="${W-16}" height="28" rx="14" fill="#2b1d14" stroke="#6b5137"/>
-  ${st.length?`<rect x="8" y="${H/2-14}" width="${Math.max(0,x(gold+sell)-8)}" height="28" rx="14" fill="#7a5a1a"/>
-  <rect x="8" y="${H/2-14}" width="${Math.max(0,x(gold)-8)}" height="28" rx="14" fill="#e3b13f"/>${marks}
-  ${sell>0?`<rect class="sellhit" x="${x(gold)}" y="${H/2-14}" width="${Math.max(0,x(gold+sell)-x(gold))}" height="28" fill="transparent" data-tip="Dark gold: what you'll have after today's sales"/>`:''}`:''}
-  ${!st.length?`<text x="${W/2}" y="${H/2+5}" fill="#f3e6c4" font-size="13" text-anchor="middle">No goals yet: add one in Settings</text>`:gold?`<text x="${W-22}" y="${H/2+5}" fill="#f3e6c4" font-size="13" font-weight="500" text-anchor="end">${esc(msg)}</text>`:''}`}
+// Goal bar (Bedo's pick "A"): one equal section per goal whatever its price, each filling toward its own goal.
+// Done = full with a tick, the current one says how much is left, later ones are empty. The darker fill is gold after today's sales (hover tip).
+function drawPurse(gold,sell){const s=$('purse'),st=goalSteps(),pc=v=>(Math.max(0,Math.min(1,v))*100).toFixed(2)+'%';
+  if(!st.length){s.innerHTML=`<div class="gbframe gbempty"><span class="in">No goals yet: add one in Settings</span></div>`;s.setAttribute('aria-label','No goals yet');return}
+  const next=st.find(m=>gold<m.at),msg=next?`${g(next.at-gold)} to ${esc(next.name)}`:'All goals covered';
+  s.setAttribute('aria-label',`Goals: ${st.map(m=>`${m.name} ${m.gold}g${gold>=m.at?' done':''}`).join(', ')}. ${next?g(next.at-gold)+' to '+next.name:'All goals covered'}`);
+  s.innerHTML=`<div class="gblab">${st.map(m=>`<span class="${gold>=m.at?'done':''}" title="${esc(m.name)} ${m.gold}g">${esc(m.name)} ${m.gold}g</span>`).join('')}</div>
+  <div class="gbframe">${st.map(m=>{const s0=m.at-m.gold*1e4,f=(gold-s0)/(m.gold*1e4),q=(gold+sell-s0)/(m.gold*1e4);
+    return `<div class="seg${f>=1?' done':''}">${sell>0&&q>f&&f<1?`<i class="sale" style="width:${pc(q)}" data-tip="Dark gold: what you'll have after today's sales"></i>`:''}<i class="fill" style="width:${pc(f)}"></i><span class="in">${f>=1?'✓':f>0?g(m.at-gold)+' left':''}</span></div>`}).join('')}</div>
+  <div class="gbrow"><span>${gold?msg:''}</span></div>`}
 // Goal editor in Settings: name, price in gold, move up/down, remove
 function drawGoalList(){const G=S.set.goals||[];$('goalList').innerHTML=G.map((x,i)=>`<div class="goalrow" data-i="${i}">
   <input class="gname" value="${esc(x.name||'')}" placeholder="Goal name" aria-label="Goal ${i+1} name">
   <span class="ggold"><input type="number" min="0" step="1" value="${+x.gold||''}" placeholder="0" aria-label="Goal ${i+1} price in gold"><span class="mut">g</span></span>
   <button type="button" class="ghost gmove" data-m="-1" aria-label="Move ${esc(x.name||'goal')} up" ${i?'':'disabled'}>↑</button><button type="button" class="ghost gmove" data-m="1" aria-label="Move ${esc(x.name||'goal')} down" ${i<G.length-1?'':'disabled'}>↓</button><button type="button" class="ghost gdel" aria-label="Remove ${esc(x.name||'goal')}">×</button></div>`).join('')||'<p class="mut" style="margin:0 0 8px">No goals yet.</p>'}
-new ResizeObserver(()=>render()).observe($('purse'));
 // Browser alerts (switch in the sidebar, kept in this browser): one notification when an item starts spiking; the same item again only after 12 hours.
 const canNotify=()=>'Notification'in window&&Notification.permission==='granted';
 function notify(al){if(!local('gp-alerts')||!canNotify()||!al.length)return;const seen=local('gp-alerted')||{},now=Date.now(),fresh=al.filter(a=>!seen[a.name]||now-seen[a.name]>12*3600e3);if(!fresh.length)return;

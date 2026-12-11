@@ -300,3 +300,20 @@
 /* badge numbers: optically centred (text-indent from the ink measurement in index.html), and dropped so the ink sits mid-disc */
 [data-skin=wow] .tabs .badge{padding:1px calc(5px - var(--dx,0px)) 0 calc(5px + var(--dx,0px))}
 [data-skin=wow][data-fade] .layout{margin-top:6px}
+/* goal bar sections in the WoW look: achievement-bar frame, gold status-bar fill, gold dividers */
+[data-skin=wow] .gb{font-family:var(--wowfont);color:#e0d4b8;text-shadow:0 1px 1px #000,0 0 2px #000}
+[data-skin=wow] .gblab span{color:#e0d4b8}
+[data-skin=wow] .gblab span.done{color:#ffd100}
+[data-skin=wow] .gbframe{height:22px;border:0;border-radius:0;overflow:visible;background:rgb(0 0 0/.8)}
+[data-skin=wow] .gbframe::after{content:'';position:absolute;inset:-6px;pointer-events:none;border:6px solid transparent;border-image:url(img/wow/bar-ach.png) 8 7 7 7 / 6px stretch;z-index:2}
+[data-skin=wow] .gbframe .seg+.seg{border-left:2px solid #c8a24a;box-shadow:inset 1px 0 0 #000}
+[data-skin=wow] .gbframe .fill{background:url(img/wow/statusbar.png) 0 0/100% 100%,#ffc400;background-blend-mode:multiply}
+[data-skin=wow] .gbframe .sale{background:url(img/wow/statusbar.png) 0 0/100% 100%,#6b4d00;background-blend-mode:multiply}
+[data-skin=wow] .gbframe .in{font-family:var(--wowfont);font-weight:400;font-size:12px;text-shadow:0 1px 1px #000,0 0 3px #000}
+[data-skin=wow] .gbrow{color:#e0d4b8;font-size:13px}
+/* title (Bedo's pick 3): big Friz name, coin in the portrait ring, small "Gold advisor" tagline */
+[data-skin=wow] .brand{font-size:34px;gap:14px;position:relative;line-height:1}
+[data-skin=wow] .brand img{width:52px;height:52px;padding:8px;box-sizing:content-box;background:url(img/wow/portrait-ring.png) center/100% 100%;box-shadow:none!important;border-radius:50%!important;object-fit:contain}
+[data-skin=wow] .brand::after{content:'Gold advisor';position:absolute;left:82px;bottom:-10px;font-size:11px;color:#c9c0a8;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;font-family:var(--wowtext)}
+[data-skin=wow] .top .nav{margin-bottom:14px}
+@media(max-width:640px){[data-skin=wow] .brand{font-size:26px;gap:8px}[data-skin=wow] .brand img{width:34px;height:34px;padding:5px}[data-skin=wow] .brand::after{display:none}}

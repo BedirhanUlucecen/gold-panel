@@ -134,3 +134,14 @@
 [data-skin=ledger] .sset{border-top:1.5px solid var(--rule)}
 [data-skin=ledger] .sset:first-child{border-top:0}
 [data-skin=ledger] .sset h3{border-bottom:0;padding-bottom:0}
+/* goal bar sections */
+[data-skin=ledger] .gb{font-family:var(--f-mono);font-size:11.5px}
+[data-skin=ledger] .gblab span{color:var(--ink-2)}
+[data-skin=ledger] .gblab span.done{color:var(--brass)}
+[data-skin=ledger] .gbframe{border:1.5px solid var(--rule);border-radius:0;background:var(--lcard)}
+[data-skin=ledger] .gbframe .seg+.seg{border-left:1.5px solid var(--rule)}
+[data-skin=ledger] .gbframe .fill{background:var(--brass)}
+[data-skin=ledger] .gbframe .sale{background:var(--brass-soft)}
+[data-skin=ledger] .gbframe .in{font-family:var(--f-mono);font-weight:500;color:var(--ink);text-shadow:none}
+[data-skin=ledger] .gbframe .seg.done .in{color:var(--brass-ink)}
+[data-skin=ledger] .gbrow{color:var(--ink-2);font-size:11.5px}
