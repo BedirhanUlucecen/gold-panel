@@ -68,14 +68,14 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </section>
   <section id="tGoods" role="tabpanel" hidden>
     <p class="mut" style="margin:0 0 6px">Horde auction house, now against the 5-day average. A jump of 22% or more usually falls back the next day: sell into it.</p>
-    <div class="scroll panel"><table id="goodsT"><thead><tr><th>Item</th><th class="num">Now</th><th class="num">5-day avg</th><th class="num">Change</th><th class="num">Listed</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll panel"><table id="goodsT"><thead><tr><th>Item</th><th class="num">Now</th><th class="num">5-day avg</th><th class="num">Change</th><th class="num">Listed</th><th>Sells</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tHold" role="tabpanel" hidden>
     <div class="scroll panel"><table class="stack" id="holdT"><thead><tr><th>Item</th><th>Who</th><th class="num">Now</th><th class="num">5-day avg</th><th>Signal</th><th>Note</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tFlip" role="tabpanel" hidden>
-    <p class="mut" style="margin:0 0 6px">Buy on the neutral auction house (Booty Bay, Gadgetzan, Everlook), relist on the Horde one. Sell price is today's Horde price or its 5-day average, whichever is lower, after the 5% cut. Shown when you keep at least 10s and 20% per item. Only the cheapest neutral listing is known, so check how many sit at that price before buying.</p>
-    <div class="scroll panel"><table class="stack" id="flipT"><thead><tr><th>Item</th><th class="num">Buy neutral</th><th class="num">Sell Horde</th><th class="num">Profit each</th><th class="num">Margin</th></tr></thead><tbody></tbody></table></div>
+    <p class="mut" style="margin:0 0 6px">Buy on the neutral auction house (Booty Bay, Gadgetzan, Everlook), relist on the Horde one. Sell price is today's Horde price or its 5-day average, whichever is lower (leaning toward the usual sale price when few sell a day), after the 5% cut. Shown when you keep at least 10s and 20% per item, best first by profit weighted by how actively it sells. Only the cheapest neutral listing is known, so check how many sit at that price before buying.</p>
+    <div class="scroll panel"><table class="stack" id="flipT"><thead><tr><th>Item</th><th class="num">Buy neutral</th><th class="num">Sell Horde</th><th class="num">Profit each</th><th class="num">Margin</th><th>Sells on Horde</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tCraft" role="tabpanel" hidden>
     <div class="crafthead"><div class="seg" id="craftMode" role="group" aria-label="Which recipes"><button class="ghost" data-m="known" aria-pressed="true">You know<span class="badge" id="nKnown">0</span></button><button class="ghost" data-m="learn">You can learn<span class="badge" id="nLearn">0</span></button></div>
@@ -214,14 +214,16 @@ function analyse(src=['bags','bank','mail']){
   const invSrc=ch=>{const o={};for(const k of src)for(const[id,v]of Object.entries(ch[k]||{}))o[id]=(o[id]||0)+v;return o};
   for(const ch of chars)for(const[id,n]of Object.entries(invSrc(ch))){
     const name=nm(ch,id),p=P[id],m=meta(id);const now=p?.[0],avg=p?.[1];
-    const sale=now?Math.min(now,avg||now)*(1-CUT)*n:null,vend=m.vsell*n,worth=Math.max(sale||0,vend);
+    const ex=now?expectPrice(id,Math.min(now,avg||now)):null,sale=ex?ex*(1-CUT)*n:null,vend=m.vsell*n,worth=Math.max(sale||0,vend);
     let kept=isKept(name);if(worth<1500&&!kept)continue;
     const where=(sale==null||vend>sale)?'Vendor':'AH';let sig,note='';
     const jg=kept?null:judge(id,ch);
     if(kept)sig='Keep';else if(jg&&jg[0]!=='ok'){[sig,note]=jg;kept=true}
     else{sig=where==='AH'?(avg?(now>=avg*SELL?'Sell':now<=avg*HOLD?'Hold':'Neutral'):'—'):'Vendor it';note=jg?jg[1]:''}
     rows.push({id,name,who:ch.name,n,now,avg,sig,note,worth});
-    if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n,spike:now>=avg*SPIKE,why:`${gh(now)} now vs ${gh(avg)} avg${now>=avg*SPIKE?' · <b>spike, sell today</b>':''}`,worth});
+    // Spikes only count as "sell today" when the item actually sells: for slow ones, list a few and expect it to take days.
+    const thin=now&&['slow','rare'].includes(liquidity(id,now).k),sp=now>=avg*SPIKE;
+    if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n,spike:sp&&!thin,why:`${gh(now)} now vs ${gh(avg)} avg${sp?(thin?' · spike, but it <span class="hold">sells slowly</span>: list a few at a time':' · <b>spike, sell today</b>'):thin?' · <span class="hold">sells slowly</span>, expect it to take days':''}`,worth});
     else if(!kept&&sig==='Vendor it'&&vend>=1500)acts.push({k:'Vendor',id,name,who:ch.name,n,why:'Vendor pays more than the AH'+(note?` · ${esc(note.replace(/, .*/,''))}`:''),full:note,worth});
     else if(sig==='Hold'&&worth>=5000)acts.push({k:'Hold',id,now,avg,name,who:ch.name,n,why:`${gh(now)} now vs ${gh(avg)} avg · <span class="wait">wait</span>`,worth})}
   rows.sort((a,b)=>b.worth-a.worth);acts.sort((a,b)=>(a.k==='Hold')-(b.k==='Hold')||b.worth-a.worth);
@@ -239,7 +241,15 @@ function priceCV(id){let pts=[];const h=S.umbral?.hist;
   if(pts.length<5)return null;const m=pts.reduce((a,b)=>a+b,0)/pts.length;return Math.sqrt(pts.reduce((a,b)=>a+(b-m)**2,0)/pts.length)/m}
 // How actively an item sells on the Horde auction house, from Umbral Market: units sold a day, the share of listings that sell,
 // how many days of supply are already listed, and how steady the price has been. L runs 0 (never sells) to 1 (sells at once).
-function liquidity(id,price){const u=S.umbral?.items?.[id];
+const liqMemo={src:null,m:{}};
+function liquidity(id,price){if(liqMemo.src!==S.umbral){liqMemo.src=S.umbral;liqMemo.m={}}const key=id+'|'+(price||0);if(liqMemo.m[key])return liqMemo.m[key];return liqMemo.m[key]=liquidity0(id,price)}
+// What you can expect to sell at. Busy items sell at today's price; for thin ones (gear, odd drops) listings often sit far above
+// the prices sales actually go through at, so blend toward Umbral's average sale price the fewer sell a day.
+function expectPrice(id,price){const u=S.umbral?.items?.[id];if(!price||!u||!u[6]||u[6]>=0.6*price)return price;const trust=Math.min(1,(u[4]||0)/20);return Math.round(Math.min(price,price*trust+u[6]*1.25*(1-trust)))}
+const liqTag=(id,price,sub=true)=>{const q=liquidity(id,price);return `<span class="tag liq-${q.k}" title="${esc([q.txt,...q.flags].join('\n'))}">${LIQ[q.k]}</span>${sub&&q.flags.length?`<span class="flag">${esc(q.flags[0])}</span>`:''}`};
+const fmtSpd=v=>v<10?String(Math.round(v*10)/10):Math.round(v).toLocaleString('en-US');
+const liqSub=(id,price)=>{if(!price)return '';const q=liquidity(id,price);return `<span class="sub liq-${q.k}" title="${esc([q.txt,...q.flags].join('\n'))}">${LIQ[q.k]}${q.spd!=null?` · ≈${fmtSpd(q.spd)} sold a day`:''}</span>`};
+function liquidity0(id,price){const u=S.umbral?.items?.[id];
   if(!u||u[4]==null)return {k:'unknown',L:0.2,txt:u?`${(u[2]||0).toLocaleString('en-US')} listed, no sales data`:'Not listed on Umbral Market',flags:[]};
   const spd=u[4]||0,rate=u[5]||0,listed=u[2]||0,supply=spd>0?listed/spd:Infinity,flags=[];
   let L=0.6*Math.min(1,rate/0.8)+0.4*Math.min(1,spd/3);
@@ -266,10 +276,10 @@ function costRecipe(ctx,reag){let total=0,missing=false;const lines=[];
 function craftRows(){const main=S.chars[S.set.main];if(!main||!RECIPES||!S.prices)return null;
   const ctx=craftCtx(main),N=S.neutral?.items||{},out={known:[],learn:[],ctx};
   const evalRec=r=>{if(!r.item)return null;const m=meta(r.item),p=ctx.P[r.item];
-    const price=p&&p[0]?Math.min(p[0],p[1]||p[0]):0,ah=m.bind==='pickup'?0:price*(1-CUT),vend=m.vsell||0,each=Math.max(ah,vend);if(!each)return null;
+    const list=p&&p[0]?Math.min(p[0],p[1]||p[0]):0,price=expectPrice(r.item,list),ah=m.bind==='pickup'?0:price*(1-CUT),vend=m.vsell||0,each=Math.max(ah,vend);if(!each)return null;
     const cost=costRecipe(ctx,r.reag);if(cost.missing||!cost.total)return null;const viaVendor=vend>=ah,sale=each*r.makes,profit=sale-cost.total;
-    const liq=viaVendor?{k:'vendor',L:1,txt:'A vendor pays more than the auction house',flags:[]}:liquidity(r.item,price);
-    return {...r,name:m.name||r.name||`Item ${r.item}`,sale,cost,profit,margin:profit/cost.total,liq,viaVendor,score:profit*liq.L}};
+    const liq=viaVendor?{k:'vendor',L:1,txt:'A vendor pays more than the auction house',flags:[]}:liquidity(r.item,list);
+    return {...r,name:m.name||r.name||`Item ${r.item}`,list,price,sale,cost,profit,margin:profit/cost.total,liq,viaVendor,score:profit*liq.L}};
   const ok=x=>x&&x.profit>=100&&x.margin>=0.05;
   for(const r of Object.values(ctx.known)){const x=evalRec(r);if(ok(x))out.known.push(x)}
   const profs=new Set([...Object.keys(main.recipes||{}),...Object.keys(main.professions||{})]);
@@ -284,7 +294,7 @@ function craftRows(){const main=S.chars[S.set.main];if(!main||!RECIPES||!S.price
       if(!ways.length)ways.push({k:'Drop',c:null,txt:`${meta(plan).name||'Plans'}: a drop, not on the auction house now`})}
     else ways.push({k:'Trainer',c:null,txt:est?'Blacksmithing trainer (probably: not in the classic data)':`${prof} trainer`});
     ways.sort((a,b)=>(a.c??1e12)-(b.c??1e12));
-    const now=skill==null||skill<=lvl;x.skill=skill;x.est=est;x.now=now;x.ways=ways;x.src=ways[0].k;x.learnCost=ways[0].c;x.score*=now?1:0.5;out.learn.push(x)}
+    const now=skill==null||skill<=lvl;x.skill=skill;x.est=est;x.now=now;x.ways=ways;x.src=ways[0].k;x.learnCost=ways[0].c;x.score*=(now?1:0.5)*(x.src==='Drop'?0.4:1);out.learn.push(x)}
   out.known.sort((a,b)=>b.score-a.score);out.learn.sort((a,b)=>b.score-a.score);return out}
 const MAKE={Mining:'smelt'};
 function matsLine(x,ctx){return x.cost.lines.map(l=>{const nm=meta(l.id).name||`Item ${l.id}`,mk=MAKE[ctx.make[l.id]?.prof]||'make';
@@ -304,7 +314,7 @@ function renderCraft(){const C=craftRows(),main=S.chars[S.set.main];const learn=
   const rows=all.filter(x=>fText('tCraft',x.name)&&fChip('tCraft','prof',x.prof)&&fChip('tCraft','liq',LIQCHIP[x.liq.k])&&(!learn||fChip('tCraft','src',x.src)));
   updateFilters('tCraft',{shown:Math.min(150,rows.length),total:all.length});
   tb.innerHTML=rows.slice(0,150).map(x=>`<tr><td>${itemLink(x.item,x.name)}${qty(x.makes)}<span class="mats">${matsLine(x,C.ctx)}</span></td>
-    <td class="num">${gh(x.cost.total)}</td><td class="num">${gh(x.sale)}${x.viaVendor?'<span class="sub">to a vendor</span>':''}</td>
+    <td class="num">${gh(x.cost.total)}</td><td class="num">${gh(x.sale)}${x.viaVendor?'<span class="sub">to a vendor</span>':x.price<x.list*0.97?`<span class="sub" title="Few sell a day, so this leans toward Umbral's average sale price">listed at ${g(x.list)}</span>`:''}</td>
     <td class="num">${gh(x.profit)}<span class="sub sell">+${Math.round(x.margin*100)}%</span></td>
     <td class="liq"><span class="tag liq-${x.liq.k}">${LIQ[x.liq.k]}</span><span class="sub">${esc(x.liq.txt)}</span>${x.liq.flags.map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</td>
     ${learn?`<td class="learncol"><div>${esc(x.ways[0].k)}${x.ways[0].c?` ${gh(x.ways[0].c)}`:''}</div><span class="sub">${esc(x.ways[0].txt)}</span>${x.ways.length>1?`<span class="sub" title="${esc(x.ways.slice(1).map(w=>`${w.k}${w.c?' '+g(w.c):''}: ${w.txt}`).join('\n'))}">+${x.ways.length-1} more way${x.ways.length>2?'s':''}</span>`:''}<span class="sub">${x.skill==null?'Skill needed unknown':x.now?`Skill ${x.skill}${x.est?' (estimated)':''}: you can learn it now`:`<span class="hold">At skill ${x.skill}${x.est?' (estimated)':''}</span>`}${x.learnCost&&x.profit?` · pays back after ${Math.ceil(x.learnCost/x.profit)} craft${Math.ceil(x.learnCost/x.profit)>1?'s':''}`:''}</span></td>`:''}</tr>`).join('')
@@ -332,22 +342,23 @@ function render(){
   const actNames=[...new Set(Aact.acts.map(a=>a.who))],actWho=whoOf('tAct',actNames);
   const acts=Aact.acts.filter(a=>fText('tAct',a.name)&&fChip('tAct','type',itemType(a.id))&&(!actWho||a.who===actWho));
   updateFilters('tAct',{shown:acts.length,total:Aact.acts.length,names:actNames,present:new Set(Aact.acts.map(a=>itemType(a.id)))});
-  tb('actT').innerHTML=acts.length?acts.map(a=>`<tr><td><span class="tag ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}">${a.k}</span></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`).join(''):`<tr><td colspan="6" class="mut">${Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
+  tb('actT').innerHTML=acts.length?acts.map(a=>`<tr><td><span class="tag ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}">${a.k}</span></td><td>${itemLink(a.id,a.name)}${qty(a.n)}${a.k!=='Vendor'?liqSub(a.id,a.now??P0[a.id]?.[0]):''}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`).join(''):`<tr><td colspan="6" class="mut">${Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
   const P=S.prices?.items||{};const held={};if(main)for(const ch of[main,...S.set.alts.map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
   const goodsAll=WATCH.filter(id=>P[id]),goods=goodsAll.filter(id=>fText('tGoods',meta(id).name)&&fChip('tGoods','cat',itemCat(id)));
   updateFilters('tGoods',{shown:goods.length,total:goodsAll.length,present:new Set(goodsAll.map(itemCat))});
-  tb('goodsT').innerHTML=goods.map(id=>{const[now,avg,l]=P[id],ch=avg?Math.round((now/avg-1)*100):null;return `<tr><td>${itemLink(id,meta(id).name||id)}${qty(held[id]||0)}</td><td class="num">${gh(now)}</td><td class="num">${gh(avg)}</td><td class="num ${ch>=22?'sell':ch<=-10?'hold':''}">${ch==null?'—':(ch>0?'+':'')+ch+'%'}</td><td class="num">${(l||0).toLocaleString('en-US')}</td></tr>`}).join('')||`<tr><td colspan="5" class="mut">${goodsAll.length?'Nothing matches these filters.':'Loading prices…'}</td></tr>`;
+  tb('goodsT').innerHTML=goods.map(id=>{const[now,avg,l]=P[id],ch=avg?Math.round((now/avg-1)*100):null;return `<tr><td>${itemLink(id,meta(id).name||id)}${qty(held[id]||0)}</td><td class="num">${gh(now)}</td><td class="num">${gh(avg)}</td><td class="num ${ch>=22?'sell':ch<=-10?'hold':''}">${ch==null?'—':(ch>0?'+':'')+ch+'%'}</td><td class="num">${(l||0).toLocaleString('en-US')}</td><td>${liqTag(id,now)}</td></tr>`}).join('')||`<tr><td colspan="6" class="mut">${goodsAll.length?'Nothing matches these filters.':'Loading prices…'}</td></tr>`;
   const holdNames=[...new Set(Ahold.rows.map(r=>r.who))],holdWho=whoOf('tHold',holdNames);
   const holds=Ahold.rows.filter(r=>(!holdWho||r.who===holdWho)&&fText('tHold',r.name)&&fChip('tHold','type',itemType(r.id)));
   updateFilters('tHold',{shown:holds.length,total:Ahold.rows.length,names:holdNames,present:new Set(Ahold.rows.map(r=>itemType(r.id)))});
-  tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor it':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${Ahold.rows.length||A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
+  tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}${r.sig!=='Vendor it'&&r.sig!=='Keep'?liqSub(r.id,r.now):''}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor it':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${Ahold.rows.length||A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
   // neutral -> Horde flips
-  const N=S.neutral?.items||{},flips=[];for(const id in N){const h=P[id],n=N[id];if(!h||!h[1]||!n[0])continue;const sell=Math.min(h[0],h[1])*(1-CUT),pr=sell-n[0];
-    if(pr>=FLIP_MIN&&pr>=n[0]*FLIP_MARGIN)flips.push({id,buy:n[0],sell,pr,nq:n[2]||0,hq:h[2]||0})}
-  flips.sort((a,b)=>b.pr-a.pr);$('nFlip').textContent=flips.length;
+  const N=S.neutral?.items||{},flips=[];for(const id in N){const h=P[id],n=N[id];if(!h||!h[1]||!n[0])continue;const list=Math.min(h[0],h[1]),sell=expectPrice(id,list)*(1-CUT),pr=sell-n[0];
+    if(pr>=FLIP_MIN&&pr>=n[0]*FLIP_MARGIN)flips.push({id,buy:n[0],sell,list,pr,nq:n[2]||0,hq:h[2]||0,L:liquidity(id,list).L})}
+  // Best first: profit weighted by how actively the item sells on the Horde side.
+  flips.sort((a,b)=>b.pr*b.L-a.pr*a.L);$('nFlip').textContent=flips.length;
   const flipsF=flips.filter(f=>fText('tFlip',meta(f.id).name)&&fChip('tFlip','type',itemType(f.id)));
   updateFilters('tFlip',{shown:Math.min(150,flipsF.length),total:flips.length,present:new Set(flips.map(f=>itemType(f.id)))});
-  tb('flipT').innerHTML=flipsF.slice(0,150).map(f=>`<tr><td>${itemLink(f.id,meta(f.id).name||'Item '+f.id)}<span class="sub">${f.nq.toLocaleString('en-US')} neutral · ${f.hq.toLocaleString('en-US')} on Horde</span></td><td class="num">${gh(f.buy)}</td><td class="num">${gh(f.sell)}</td><td class="num sell">${gh(f.pr)}</td><td class="num sell">+${Math.round(f.pr/f.buy*100)}%</td></tr>`).join('')||`<tr><td colspan="5" class="mut">${flips.length?'Nothing matches these filters.':S.neutral?'No flips worth it right now.':'Loading neutral prices…'}</td></tr>`;
+  tb('flipT').innerHTML=flipsF.slice(0,150).map(f=>`<tr><td>${itemLink(f.id,meta(f.id).name||'Item '+f.id)}<span class="sub">${f.nq.toLocaleString('en-US')} neutral · ${f.hq.toLocaleString('en-US')} on Horde</span></td><td class="num">${gh(f.buy)}</td><td class="num">${gh(f.sell)}</td><td class="num sell">${gh(f.pr)}</td><td class="num sell">+${Math.round(f.pr/f.buy*100)}%</td><td>${liqTag(f.id,f.list)}</td></tr>`).join('')||`<tr><td colspan="6" class="mut">${flips.length?'Nothing matches these filters.':S.neutral?'No flips worth it right now.':'Loading neutral prices…'}</td></tr>`;
   renderCraft();
   const all=Object.keys(S.chars).sort();$('mainSel').innerHTML=all.map(n=>`<option ${n===S.set.main?'selected':''}>${esc(n)}</option>`).join('')||'<option>No characters yet</option>';
   $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">Paste a code on each bank alt to add it here.</div>';
@@ -386,7 +397,7 @@ let itemOpen=null,itemRange=7;
 async function openItem(id){itemOpen=String(id);const m=meta(id),P=S.prices?.items?.[id],name=m.name||Object.values(S.chars).map(c=>c.names?.[id]).find(Boolean)||`Item ${id}`;
   $('itemT').innerHTML=`${esc(name)} <a class="mut ext" href="https://umbralmarket.com/forever/item/${esc(id)}" target="_blank" rel="noopener">on Umbral Market</a>`;
   const sales=allSales().filter(s=>s.id===String(id)),last=sales[sales.length-1];
-  $('itemStats').innerHTML=`<div><span class="mut">Now</span>${gh(P?.[0])}</div><div><span class="mut">5-day average</span>${gh(P?.[1])}</div><div><span class="mut">Listed</span><b>${P?.[2]!=null?P[2].toLocaleString('en-US'):'—'}</b></div><div><span class="mut">You last sold</span>${last?`<b>${esc(fmtDay(last.at))}</b> <span class="mut">${last.qty}× at</span> ${gh(last.unit)}`:'<span class="mut">no sale recorded</span>'}</div>`;
+  $('itemStats').innerHTML=`<div><span class="mut">Now</span>${gh(P?.[0])}</div><div><span class="mut">5-day average</span>${gh(P?.[1])}</div><div><span class="mut">Listed</span><b>${P?.[2]!=null?P[2].toLocaleString('en-US'):'—'}</b></div>${P?.[0]?(()=>{const q=liquidity(id,P[0]);return `<div><span class="mut">How it sells</span><b class="liq-${q.k}">${LIQ[q.k]}</b> <span class="mut">${esc(q.txt)}</span>${q.flags.map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</div>`})():''}<div><span class="mut">You last sold</span>${last?`<b>${esc(fmtDay(last.at))}</b> <span class="mut">${last.qty}× at</span> ${gh(last.unit)}`:'<span class="mut">no sale recorded</span>'}</div>`;
   $('itemSales').innerHTML=sales.length?`<details><summary>Your sales (${sales.length})</summary><table><thead><tr><th>When</th><th>Who</th><th class="num">Qty</th><th class="num">Each</th></tr></thead><tbody>${sales.slice(-15).reverse().map(s=>`<tr><td>${esc(fmtWhen(s.at))}</td><td>${esc(s.who)}</td><td class="num">${s.qty}</td><td class="num">${gh(s.unit)}</td></tr>`).join('')}</tbody></table></details>`:'';
   $('itemNote').textContent=sales.length?'':'Sales come from KorksanLink\'s trade log, which fills when you open auction mail. Paste a new code (addon 0.3.1 or later) or read KorksanLink.lua to bring them in.';
   if(!$('itemDlg').open)$('itemDlg').showModal();drawItem()}
