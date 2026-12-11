@@ -6,7 +6,7 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .who{font-size:13px;opacity:.8}
@@ -55,9 +55,6 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <div class="scroll panel"><table id="goodsT"><thead><tr><th>Item</th><th class="num">Now</th><th class="num">5-day avg</th><th class="num">Change</th><th class="num">Listed</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tHold" role="tabpanel" hidden>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
-      <select id="who2" aria-label="Character"></select><input id="q" placeholder="Search items" style="flex:1">
-    </div>
     <div class="scroll panel"><table class="stack" id="holdT"><thead><tr><th>Item</th><th>Who</th><th class="num">Now</th><th class="num">5-day avg</th><th>Signal</th><th>Note</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tFlip" role="tabpanel" hidden>
@@ -131,8 +128,9 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=8"></script>
-<script src="charts.js?v=8"></script>
+<script src="common.js?v=9"></script>
+<script src="charts.js?v=9"></script>
+<script src="filters.js?v=9"></script>
 <script>
 {
 const CUT=0.05, SELL=1.10, HOLD=0.90, SPIKE=1.22, FLIP_MIN=1000, FLIP_MARGIN=0.20;
@@ -235,17 +233,27 @@ function render(){
   if(!$('tTrend').hidden)renderGold();
   document.title=(alerts.length?`(${alerts.length}) `:'')+'Gold panel';$('nAct').textContent=A.acts.length;document.body.classList.toggle('solo',!S.set.alts.some(a=>S.chars[a]&&a!==S.set.main));notify(alerts);
   const tb=t=>$(t).tBodies[0],P0=S.prices?.items||{};
-  tb('actT').innerHTML=A.acts.length?A.acts.map(a=>`<tr><td><span class="tag ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}">${a.k}</span></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`).join(''):`<tr><td colspan="6" class="mut">${main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
+  const whoOf=(tab,names)=>{const w=fget(tab,'who');return w&&names.includes(w)?w:''};
+  const actNames=[...new Set(A.acts.map(a=>a.who))],actWho=whoOf('tAct',actNames);
+  const acts=A.acts.filter(a=>fText('tAct',a.name)&&fChip('tAct','do',a.k)&&fChip('tAct','cat',itemCat(a.id))&&(!actWho||a.who===actWho)&&fMin('tAct','min',a.worth)&&(!(fget('tAct','only')||[]).includes('Spikes only')||a.spike));
+  updateFilters('tAct',{shown:acts.length,total:A.acts.length,names:actNames,present:new Set(A.acts.map(a=>itemCat(a.id)))});
+  tb('actT').innerHTML=acts.length?acts.map(a=>`<tr><td><span class="tag ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}">${a.k}</span></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`).join(''):`<tr><td colspan="6" class="mut">${A.acts.length?'Nothing matches these filters.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
   const P=S.prices?.items||{};const held={};if(main)for(const ch of[main,...S.set.alts.map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
-  tb('goodsT').innerHTML=WATCH.filter(id=>P[id]).map(id=>{const[now,avg,l]=P[id],ch=avg?Math.round((now/avg-1)*100):null;return `<tr><td>${itemLink(id,meta(id).name||id)}${qty(held[id]||0)}</td><td class="num">${gh(now)}</td><td class="num">${gh(avg)}</td><td class="num ${ch>=22?'sell':ch<=-10?'hold':''}">${ch==null?'—':(ch>0?'+':'')+ch+'%'}</td><td class="num">${(l||0).toLocaleString('en-US')}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Loading prices…</td></tr>';
-  const sel=$('who2'),cur=sel.value;const names=[...new Set(A.rows.map(r=>r.who))];sel.innerHTML='<option value="">Everyone</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');sel.value=names.includes(cur)?cur:'';
-  const q=$('q').value.toLowerCase();
-  tb('holdT').innerHTML=A.rows.filter(r=>(!sel.value||r.who===sel.value)&&(!q||r.name.toLowerCase().includes(q))).map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor it':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Nothing yet.</td></tr>';
+  const goodsAll=WATCH.filter(id=>P[id]),goodsOk=id=>{const[now,avg]=P[id],c=avg?(now/avg-1)*100:null,sh=fget('tGoods','show')||[];
+    return fText('tGoods',meta(id).name)&&fChip('tGoods','cat',itemCat(id))&&(!sh.length||(sh.includes('In your bags')&&held[id])||(sh.includes('Spiking')&&c>=22)||(sh.includes('Down 10% or more')&&c!=null&&c<=-10))},goods=goodsAll.filter(goodsOk);
+  updateFilters('tGoods',{shown:goods.length,total:goodsAll.length,present:new Set(goodsAll.map(itemCat))});
+  tb('goodsT').innerHTML=goods.map(id=>{const[now,avg,l]=P[id],ch=avg?Math.round((now/avg-1)*100):null;return `<tr><td>${itemLink(id,meta(id).name||id)}${qty(held[id]||0)}</td><td class="num">${gh(now)}</td><td class="num">${gh(avg)}</td><td class="num ${ch>=22?'sell':ch<=-10?'hold':''}">${ch==null?'—':(ch>0?'+':'')+ch+'%'}</td><td class="num">${(l||0).toLocaleString('en-US')}</td></tr>`}).join('')||`<tr><td colspan="5" class="mut">${goodsAll.length?'Nothing matches these filters.':'Loading prices…'}</td></tr>`;
+  const holdNames=[...new Set(A.rows.map(r=>r.who))],holdWho=whoOf('tHold',holdNames);
+  const holds=A.rows.filter(r=>(!holdWho||r.who===holdWho)&&fText('tHold',r.name)&&fChip('tHold','sig',r.sig==='—'?'Neutral':r.sig)&&fChip('tHold','cat',itemCat(r.id))&&fMin('tHold','min',r.worth));
+  updateFilters('tHold',{shown:holds.length,total:A.rows.length,names:holdNames,present:new Set(A.rows.map(r=>itemCat(r.id)))});
+  tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor it':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
   // neutral -> Horde flips
   const N=S.neutral?.items||{},flips=[];for(const id in N){const h=P[id],n=N[id];if(!h||!h[1]||!n[0])continue;const sell=Math.min(h[0],h[1])*(1-CUT),pr=sell-n[0];
     if(pr>=FLIP_MIN&&pr>=n[0]*FLIP_MARGIN)flips.push({id,buy:n[0],sell,pr,nq:n[2]||0,hq:h[2]||0})}
   flips.sort((a,b)=>b.pr-a.pr);$('nFlip').textContent=flips.length;
-  tb('flipT').innerHTML=flips.slice(0,150).map(f=>`<tr><td>${itemLink(f.id,meta(f.id).name||'Item '+f.id)}<span class="sub">${f.nq.toLocaleString('en-US')} neutral · ${f.hq.toLocaleString('en-US')} on Horde</span></td><td class="num">${gh(f.buy)}</td><td class="num">${gh(f.sell)}</td><td class="num sell">${gh(f.pr)}</td><td class="num sell">+${Math.round(f.pr/f.buy*100)}%</td></tr>`).join('')||`<tr><td colspan="5" class="mut">${S.neutral?'No flips worth it right now.':'Loading neutral prices…'}</td></tr>`;
+  const flipsF=flips.filter(f=>fText('tFlip',meta(f.id).name)&&fChip('tFlip','cat',itemCat(f.id))&&fMin('tFlip','min',f.pr)&&fMin('tFlip','margin',f.pr/f.buy*100,1)&&fMin('tFlip','nq',f.nq,1));
+  updateFilters('tFlip',{shown:Math.min(150,flipsF.length),total:flips.length,present:new Set(flips.map(f=>itemCat(f.id)))});
+  tb('flipT').innerHTML=flipsF.slice(0,150).map(f=>`<tr><td>${itemLink(f.id,meta(f.id).name||'Item '+f.id)}<span class="sub">${f.nq.toLocaleString('en-US')} neutral · ${f.hq.toLocaleString('en-US')} on Horde</span></td><td class="num">${gh(f.buy)}</td><td class="num">${gh(f.sell)}</td><td class="num sell">${gh(f.pr)}</td><td class="num sell">+${Math.round(f.pr/f.buy*100)}%</td></tr>`).join('')||`<tr><td colspan="5" class="mut">${flips.length?'Nothing matches these filters.':S.neutral?'No flips worth it right now.':'Loading neutral prices…'}</td></tr>`;
   const all=Object.keys(S.chars).sort();$('mainSel').innerHTML=all.map(n=>`<option ${n===S.set.main?'selected':''}>${esc(n)}</option>`).join('')||'<option>No characters yet</option>';
   $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">Paste a code on each bank alt to add it here.</div>';
   $('gRide').value=S.set.ride;$('gDual').value=S.set.dual;if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
@@ -352,7 +360,12 @@ $('reread').onclick=()=>scanFolder(true);
 setInterval(()=>{loadUmbral();if(dirHandle)scanFolder(false)},15*60e3);
 $('refresh').onclick=async()=>{$('refresh').textContent='Refreshing…';await loadUmbral();if(dirHandle)await scanFolder(true);$('refresh').textContent='Refresh prices'};
 $('notif').onclick=async()=>{try{const r=await Notification.requestPermission();say(r==='granted'?'You\'ll get a browser alert (at most hourly) while this tab is open.':'Alerts stay in the page and the tab title.')}catch(e){say('This page can\'t show browser notifications; alerts stay in the page and tab title.')}};
-$('who2').onchange=render;$('q').oninput=render;
+/* ---- filter bars (kept in this browser between visits) ---- */
+{const put=(tab,spec)=>{const sec=$(tab);const bar=buildFilters(tab,spec,render);sec.insertBefore(bar,sec.querySelector('.scroll'))};
+  put('tAct',[{type:'q'},{type:'chips',k:'do',label:'Action',opts:['Sell','Vendor','Hold']},{type:'chips',k:'only',label:'Spikes',opts:['Spikes only']},{type:'who'},{type:'min',k:'min',label:'Worth at least',unit:'g'},{type:'chips',k:'cat',label:'Category',opts:CATS}]);
+  put('tGoods',[{type:'q'},{type:'chips',k:'show',label:'Show',opts:['In your bags','Spiking','Down 10% or more']},{type:'chips',k:'cat',label:'Category',opts:CATS}]);
+  put('tHold',[{type:'q'},{type:'who'},{type:'chips',k:'sig',label:'Signal',opts:['Sell','Hold','Neutral','Vendor it','Keep','Possible upgrade','Your call']},{type:'min',k:'min',label:'Worth at least',unit:'g'},{type:'chips',k:'cat',label:'Category',opts:CATS}]);
+  put('tFlip',[{type:'q'},{type:'min',k:'min',label:'Profit at least',unit:'g'},{type:'min',k:'margin',label:'Margin at least',unit:'%'},{type:'min',k:'nq',label:'Neutral listed at least'},{type:'chips',k:'cat',label:'Category',opts:CATS}])}
 $('mainSel').onchange=e=>{S.set.main=e.target.value;S.set.alts=S.set.alts.filter(a=>a!==S.set.main);saveSet();render()};
 $('alts').onchange=e=>{if(e.target.type!=='checkbox')return;S.set.alts=[...$('alts').querySelectorAll('input:checked')].map(x=>x.value);saveSet();render()};
 $('gRide').onchange=e=>{S.set.ride=+e.target.value||0;saveSet();render()};$('gDual').onchange=e=>{S.set.dual=+e.target.value||0;saveSet();render()};
