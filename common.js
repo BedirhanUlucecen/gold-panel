@@ -77,8 +77,10 @@ function recipesFromDB(rec){const out={};for(const[k,p]of Object.entries(rec||{}
 function salesFromLedger(led){return Object.values(led||{}).filter(e=>e&&e.kind==='sold'&&(e.item||e.id)).map(e=>{const q=e.qty||1;return [(e.at||0)-Math.floor((e.approxDaysAgo||0)*86400),utf8(e.item||''),e.id||0,q,e.unit||(e.total?Math.round(e.total/q):0)]}).slice(-60)}
 /* ---- export codes from the KorksanLink button (KLP1 = panel, KLD1 = duo) ---- */
 function decodeCode(code){const m=/^(KLP1|KLD1):([A-Za-z0-9+/=]+)$/.exec((code||'').trim());if(!m)throw new Error('That isn\'t a KorksanLink code: it should start with KLP1: or KLD1:.');return {kind:m[1],data:JSON.parse(utf8(atob(m[2])))}}
+// Lua's JSON writes an empty list as {} (and sometimes a list as {"1":..}): always hand back an array.
+const luaArr=x=>Array.isArray(x)?x:x&&typeof x==='object'?Object.values(x):[];
 function fromCode(code){const {kind,data:d}=decodeCode(code);if(kind==='KLD1')throw new Error('That is a duo code: it goes into the duo panel. Left-click the button in game for your panel code.');
-  return {name:d.name,class:d.class,race:d.race,sex:d.sex,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},goldLog:d.goldLog||[],sold:d.sold||[],recipes:normRecipes(d.recipes),src:'export code'}}
+  return {name:d.name,class:d.class,race:d.race,sex:d.sex,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},goldLog:luaArr(d.goldLog),sold:luaArr(d.sold),recipes:normRecipes(d.recipes),src:'export code'}}
 // Lua's JSON writes an empty list as {}: turn every reagent list back into an array.
 function normRecipes(r){const out={};for(const[k,p]of Object.entries(r||{})){if(!p)continue;out[k]={level:p.level,max:p.max,date:p.date,known:Object.values(p.known||{}).map(x=>[x[0],x[1],x[2]||1,Object.values(x[3]||{}),x[4]||''])}}return out}
 /* ---- browser storage ---- */

@@ -195,7 +195,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=32"></script>
+<script src="common.js?v=33"></script>
 <script src="charts.js?v=18"></script>
 <script src="forecast.js?v=1"></script>
 <script src="filters.js?v=22"></script>
@@ -646,7 +646,7 @@ $('keep').onchange=e=>{S.set.keep=e.target.value.split('\n').map(s=>s.trim()).fi
 
 /* ---- start ---- */
 S.set={...S.set,...(local('gp-set')||{})};
-if(!Array.isArray(S.set.goals)){S.set.goals=[{name:'Riding',gold:+S.set.ride||0},{name:'Dual spec',gold:+S.set.dual||0}].filter(x=>x.gold>0);saveSet()}S.chars=local('gp-chars')||{};S.umbral=local('gp-umbral');S.neutral=local('gp-umbral-n');S.scan=local('gp-scan');
+if(!Array.isArray(S.set.goals)){S.set.goals=[{name:'Riding',gold:+S.set.ride||0},{name:'Dual spec',gold:+S.set.dual||0}].filter(x=>x.gold>0);saveSet()}S.chars=local('gp-chars')||{};for(const c of Object.values(S.chars)){c.sold=luaArr(c.sold);c.goldLog=luaArr(c.goldLog)}S.umbral=local('gp-umbral');S.neutral=local('gp-umbral-n');S.scan=local('gp-scan');
 if(!S.set.main&&Object.keys(S.chars).length)S.set.main=Object.keys(S.chars)[0];
 for(const ch of Object.values(S.chars))recordGold(ch);
 pickPrices();
