@@ -57,6 +57,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 .tag.donebtn[aria-pressed=true]{color:var(--mut);border-style:dashed}
 #actT tr.done>td{opacity:.4}#actT tr.done>td:first-child{opacity:.75}
 #actT td:first-child{white-space:nowrap}
+.de{color:#b47cff}[data-skin=wow] .de{color:#b048f8}[data-skin=ledger] .de{color:#8a4fd6}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -83,7 +84,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 <div class="wrap layout">
 <main class="card">
   <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="tAct" data-tip="What to sell, vendor or keep from your bags, bank and mail today"><img class="tabic" src="img/wow/tab-todo.png" alt="">To-Do<span class="badge" id="nAct">0</span></button>
+    <button role="tab" aria-selected="true" data-tab="tAct" data-tip="What to sell, vendor, disenchant or keep from your bags, bank and mail today"><img class="tabic" src="img/wow/tab-todo.png" alt="">To-Do<span class="badge" id="nAct">0</span></button>
     <button role="tab" aria-selected="false" data-tab="tGoods" data-tip="Today's prices for gathered goods against their 5-day average"><img class="tabic" src="img/wow/tab-gather.png" alt="">Gathering</button>
     <button role="tab" aria-selected="false" data-tab="tHold" data-tip="Everything you hold, with a price signal and what it's worth"><img class="tabic" src="img/wow/tab-inv.png" alt="">Inventory</button>
     <button role="tab" aria-selected="false" data-tab="tFlip" data-tip="Buy on the neutral auction house, resell on the Horde one"><img class="tabic" src="img/wow/tab-goblin.png" alt="">Goblin AH<span class="badge" id="nFlip">0</span></button>
@@ -223,6 +224,31 @@ async function readFile(file){const txt=new TextDecoder('latin1').decode(await f
   throw new Error(file.name+' isn\'t a KorksanLink or Auctionator save.')}
 async function readFiles(list){for(const f of list){try{await readFile(f)}catch(e){sayErr(e.message)}}}
 
+/* ---- disenchanting ----
+   Expected Classic disenchant results by item level (warcraft.wiki.gg "Disenchanting tables"). On WoW Forever any Enchanting skill
+   can disenchant anything, so only "does one of your characters have Enchanting" matters.
+   Each tier: [max item level, dust id, [min,max], essence id, [min,max], shard id] */
+const DE_TIERS=[[15,10940,[1,2],10938,[1,2],0],[20,10940,[2,3],10939,[1,2],10978],[25,10940,[4,6],10998,[1,2],10978],[30,11083,[1,2],11082,[1,2],11084],
+  [35,11083,[2,5],11134,[1,2],11138],[40,11137,[1,2],11135,[1,2],11139],[45,11137,[2,5],11174,[1,2],11177],[50,11176,[1,2],11175,[1,2],11178],
+  [55,11176,[2,5],16202,[1,2],14343],[60,16204,[1,2],16203,[1,2],14344],[999,16204,[2,5],16203,[2,3],14344]];
+const NEXUS=20725,avgN=r=>(r[0]+r[1])/2;
+// Expected mats from disenchanting one item → [[id, expected count]], or null if it can't be disenchanted.
+function deYield(id){const m=meta(id);if(!(m.cls==='Weapon'||m.cls==='Armor')||!m.slot||['shirt','tabard','ammo','bag','quiver'].includes(m.slot)||m.q<2||m.q>4||!m.ilvl)return null;
+  const t=DE_TIERS.find(x=>m.ilvl<=x[0]),shard=t[5]||10978;
+  if(m.q===2){const low=m.ilvl<=15,wep=m.cls==='Weapon',pd=wep?0.2:(low?0.8:0.75),pe=wep?(low?0.8:0.75):0.2,ps=low?0:0.05;
+    return [[t[1],pd*avgN(t[2])],[t[3],pe*avgN(t[4])],...(ps?[[shard,ps]]:[])]}
+  if(m.q===3)return m.ilvl>=56?[[14344,0.995],[NEXUS,0.005]]:[[shard,1]];
+  return m.ilvl>=61?[[NEXUS,1.5]]:m.ilvl>=56?[[NEXUS,1]]:[[shard,3]]}
+// How much of a listed price you can count on, by how actively it sells.
+const LIQK={fast:1,steady:0.95,slow:0.8,rare:0.6,unknown:0.7};
+// What one unit of an item realistically brings on the auction house, after the 5% cut and a haircut for slow sellers.
+function ahNet(id){const p=S.prices?.items?.[id];if(!p||!p[0])return null;const pr=expectPrice(id,Math.min(p[0],p[1]||p[0]));return pr*(1-CUT)*(LIQK[liquidity(id,pr).k]??0.7)}
+// Value of disenchanting one item, with the mats that make it up (largest first). null when there's no price for the main mats.
+function deValue(id){const y=deYield(id);if(!y)return null;let v=0,priced=0,all=0;const parts=[];
+  for(const[mid,n]of y){const u=ahNet(mid);all+=n;if(u==null)continue;priced+=n;v+=u*n;parts.push({id:mid,n,v:u*n})}
+  if(!parts.length||priced<0.7*all)return null;parts.sort((a,b)=>b.v-a.v);return {v,parts}}
+const enchanters=()=>Object.values(S.chars).filter(c=>c.professions?.Enchanting||c.recipes?.Enchanting).map(c=>c.name);
+
 /* ---- advice ---- */
 function analyse(src=['bags','bank','mail']){
   const P=S.prices?.items||{},main=S.chars[S.set.main];if(!main)return {rows:[],acts:[]};
@@ -251,20 +277,29 @@ function analyse(src=['bags','bank','mail']){
       return['ok',usable?`Item level ${m.ilvl}, no better than what you use`:'Not usable by you']}
     if(['Miscellaneous','Quest','Key','Container'].includes(m.cls)||m.sub==='Junk'){if(m.bind==='pickup'&&m.q>=3)return['Keep','Rare personal item'];if(m.vbuy&&m.vsell&&m.vsell<0.05*m.vbuy)return['Keep','Vendor pays under 5% of its cost'];if(m.cls!=='Miscellaneous')return['Your call','Personal item']}
     return null};
-  const rows=[],acts=[];
+  const rows=[],acts=[],ENCH=enchanters();
   const invSrc=ch=>{const o={};for(const k of src)for(const[id,v]of Object.entries(ch[k]||{}))o[id]=(o[id]||0)+v;return o};
   for(const ch of chars)for(const[id,n]of Object.entries(invSrc(ch))){
     const name=nm(ch,id),p=P[id],m=meta(id);const now=p?.[0],avg=p?.[1];
-    const ex=now?expectPrice(id,Math.min(now,avg||now)):null,sale=ex?ex*(1-CUT)*n:null,vend=m.vsell*n,worth=Math.max(sale||0,vend);
+    const ex=now?expectPrice(id,Math.min(now,avg||now)):null,sale=ex?ex*(1-CUT)*n:null,vend=m.vsell*n;
+    // Disenchant when the mats bring clearly more than selling (counting how slowly the item sells) or vendoring.
+    const dv=deValue(id),deTot=dv?dv.v*n:0,alt=Math.max(vend,sale?sale*(LIQK[liquidity(id,ex).k]??0.7):0);
+    const deOK=dv&&deTot>=alt*1.15&&deTot-alt>=1000&&(m.bind!=='pickup'||ENCH.includes(ch.name));
+    let worth=Math.max(sale||0,vend,deOK?deTot:0);
     let kept=isKept(name);if(worth<1500&&!kept)continue;
     const where=(sale==null||vend>sale)?'Vendor':'AH';let sig,note='';
     const jg=kept?null:judge(id,ch);
     if(kept)sig='Keep';else if(jg&&jg[0]!=='ok'){[sig,note]=jg;kept=true}
+    else if(deOK){sig='Disenchant';note=jg?jg[1]:''}
     else{sig=where==='AH'?(avg?(now>=avg*SELL?'Sell':now<=avg*HOLD?'Hold':'Neutral'):'—'):'Vendor';note=jg?jg[1]:''}
     rows.push({id,name,who:ch.name,n,now,avg,sig,note,worth});
     // Spikes only count as "sell today" when the item actually sells: for slow ones, list a few and expect it to take days.
     const thin=now&&['slow','rare'].includes(liquidity(id,now).k),sp=now>=avg*SPIKE;
-    if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n,spike:sp&&!thin,why:`${gh(now)} now vs ${gh(avg)} avg${sp?(thin?' · spike, but it <span class="hold">sells slowly</span>: list a few at a time':' · <b>spike, sell today</b>'):thin?' · <span class="hold">sells slowly</span>, expect it to take days':''}`,worth});
+    if(!kept&&sig==='Disenchant'){const mats=dv.parts.map(x=>`${Math.round(x.n*n*10)/10} ${meta(x.id).name}`).join(', '),who=ch.name,
+        by=ENCH.includes(who)?'':ENCH.length?` · <span class="hold">mail it to ${esc(ENCH[0])}</span>`:` · <span class="vendor">needs an enchanter</span>`;
+      acts.push({k:'Disenchant',id,now,avg,name,who,n,why:`≈${gh(deTot)} in ${esc(meta(dv.parts[0].id).name)}${dv.parts.length>1?' and more':''} vs ${gh(alt)} ${alt===vend?'from a vendor':'selling it'}${by}`,
+        full:`Expected from ${n>1?n+' disenchants':'one disenchant'}: ${mats}. Mats priced at what they sell for after the AH cut.${ENCH.length?'':' None of your characters has Enchanting: trade it to an enchanter, or learn Enchanting on an alt (any skill level can disenchant on Forever).'}${note?' '+note+'.':''}`,worth:deTot})}
+    else if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n,spike:sp&&!thin,why:`${gh(now)} now vs ${gh(avg)} avg${sp?(thin?' · spike, but it <span class="hold">sells slowly</span>: list a few at a time':' · <b>spike, sell today</b>'):thin?' · <span class="hold">sells slowly</span>, expect it to take days':''}`,worth});
     else if(!kept&&sig==='Vendor'&&vend>=1500)acts.push({k:'Vendor',id,name,who:ch.name,n,why:'Vendor pays more than the AH'+(note?` · ${esc(note.replace(/, .*/,''))}`:''),full:note,worth});
     else if(sig==='Hold'&&worth>=5000)acts.push({k:'Hold',id,now,avg,name,who:ch.name,n,why:`${gh(now)} now vs ${gh(avg)} avg · <span class="wait">wait</span>`,worth})}
   rows.sort((a,b)=>b.worth-a.worth);acts.sort((a,b)=>(a.k==='Hold')-(b.k==='Hold')||b.worth-a.worth);
@@ -399,7 +434,7 @@ function render(){
   updateFilters('tAct',{shown:acts.length,total:Aact.acts.length,names:actNames,present:new Set(Aact.acts.map(a=>itemType(a.id)))});
   const DONE=new Set(local('gp-done')||[]);const dkey=a=>a.k+':'+a.id+':'+a.who;
   {const n=acts.filter(a=>DONE.has(dkey(a))).length,u=$('undoAll');u.hidden=!n;u.textContent=`Uncheck all (${n} done)`}
-  tb('actT').innerHTML=acts.length?acts.map(a=>{const k=dkey(a),d=DONE.has(k);return `<tr data-done="${esc(k)}"${d?' class="done"':''}><td><button type="button" class="tag donebtn ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}" aria-pressed="${d}" title="${d?'Done. Click to put it back on the list':'Click when done'}">${d?'✓ Done':a.k}</button></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}${a.k!=='Vendor'?liqShort(a.id,a.now??P0[a.id]?.[0]):''}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`}).join(''):`<tr><td colspan="6" class="mut">${!fSources('tAct').length?'Bags, bank and mail are all switched off. Turn one on to see items.':Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
+  tb('actT').innerHTML=acts.length?acts.map(a=>{const k=dkey(a),d=DONE.has(k);return `<tr data-done="${esc(k)}"${d?' class="done"':''}><td><button type="button" class="tag donebtn ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':a.k==='Disenchant'?'de':'vendor'}" aria-pressed="${d}" title="${d?'Done. Click to put it back on the list':'Click when done'}">${d?'✓ Done':a.k}</button></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}${a.k!=='Vendor'?liqShort(a.id,a.now??P0[a.id]?.[0]):''}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`}).join(''):`<tr><td colspan="6" class="mut">${!fSources('tAct').length?'Bags, bank and mail are all switched off. Turn one on to see items.':Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
   const P=S.prices?.items||{};const held={};if(main)for(const ch of[main,...S.set.alts.map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
   const goodsAll=WATCH.filter(id=>P[id]),goods=goodsAll.filter(id=>fText('tGoods',meta(id).name)&&fChip('tGoods','cat',itemCat(id)));
   updateFilters('tGoods',{shown:goods.length,total:goodsAll.length,present:new Set(goodsAll.map(itemCat))});
@@ -407,7 +442,7 @@ function render(){
   const holdNames=[...new Set(Ahold.rows.map(r=>r.who))],holdWho=whoOf('tHold',holdNames);
   const holds=Ahold.rows.filter(r=>(!holdWho||r.who===holdWho)&&fText('tHold',r.name)&&fChip('tHold','type',itemType(r.id)));
   updateFilters('tHold',{shown:holds.length,total:Ahold.rows.length,names:holdNames,present:new Set(Ahold.rows.map(r=>itemType(r.id)))});
-  tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}${r.sig!=='Vendor'&&r.sig!=='Keep'?liqSub(r.id,r.now):''}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${!fSources('tHold').length?'Bags, bank and mail are all switched off. Turn one on to see items.':Ahold.rows.length||A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
+  tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}${r.sig!=='Vendor'&&r.sig!=='Keep'?liqSub(r.id,r.now):''}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor':'vendor',Disenchant:'de'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${!fSources('tHold').length?'Bags, bank and mail are all switched off. Turn one on to see items.':Ahold.rows.length||A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
   // neutral -> Horde flips
   const N=S.neutral?.items||{},flips=[];for(const id in N){const h=P[id],n=N[id];if(!h||!h[1]||!n[0])continue;const list=Math.min(h[0],h[1]),sell=expectPrice(id,list)*(1-CUT),pr=sell-n[0];
     if(pr>=FLIP_MIN&&pr>=n[0]*FLIP_MARGIN)flips.push({id,buy:n[0],sell,list,pr,nq:n[2]||0,hq:h[2]||0,L:liquidity(id,list).L})}
