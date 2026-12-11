@@ -290,3 +290,5 @@ dialog.drawer .body{gap:0}
 .charcard .pport{width:46px;height:46px}.charcard .pport img.ic{inset:3px;width:40px;height:40px}
 .top .charcard .big{font-size:26px}
 .rcol{gap:12px}
+.chgw{display:inline-flex;align-items:center;gap:10px;justify-content:flex-end}.chgw>span{min-width:3.2em;text-align:right}
+@media (max-width:600px){.chgw .spark{display:none}}

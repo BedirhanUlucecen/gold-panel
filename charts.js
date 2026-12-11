@@ -50,10 +50,10 @@ function dailyFor(id){return (H.plog[id]||[]).map(r=>[r[0]*DAY,r[1],r[2],r[3]])}
 
 /* ---- sparkline: last 14 days of the lowest price, dashed 5-day average, dot on today ---- */
 function sparkline(id,now,avg,cls){const d=(H.plog[id]||[]).slice(-14);if(d.length<2)return '';
-  const ys=d.map(r=>r[1]).filter(Boolean);if(now)ys.push(now);if(avg)ys.push(avg);if(ys.length<2)return '';
+  const pv=r=>r[1]??r[2],ys=d.map(pv).filter(Boolean);if(now)ys.push(now);if(avg)ys.push(avg);if(ys.length<2)return '';
   const W=76,Hh=22,lo=Math.min(...ys),hi=Math.max(...ys),sy=v=>hi===lo?Hh/2:2+(Hh-4)*(1-(v-lo)/(hi-lo)),n=d.length,sx=i=>2+(W-8)*i/(n-1);
-  const pts=d.map((r,i)=>r[1]?`${sx(i).toFixed(1)},${sy(r[1]).toFixed(1)}`:null).filter(Boolean).join(' ');
-  const end=now||d[n-1][1];const col=cls==='sell'?'var(--ok)':cls==='hold'?'var(--bad)':'var(--gold)';
+  const pts=d.map((r,i)=>pv(r)?`${sx(i).toFixed(1)},${sy(pv(r)).toFixed(1)}`:null).filter(Boolean).join(' ');
+  const end=now||pv(d[n-1]);const col=cls==='sell'?'var(--ok)':cls==='hold'?'var(--bad)':'var(--gold)';
   return `<svg class="spark" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Price over the last ${n} days">
     ${avg?`<line x1="2" x2="${W-2}" y1="${sy(avg).toFixed(1)}" y2="${sy(avg).toFixed(1)}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="2 2" opacity=".7"/>`:''}
     <polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>

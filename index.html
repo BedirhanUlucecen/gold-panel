@@ -6,7 +6,7 @@
 <title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=47">
+<link rel="stylesheet" href="style.css?v=48">
 <link rel="stylesheet" href="wow.css?v=51">
 <link rel="stylesheet" href="ledger.css?v=9">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower|kalimdor|ekingdoms|orgarena|moltencore|stratholme|wailing|zulgurub|zulfarrak|maraudon|brd|goldrush|goblinmine|goldencity)$/.test(b.img))d.dataset.bg=b.img;if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
@@ -183,7 +183,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 </dialog>
 
 <script src="common.js?v=31"></script>
-<script src="charts.js?v=17"></script>
+<script src="charts.js?v=18"></script>
 <script src="filters.js?v=22"></script>
 <script>
 {
@@ -403,7 +403,7 @@ function render(){
   const P=S.prices?.items||{};const held={};if(main)for(const ch of[main,...S.set.alts.map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
   const goodsAll=WATCH.filter(id=>P[id]),goods=goodsAll.filter(id=>fText('tGoods',meta(id).name)&&fChip('tGoods','cat',itemCat(id)));
   updateFilters('tGoods',{shown:goods.length,total:goodsAll.length,present:new Set(goodsAll.map(itemCat))});
-  tb('goodsT').innerHTML=goods.map(id=>{const[now,avg,l]=P[id],ch=avg?Math.round((now/avg-1)*100):null;return `<tr><td>${itemLink(id,meta(id).name||id)}${qty(held[id]||0)}</td><td class="num">${gh(now)}</td><td class="num">${gh(avg)}</td><td class="num ${ch>=22?'sell':ch<=-10?'hold':''}">${ch==null?'—':(ch>0?'+':'')+ch+'%'}</td><td class="num">${(l||0).toLocaleString('en-US')}</td><td>${liqTag(id,now)}</td></tr>`}).join('')||`<tr><td colspan="6" class="mut">${goodsAll.length?'Nothing matches these filters.':'Loading prices…'}</td></tr>`;
+  tb('goodsT').innerHTML=goods.map(id=>{const[now,avg,l]=P[id],ch=avg?Math.round((now/avg-1)*100):null;return `<tr><td>${itemLink(id,meta(id).name||id)}${qty(held[id]||0)}</td><td class="num">${gh(now)}</td><td class="num">${gh(avg)}</td><td class="num chg ${ch>=22?'sell':ch<=-10?'hold':''}"><span class="chgw">${sparkline(id,now,avg,ch>=22?'sell':ch<=-10?'hold':'')}<span>${ch==null?'—':(ch>0?'+':'')+ch+'%'}</span></span></td><td class="num">${(l||0).toLocaleString('en-US')}</td><td>${liqTag(id,now)}</td></tr>`}).join('')||`<tr><td colspan="6" class="mut">${goodsAll.length?'Nothing matches these filters.':'Loading prices…'}</td></tr>`;
   const holdNames=[...new Set(Ahold.rows.map(r=>r.who))],holdWho=whoOf('tHold',holdNames);
   const holds=Ahold.rows.filter(r=>(!holdWho||r.who===holdWho)&&fText('tHold',r.name)&&fChip('tHold','type',itemType(r.id)));
   updateFilters('tHold',{shown:holds.length,total:Ahold.rows.length,names:holdNames,present:new Set(Ahold.rows.map(r=>itemType(r.id)))});
