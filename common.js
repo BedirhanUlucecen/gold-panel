@@ -68,7 +68,7 @@ function marketStats(list){
 function idCounts(t){const o={};if(t&&t.items)for(const[k,v]of Object.entries(t.items)){const n=typeof v==='object'?v.count:v;if(n)o[k]=n}return o}
 function fromKorksan(db){const s=db.snapshot||{},c=s.character||{};const gear={};for(const[sl,v]of Object.entries(s.gear||{}))if(v&&v.id)gear[sl]={id:v.id,name:utf8(v.name||''),ilvl:v.ilvl,sub:v.subType};
   const prof={};for(const p of Object.values(s.professions||{}))if(p&&p.name)prof[utf8(p.name)]=[p.level,p.max];
-  return {name:utf8(c.name||'?'),class:c.class,level:c.level,gold:c.goldCopper,at:s.at||0,gear,professions:prof,bags:idCounts(db.bags),bank:idCounts(db.bank),mail:idCounts(db.mail),
+  return {name:utf8(c.name||'?'),class:c.class,race:c.race,sex:c.sex,level:c.level,gold:c.goldCopper,at:s.at||0,gear,professions:prof,bags:idCounts(db.bags),bank:idCounts(db.bank),mail:idCounts(db.mail),
     goldLog:Object.values(db.goldLog||{}).map(p=>[p[1],p[2]]).filter(p=>p[0]&&p[1]!=null),sold:salesFromLedger(db.ledger),recipes:recipesFromDB(db.recipes),src:'save file'}}
 /* Known recipes from KorksanLink's profession scan → {prof:{level,max,known:[[recipeID,itemID,makes,[[id,n]],name]]}} (same shape the export code carries since 0.3.2). */
 function recipesFromDB(rec){const out={};for(const[k,p]of Object.entries(rec||{})){if(!k||!p||!p.recipes)continue;
@@ -78,7 +78,7 @@ function salesFromLedger(led){return Object.values(led||{}).filter(e=>e&&e.kind=
 /* ---- export codes from the KorksanLink button (KLP1 = panel, KLD1 = duo) ---- */
 function decodeCode(code){const m=/^(KLP1|KLD1):([A-Za-z0-9+/=]+)$/.exec((code||'').trim());if(!m)throw new Error('That isn\'t a KorksanLink code: it should start with KLP1: or KLD1:.');return {kind:m[1],data:JSON.parse(utf8(atob(m[2])))}}
 function fromCode(code){const {kind,data:d}=decodeCode(code);if(kind==='KLD1')throw new Error('That is a duo code: it goes into the duo panel. Left-click the button in game for your panel code.');
-  return {name:d.name,class:d.class,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},goldLog:d.goldLog||[],sold:d.sold||[],recipes:normRecipes(d.recipes),src:'export code'}}
+  return {name:d.name,class:d.class,race:d.race,sex:d.sex,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},goldLog:d.goldLog||[],sold:d.sold||[],recipes:normRecipes(d.recipes),src:'export code'}}
 // Lua's JSON writes an empty list as {}: turn every reagent list back into an array.
 function normRecipes(r){const out={};for(const[k,p]of Object.entries(r||{})){if(!p)continue;out[k]={level:p.level,max:p.max,date:p.date,known:Object.values(p.known||{}).map(x=>[x[0],x[1],x[2]||1,Object.values(x[3]||{}),x[4]||''])}}return out}
 /* ---- browser storage ---- */
@@ -126,7 +126,7 @@ function lookPicker(box){if(!box)return;let m=applyTheme(local('gp-theme'));cons
   sync()}
 // Settings: the gear opens a panel that slides over the page from the right; the page under it stays as it was
 // WoW look's top bar: Sunset or Ragefire picture, optionally fading into the page. Kept in gp-bg; the head script applies it before paint.
-const BGS=['sunset','ragefire','oasis','forge','castle','tower'];
+const BGS=['sunset','ragefire','oasis','forge','castle','tower','kalimdor','ekingdoms','orgarena','moltencore','stratholme','wailing','zulgurub','zulfarrak','maraudon','brd','goldrush','goblinmine','goldencity'];
 function applyBg(b){const d=document.documentElement;if(b.img&&b.img!=='sunset'&&BGS.includes(b.img))d.dataset.bg=b.img;else delete d.dataset.bg;if(b.fade===true)d.dataset.fade='';else delete d.dataset.fade}
 function bgPicker(){const sel=document.getElementById('bgSel'),fade=document.getElementById('bgFade');if(!sel)return;const b=local('gp-bg')||{};
   sel.value=BGS.includes(b.img)?b.img:'sunset';fade.checked=b.fade===true;applyBg(b);

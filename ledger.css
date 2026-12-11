@@ -145,3 +145,5 @@
 [data-skin=ledger] .gbframe .in{font-family:var(--f-mono);font-weight:500;color:var(--ink);text-shadow:none}
 [data-skin=ledger] .gbframe .seg.done .in{color:var(--brass-ink)}
 [data-skin=ledger] .gbrow{color:var(--ink-2);font-size:11.5px}
+[data-skin=ledger] .gbframe .notch{background:var(--rule);box-shadow:none}
+[data-skin=ledger] .gbframe .seg:not(.done):not(.cur) .in{color:var(--ink-2)}

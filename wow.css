@@ -250,7 +250,20 @@
 /* top bar picture on ::before so it can fade into the page (Settings > Background picks the picture, fade on/off) */
 [data-skin=wow] .top{background:none}
 [data-skin=wow]{--bgimg:url(img/top-beach.jpg);--bgpos:center 64%;--bgfill:#2a0f05}
-[data-skin=wow][data-bg=ragefire]{--bgimg:url(img/wow/ragefire.jpg);--bgpos:center 40%;--bgfill:#1a0802}
+[data-skin=wow][data-bg=ragefire]{--bgimg:url(img/bg/ragefire.jpg);--bgpos:center 45%;--bgfill:#1a0802}
+[data-skin=wow][data-bg=kalimdor]{--bgimg:url(img/bg/kalimdor.jpg);--bgpos:center 30%}
+[data-skin=wow][data-bg=ekingdoms]{--bgimg:url(img/bg/ekingdoms.jpg);--bgpos:center 30%}
+[data-skin=wow][data-bg=orgarena]{--bgimg:url(img/bg/orgarena.jpg);--bgpos:center 40%}
+[data-skin=wow][data-bg=moltencore]{--bgimg:url(img/bg/moltencore.jpg);--bgpos:center 45%}
+[data-skin=wow][data-bg=stratholme]{--bgimg:url(img/bg/stratholme.jpg);--bgpos:center 45%}
+[data-skin=wow][data-bg=wailing]{--bgimg:url(img/bg/wailing.jpg);--bgpos:center 45%}
+[data-skin=wow][data-bg=zulgurub]{--bgimg:url(img/bg/zulgurub.jpg);--bgpos:center 40%}
+[data-skin=wow][data-bg=zulfarrak]{--bgimg:url(img/bg/zulfarrak.jpg);--bgpos:center 35%}
+[data-skin=wow][data-bg=maraudon]{--bgimg:url(img/bg/maraudon.jpg);--bgpos:center 40%}
+[data-skin=wow][data-bg=brd]{--bgimg:url(img/bg/brd.jpg);--bgpos:center 40%}
+[data-skin=wow][data-bg=goldrush]{--bgimg:url(img/bg/goldrush.jpg);--bgpos:center 40%}
+[data-skin=wow][data-bg=goblinmine]{--bgimg:url(img/bg/goblinmine.jpg);--bgpos:center 45%}
+[data-skin=wow][data-bg=goldencity]{--bgimg:url(img/bg/goldencity.jpg);--bgpos:center 40%}
 [data-skin=wow][data-bg=oasis]{--bgimg:url(img/bg/oasis.jpg);--bgpos:center 42%;--bgfill:#3a1c0c}
 [data-skin=wow][data-bg=forge]{--bgimg:url(img/bg/forge.jpg);--bgpos:center 52%;--bgfill:#1c140a}
 [data-skin=wow][data-bg=castle]{--bgimg:url(img/bg/castle.jpg);--bgpos:center 30%;--bgfill:#2a3040}
@@ -321,3 +334,9 @@
 [data-skin=wow] .brand::after{content:'Gold advisor';position:absolute;left:82px;bottom:-10px;font-size:11px;color:#c9c0a8;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;font-family:var(--wowtext)}
 [data-skin=wow] .top .nav{margin-bottom:14px}
 @media(max-width:640px){[data-skin=wow] .brand{font-size:26px;gap:8px}[data-skin=wow] .brand img{width:34px;height:34px;padding:5px}[data-skin=wow] .brand::after{display:none}}
+[data-skin=wow] .gbframe .seg+.seg{border-left:0;box-shadow:none}
+[data-skin=wow] .gbframe .notch{background:#ffd100;top:-7px;bottom:-7px;box-shadow:0 0 0 1px #000}
+[data-skin=wow] .gbframe .seg:not(.done):not(.cur) .in{color:#bdb6a2}
+[data-skin=wow] .pport img.ic{inset:5px;width:38px;height:38px}
+[data-skin=wow] .pport.race img.ic{border-radius:50%}
+[data-skin=wow] .pport .plvl{min-width:18px;height:18px;font-size:11px;right:-5px;bottom:-4px}

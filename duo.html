@@ -6,10 +6,10 @@
 <title>Duo · Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=42">
-<link rel="stylesheet" href="wow.css?v=45">
-<link rel="stylesheet" href="ledger.css?v=6">
-<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower)$/.test(b.img))d.dataset.bg=b.img;if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="wow.css?v=47">
+<link rel="stylesheet" href="ledger.css?v=7">
+<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower|kalimdor|ekingdoms|orgarena|moltencore|stratholme|wailing|zulgurub|zulfarrak|maraudon|brd|goldrush|goblinmine|goldencity)$/.test(b.img))d.dataset.bg=b.img;if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
 <style>
 .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .pcard{background:rgb(255 255 255/.04);border:1px solid #5a4330;border-radius:10px;padding:12px 14px}
@@ -65,13 +65,13 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   <div class="head"><h2 id="setT">Settings</h2><button class="ghost" id="closeSet">Close</button></div>
   <div class="body"><section class="sset"><h3>Look</h3><div class="lookpick" id="lookPick" role="radiogroup" aria-label="Look"></div></section>
     <section class="sset" id="bgSet"><h3>Background</h3>
-      <select id="bgSel" aria-label="Top bar background" style="width:100%"><option value="sunset">Sunset</option><option value="ragefire">Ragefire</option><option value="oasis">Canyon oasis</option><option value="forge">Blacksmith</option><option value="castle">Castle</option><option value="tower">Ruined tower</option></select>
+      <select id="bgSel" aria-label="Top bar background" style="width:100%"><optgroup label="Fan art"><option value="sunset">Sunset</option><option value="oasis">Canyon oasis</option><option value="forge">Blacksmith</option><option value="castle">Castle</option><option value="tower">Ruined tower</option></optgroup><optgroup label="Official art"><option value="ragefire">Ragefire Chasm</option><option value="kalimdor">Kalimdor heroes</option><option value="ekingdoms">Eastern Kingdoms heroes</option><option value="orgarena">Orgrimmar arena</option><option value="moltencore">Molten Core</option><option value="stratholme">Stratholme</option><option value="wailing">Wailing Caverns</option><option value="zulgurub">Zul'Gurub</option><option value="zulfarrak">Zul'Farrak</option><option value="maraudon">Maraudon</option><option value="brd">Blackrock Depths</option><option value="goldrush">Gold Rush</option><option value="goblinmine">Goblin mine</option><option value="goldencity">Golden city</option></optgroup></select>
       <label class="switch" style="margin-top:10px"><input type="checkbox" role="switch" id="bgFade"><span class="track" aria-hidden="true"></span>Fade into page</label></section>
     <p class="mut" style="margin:4px 0 0">Goals, characters and alerts are on the <a href="./">Solo</a> page's settings.</p></div>
 </dialog>
 <footer class="foot"><div class="wrap">Prices: data by <a href="https://umbralmarket.com/forever" target="_blank" rel="noopener">Umbral Market</a></div></footer>
 
-<script src="common.js?v=29"></script>
+<script src="common.js?v=31"></script>
 <script src="firebase-config.js"></script>
 <script type="module">
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';

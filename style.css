@@ -243,3 +243,13 @@ dialog.drawer .body{gap:0}
 .gbframe .in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:1;text-shadow:0 1px 2px rgb(0 0 0/.6);color:#fff}
 .gbempty{justify-content:center}.gbempty .in{position:static;color:var(--mut);text-shadow:none;font-weight:400}
 .gbrow{display:flex;justify-content:space-between;margin-top:8px;color:var(--mut);font-size:12.5px;min-height:1em}
+/* goal bar v2: notch at the end of every section, progress text, a muted price in later sections */
+.gbframe .seg+.seg{border-left:0}
+.gbframe .notch{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--gold);z-index:3;pointer-events:none;box-shadow:0 0 2px rgb(0 0 0/.8)}
+.gbframe .notch:last-child{margin-left:-2px}
+.gbframe .seg:not(.done):not(.cur) .in{color:var(--mut);text-shadow:none;font-weight:500}
+
+.gbrow span:last-child{text-align:right}
+@media(min-width:861px) and (max-width:1300px){.hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'id opp' 'mid mid';row-gap:14px}.hero .idrow{grid-area:id}.hero .topopp{grid-area:opp}.hero .mid{grid-area:mid}.idrow .who{max-width:none}}
+.pport .plvl{min-width:18px;height:18px;font-size:11px;padding:0 3px}
+@media(max-width:860px){.hero .mid{flex-direction:column;align-items:stretch;gap:12px}.hero .mid .big{align-self:flex-start}}

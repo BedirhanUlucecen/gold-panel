@@ -83,6 +83,13 @@ for src, name in [('ICONS/INV_Misc_Bag_10.PNG', 'icon-bags.png'), ('ICONS/ACHIEV
 # tab icons and the settings gear: in-game icons, trimmed of their dark rim
 for src, name in [('INV_Misc_Note_01', 'tab-todo'), ('Trade_Herbalism', 'tab-gather'), ('INV_Misc_Bag_08', 'tab-inv'), ('achievement_Goblinhead', 'tab-goblin'), ('Trade_BlackSmithing', 'tab-craft'), ('INV_Misc_Spyglass_02', 'tab-market'), ('INV_Misc_Gear_01', 'icon-gear')]:
     im = load('ICONS/' + src + '.PNG'); w, h = im.size; save(im.crop((w // 16, h // 16, w - w // 16, h - h // 16)).resize((48, 48), Image.LANCZOS), name + '.png')
+# character portraits: the game's race/sex portraits (shown in a round frame when the export carries race and sex)
+import glob as _g
+for f in sorted(_g.glob(os.path.join(SRC, 'CHARACTERFRAME', '*'))):
+    b = os.path.basename(f)
+    if b.upper().startswith('TEMPORARYPORTRAIT-'):
+        _, sex, race = b[:-4].lower().split('-', 2)
+        save(load('CHARACTERFRAME/' + b), f'portrait-{sex}-{race}.png')
 # Not built here: class-*.png (classic class icons) and portrait-ring.png (gold portrait ring) were cut by hand from the same texture repo;
 # img/top-beach.jpg is Bedo's own sunset picture for the WoW top bar.
 print('wrote', sorted(os.listdir(OUT)))

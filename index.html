@@ -6,15 +6,17 @@
 <title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=42">
-<link rel="stylesheet" href="wow.css?v=45">
-<link rel="stylesheet" href="ledger.css?v=6">
-<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower)$/.test(b.img))d.dataset.bg=b.img;if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="wow.css?v=47">
+<link rel="stylesheet" href="ledger.css?v=7">
+<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower|kalimdor|ekingdoms|orgarena|moltencore|stratholme|wailing|zulgurub|zulfarrak|maraudon|brd|goldrush|goblinmine|goldencity)$/.test(b.img))d.dataset.bg=b.img;if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
 .idrow{display:flex;gap:14px;align-items:center}
-.pport{position:relative;width:64px;height:64px;flex:none}.pport[hidden]{display:none}
-.pport img.ic{position:absolute;inset:4px;width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);box-sizing:border-box}
+.pport{position:relative;width:48px;height:48px;flex:none}.pport[hidden]{display:none}
+.pport img.ic{position:absolute;inset:3px;width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);box-sizing:border-box;object-fit:cover}
+.mid{display:flex;align-items:center;gap:22px;min-width:0}.mid .purse{flex:1;min-width:0}.mid .big{margin-top:0;flex:none}
+.idrow .who{max-width:260px}
 .pport .plvl{position:absolute;right:-4px;bottom:-2px;z-index:1;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--gold);color:var(--gold);font-size:12px;line-height:1;padding:0 4px}
 .topopp{min-width:240px;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}.topopp[hidden]{display:none}
 .topopp .t{color:var(--gold);font-size:13px}.topopp .i{font-size:16px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topopp .i .qx{color:var(--mut);font-size:13px}.topopp .p{font-size:14px;color:var(--mut)}
@@ -65,11 +67,10 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   <div class="hero">
     <div class="idrow"><div class="pport" id="pport" hidden><img class="ic" id="pportImg" alt=""><span class="plvl" id="plvl"></span></div><div>
       <div class="who" id="who">No character yet: paste a code from the game</div>
-      <div class="big" id="gold">—</div>
       <div id="goalLine" style="margin-top:4px">Paste your KorksanLink code to start.</div>
       <div class="chips"><span class="chip" id="cData">Inventory: none</span><span class="chip" id="cPrice">Prices: none</span></div>
     </div></div>
-    <div class="purse"><div id="purse" class="gb" role="img" aria-label="Progress toward your goals"></div></div>
+    <div class="mid"><div class="big" id="gold">—</div><div class="purse"><div id="purse" class="gb" role="img" aria-label="Progress toward your goals"></div></div></div>
     <div class="topopp" id="topOpp" hidden><div class="t">Top opportunity</div><div class="i" id="topOppI"></div><div class="p" id="topOppP"></div></div>
   </div>
   <div class="alert" id="alert" role="status"></div>
@@ -145,7 +146,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   <div class="body">
     <section class="sset"><h3>Look</h3><div class="lookpick" id="lookPick" role="radiogroup" aria-label="Look"></div></section>
     <section class="sset" id="bgSet"><h3>Background</h3>
-      <select id="bgSel" aria-label="Top bar background" style="width:100%"><option value="sunset">Sunset</option><option value="ragefire">Ragefire</option><option value="oasis">Canyon oasis</option><option value="forge">Blacksmith</option><option value="castle">Castle</option><option value="tower">Ruined tower</option></select>
+      <select id="bgSel" aria-label="Top bar background" style="width:100%"><optgroup label="Fan art"><option value="sunset">Sunset</option><option value="oasis">Canyon oasis</option><option value="forge">Blacksmith</option><option value="castle">Castle</option><option value="tower">Ruined tower</option></optgroup><optgroup label="Official art"><option value="ragefire">Ragefire Chasm</option><option value="kalimdor">Kalimdor heroes</option><option value="ekingdoms">Eastern Kingdoms heroes</option><option value="orgarena">Orgrimmar arena</option><option value="moltencore">Molten Core</option><option value="stratholme">Stratholme</option><option value="wailing">Wailing Caverns</option><option value="zulgurub">Zul'Gurub</option><option value="zulfarrak">Zul'Farrak</option><option value="maraudon">Maraudon</option><option value="brd">Blackrock Depths</option><option value="goldrush">Gold Rush</option><option value="goblinmine">Goblin mine</option><option value="goldencity">Golden city</option></optgroup></select>
       <label class="switch" style="margin-top:10px"><input type="checkbox" role="switch" id="bgFade"><span class="track" aria-hidden="true"></span>Fade into page</label></section>
     <section class="sset"><h3>Goals</h3>
       <p class="mut">In order. Each adds to the total.</p>
@@ -153,6 +154,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
       <button type="button" class="ghost" id="addGoal">Add goal</button></section>
     <section class="sset"><h3>Characters</h3>
       <label class="mut" for="mainSel">Main</label><select id="mainSel" style="width:100%;margin-top:4px"></select>
+      <label class="mut" for="porSel" style="display:block;margin-top:12px">Portrait</label><select id="porSel" style="width:100%;margin-top:4px"><option value="auto">From the game</option><option value="male">Male</option><option value="female">Female</option><option value="class">Class icon</option></select>
       <div class="mut" style="margin-top:12px">Bank alts</div><div id="alts" style="margin-top:4px"></div>
       <label class="mut" for="keep" style="display:block;margin-top:12px">Always keep</label><textarea id="keep" rows="3" placeholder="One item per line" style="width:100%;margin-top:4px"></textarea>
       <div class="mut">"Plans:" items are kept too.</div></section>
@@ -176,7 +178,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=29"></script>
+<script src="common.js?v=31"></script>
 <script src="charts.js?v=17"></script>
 <script src="filters.js?v=22"></script>
 <script>
@@ -186,6 +188,10 @@ const WATCH=[7068,7067,7069,7070,7076,7078,7080,7082,3858,2772,2776,7911,3860,35
 const TOOLS=new Set(['Mining Pick','Blacksmith Hammer','Fishing Pole','Arclight Spanner','Skinning Knife']);
 const S={chars:{}, prices:null, set:{main:'', alts:[], ride:90, dual:50, keep:['Cozy Sleeping Bag']}};
 // Goals run in order; each one's gold is on top of the ones before. at = running total in copper.
+// Character portrait: the game's race/sex portrait when the export carries race (and sex, or Settings says which); else the class icon.
+const RACES={orc:'orc',troll:'troll',tauren:'tauren',scourge:'scourge',undead:'scourge',human:'human',dwarf:'dwarf',gnome:'gnome',nightelf:'nightelf','night elf':'nightelf',bloodelf:'bloodelf','blood elf':'bloodelf',draenei:'draenei',goblin:'goblin'};
+function portraitOf(ch){const pick=S.set.portrait||'auto';if(pick==='class')return null;const race=RACES[String(ch?.race||'').toLowerCase()];if(!race)return null;
+  const sex=pick==='male'||pick==='female'?pick:ch.sex===3?'female':ch.sex===2?'male':null;return sex?`img/wow/portrait-${sex}-${race}.png`:null}
 function goalSteps(){let t=0;return(S.set.goals||[]).filter(x=>+x.gold>0).map(x=>({name:(x.name||'').trim()||'Goal',gold:+x.gold,at:(t+=+x.gold)*1e4}))};
 
 // Messages show as small toasts at the bottom right. Errors stay longer and are tinted red.
@@ -368,7 +374,7 @@ function render(){
   const alerts=A.acts.filter(a=>a.spike);
   // header: class portrait with level, and the single best sale right now
   {const pp=$('pport'),cls=(main?.class||'').toLowerCase();pp.hidden=!main||!['druid','hunter','mage','paladin','priest','rogue','shaman','warlock','warrior'].includes(cls);
-   if(!pp.hidden){$('pportImg').src=`img/wow/class-${cls}.png`;$('pportImg').alt=cls[0].toUpperCase()+cls.slice(1);$('plvl').textContent=main.level||''}
+   if(!pp.hidden){const por=portraitOf(main);$('pportImg').src=por||`img/wow/class-${cls}.png`;$('pport').classList.toggle('race',!!por);$('pportImg').alt=cls[0].toUpperCase()+cls.slice(1);$('plvl').textContent=main.level||''}
    const sells=A.acts.filter(a=>a.k==='Sell'),pick=(sells.length?sells:A.acts.filter(a=>a.k==='Vendor')).slice().sort((a,b)=>(b.spike-a.spike)||(b.worth-a.worth))[0],to=$('topOpp');to.hidden=!main;
    if(main){if(pick){const q=pick.k==='Sell'?liquidity(pick.id,pick.now):null,ch=pick.avg?Math.round((pick.now/pick.avg-1)*100):null;
      $('topOppI').innerHTML=`${itemLink(pick.id,pick.name)}${pick.n>1?` <span class="qx">×${pick.n}</span>`:''}`;
@@ -404,18 +410,20 @@ function render(){
   renderCraft();
   const all=Object.keys(S.chars).sort();$('mainSel').innerHTML=all.map(n=>`<option ${n===S.set.main?'selected':''}>${esc(n)}</option>`).join('')||'<option>No characters yet</option>';
   $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">None yet. Import a code on an alt.</div>';
-  if(!$('goalList').contains(document.activeElement))drawGoalList();if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
+  if(!$('goalList').contains(document.activeElement))drawGoalList();$('porSel').value=S.set.portrait||'auto';if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
 }
 // Goal bar (Bedo's pick "A"): one equal section per goal whatever its price, each filling toward its own goal.
-// Done = full with a tick, the current one says how much is left, later ones are empty. The darker fill is gold after today's sales (hover tip).
+// Done = full with a tick, the current one says how much is left (said once, nothing repeats it under the bar), later ones are empty.
+// Every section ends in a gold notch. The darker fill is gold after today's sales (hover tip).
 function drawPurse(gold,sell){const s=$('purse'),st=goalSteps(),pc=v=>(Math.max(0,Math.min(1,v))*100).toFixed(2)+'%';
   if(!st.length){s.innerHTML=`<div class="gbframe gbempty"><span class="in">No goals yet: add one in Settings</span></div>`;s.setAttribute('aria-label','No goals yet');return}
-  const next=st.find(m=>gold<m.at),msg=next?`${g(next.at-gold)} to ${esc(next.name)}`:'All goals covered';
+  const next=st.find(m=>gold<m.at),n=st.length;
   s.setAttribute('aria-label',`Goals: ${st.map(m=>`${m.name} ${m.gold}g${gold>=m.at?' done':''}`).join(', ')}. ${next?g(next.at-gold)+' to '+next.name:'All goals covered'}`);
-  s.innerHTML=`<div class="gblab">${st.map(m=>`<span class="${gold>=m.at?'done':''}" title="${esc(m.name)} ${m.gold}g">${esc(m.name)} ${m.gold}g</span>`).join('')}</div>
-  <div class="gbframe">${st.map(m=>{const s0=m.at-m.gold*1e4,f=(gold-s0)/(m.gold*1e4),q=(gold+sell-s0)/(m.gold*1e4);
-    return `<div class="seg${f>=1?' done':''}">${sell>0&&q>f&&f<1?`<i class="sale" style="width:${pc(q)}" data-tip="Dark gold: what you'll have after today's sales"></i>`:''}<i class="fill" style="width:${pc(f)}"></i><span class="in">${f>=1?'✓':f>0?g(m.at-gold)+' left':''}</span></div>`}).join('')}</div>
-  <div class="gbrow"><span>${gold?msg:''}</span></div>`}
+  s.innerHTML=`<div class="gblab">${st.map(m=>`<span class="${gold>=m.at?'done':''}">${esc(m.name)} ${m.gold}g</span>`).join('')}</div>
+  <div class="gbframe">${st.map(m=>{const s0=m.at-m.gold*1e4,f=(gold-s0)/(m.gold*1e4),q=(gold+sell-s0)/(m.gold*1e4),done=f>=1;
+    return `<div class="seg${done?' done':''}${m===next?' cur':''}">${sell>0&&q>f&&!done?`<i class="sale" style="width:${pc(q)}" data-tip="Dark gold: what you'll have after today's sales"></i>`:''}<i class="fill" style="width:${pc(f)}"></i><span class="in">${done?'✓':m===next&&gold?`${g(m.at-gold)} left`:''}</span></div>`}).join('')}
+   ${st.map((m,i)=>`<i class="notch" style="left:${(i+1)/n*100}%"></i>`).join('')}</div>
+  ${gold&&!next?'<div class="gbrow"><span>All goals covered</span></div>':''}`}
 // Goal editor in Settings: name, price in gold, move up/down, remove
 function drawGoalList(){const G=S.set.goals||[];$('goalList').innerHTML=G.map((x,i)=>`<div class="goalrow" data-i="${i}">
   <input class="gname" value="${esc(x.name||'')}" placeholder="Goal name" aria-label="Goal ${i+1} name">
@@ -564,6 +572,7 @@ $('alts').onchange=e=>{if(e.target.type!=='checkbox')return;S.set.alts=[...$('al
     if(b.classList.contains('gdel'))G.splice(i,1);else{const j=i+ +b.dataset.m;if(j<0||j>=G.length)return;[G[i],G[j]]=[G[j],G[i]]}
     saveSet();drawGoalList();render();const r=gl.children[b.classList.contains('gdel')?Math.min(i,G.length-1):i+ +b.dataset.m];(r?.querySelector(b.classList.contains('gdel')?'.gname':`[data-m="${b.dataset.m}"]:not(:disabled)`)||r?.querySelector('.gname')||$('addGoal')).focus()};
   $('addGoal').onclick=()=>{S.set.goals.push({name:'',gold:0});saveSet();drawGoalList();gl.lastElementChild.querySelector('.gname').focus()}}
+$('porSel').onchange=e=>{S.set.portrait=e.target.value;saveSet();render()};
 $('keep').onchange=e=>{S.set.keep=e.target.value.split('\n').map(s=>s.trim()).filter(Boolean);saveSet();render()};
 
 /* ---- start ---- */
