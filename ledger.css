@@ -131,3 +131,6 @@
 [data-skin=ledger] .lookpick button span{font:400 12px/1.3 var(--f-body);letter-spacing:0;text-transform:none}
 [data-skin=ledger] .lookpick button:hover{background:var(--sunk);filter:none}
 [data-skin=ledger] .lookpick button::before{border-color:var(--rule)}
+[data-skin=ledger] .sset{border-top:1.5px solid var(--rule)}
+[data-skin=ledger] .sset:first-child{border-top:0}
+[data-skin=ledger] .sset h3{border-bottom:0;padding-bottom:0}

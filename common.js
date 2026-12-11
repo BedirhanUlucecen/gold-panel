@@ -118,7 +118,7 @@ function setupTheme(btn){let m=applyTheme(local('gp-theme'));if(!btn)return;
   sync()}
 // Look picker: radio cards inside the Settings panel (WoW, Ledger, Dark), applied at once
 function lookPicker(box){if(!box)return;let m=applyTheme(local('gp-theme'));const desc={wow:'Game interface',ledger:'Clockwork Companion printed sheet',dark:'Dark brown'};
-  box.innerHTML=Object.entries(THEMES).map(([k,v])=>`<button type="button" role="radio" data-look="${k}"><b>${v}</b><span>${desc[k]}</span></button>`).join('');
+  box.innerHTML=Object.entries(THEMES).map(([k,v])=>`<button type="button" role="radio" data-look="${k}" title="${desc[k]}"><b>${v}</b></button>`).join('');
   const sync=()=>{for(const b of box.children){const on=b.dataset.look===m;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}};
   const pick=k=>{m=applyTheme(k);local('gp-theme',m);sync();dispatchEvent(new Event('resize'))};
   box.onclick=e=>{const b=e.target.closest('[data-look]');if(b)pick(b.dataset.look)};

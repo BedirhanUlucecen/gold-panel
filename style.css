@@ -209,3 +209,12 @@ dialog.drawer .body{flex:1;overflow:auto;display:grid;gap:18px;align-content:sta
 .goalrow .ggold{display:flex;align-items:center;gap:4px}
 .goalrow button{width:32px;min-width:0;min-height:32px;padding:0;justify-content:center}
 .goalrow button:disabled{opacity:.35;cursor:default}
+/* settings: sections split by a rule, Look as one row of three */
+dialog.drawer .body{gap:0}
+.sset{padding:14px 0;border-top:1px solid var(--line)}
+.sset:first-child{border-top:0;padding-top:4px}
+.lookpick{grid-template-columns:repeat(3,1fr)}
+.lookpick button{grid-template-columns:auto auto;justify-content:center;align-items:center}
+.lookpick button::before{grid-row:auto}
+.goalrow input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.goalrow input[type=number]::-webkit-inner-spin-button,.goalrow input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}

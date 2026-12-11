@@ -260,7 +260,8 @@
 /* Settings panel: full-height dialog frame on the right; Look choices as tooltip rows with the game's check mark */
 [data-skin=wow] dialog.drawer{border-width:11px 11px 11px 11px}
 [data-skin=wow] .sset h3{color:var(--gold);font-family:var(--wowfont);font-weight:400;font-size:16px;text-shadow:var(--outline)}
-[data-skin=wow] .sset{padding:0 6px}
+[data-skin=wow] .sset{padding:14px 6px}
+[data-skin=wow] .sset:first-child{padding-top:4px}
 [data-skin=wow] .lookpick{background:rgb(9 9 19/.7) padding-box;border:5px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 10px stretch;padding:3px}
 [data-skin=wow] .lookpick button{border:0;border-image:none;background:none;color:#fff;text-shadow:var(--outline);filter:none;padding:6px 8px}
 [data-skin=wow] .lookpick button b{font-weight:400;color:var(--gold)}
@@ -276,3 +277,9 @@
 [data-skin=wow] .nav .gearbtn:active{border-image-source:url(img/wow/button-red-down.png)}
 [data-skin=wow] .nav .gearbtn:hover::before{content:"";position:absolute;inset:-3px;border-radius:3px;background:rgb(255 70 40/.24);mix-blend-mode:screen;pointer-events:none}
 [data-skin=wow] .nav .gearbtn:hover svg{stroke:#fff}
+/* settings dividers: a thin gold rule that fades at both ends */
+[data-skin=wow] .sset{border-top:0;background:linear-gradient(90deg,transparent,rgb(255 209 0/.45),transparent) top/100% 1px no-repeat}
+[data-skin=wow] .sset:first-child{background:none}
+[data-skin=wow] .lookpick{border:0;background:none;padding:0;gap:6px}
+[data-skin=wow] .lookpick button{background:rgb(9 9 19/.7) padding-box;border:5px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 10px stretch;padding:6px 4px}
+[data-skin=wow] .lookpick button[aria-checked=true]{background:linear-gradient(rgb(255 209 0/.16),rgb(255 209 0/.04)) padding-box,rgb(9 9 19/.7) padding-box}

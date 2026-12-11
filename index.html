@@ -6,9 +6,9 @@
 <title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=38">
-<link rel="stylesheet" href="wow.css?v=37">
-<link rel="stylesheet" href="ledger.css?v=4">
+<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="wow.css?v=38">
+<link rel="stylesheet" href="ledger.css?v=5">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow'}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
@@ -145,19 +145,17 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   <div class="body">
     <section class="sset"><h3>Look</h3><div class="lookpick" id="lookPick" role="radiogroup" aria-label="Look"></div></section>
     <section class="sset"><h3>Goals</h3>
-      <p class="mut">Shown on the goal bar in this order. Each goal's price comes on top of the ones before it.</p>
+      <p class="mut">In order. Each adds to the total.</p>
       <div id="goalList" class="goallist"></div>
       <button type="button" class="ghost" id="addGoal">Add goal</button></section>
     <section class="sset"><h3>Characters</h3>
-      <label class="mut" for="mainSel">Main character</label><select id="mainSel" style="width:100%;margin-top:4px"></select>
-      <div class="mut" style="margin-top:12px">Bank alts to include</div><div id="alts" style="margin-top:4px"></div>
-      <label class="mut" for="keep" style="display:block;margin-top:12px">Always keep (one item per line)</label><textarea id="keep" rows="4" style="width:100%;margin-top:4px"></textarea>
-      <div class="mut">Anything starting with "Plans:" is kept too.</div></section>
+      <label class="mut" for="mainSel">Main</label><select id="mainSel" style="width:100%;margin-top:4px"></select>
+      <div class="mut" style="margin-top:12px">Bank alts</div><div id="alts" style="margin-top:4px"></div>
+      <label class="mut" for="keep" style="display:block;margin-top:12px">Always keep</label><textarea id="keep" rows="3" placeholder="One item per line" style="width:100%;margin-top:4px"></textarea>
+      <div class="mut">"Plans:" items are kept too.</div></section>
     <section class="sset"><h3>Alerts</h3>
-      <p class="mut" style="margin:0 0 8px">Sell spikes always show in the red banner and the tab title.</p>
       <label class="switch"><input type="checkbox" role="switch" id="notif"><span class="track" aria-hidden="true"></span>Desktop alerts</label>
       <p class="mut" id="notifNote" style="margin:6px 0 0"></p></section>
-    <p class="mut" style="margin:4px 0 0" id="saveNote">Saved in this browser only.</p>
   </div>
 </dialog>
 
@@ -175,7 +173,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=25"></script>
+<script src="common.js?v=26"></script>
 <script src="charts.js?v=17"></script>
 <script src="filters.js?v=21"></script>
 <script>
@@ -402,7 +400,7 @@ function render(){
   tb('flipT').innerHTML=flipsF.slice(0,150).map(f=>`<tr><td>${itemLink(f.id,meta(f.id).name||'Item '+f.id)}<span class="sub">${f.nq.toLocaleString('en-US')} neutral · ${f.hq.toLocaleString('en-US')} on Horde</span></td><td class="num">${gh(f.buy)}</td><td class="num">${gh(f.sell)}</td><td class="num sell">${gh(f.pr)}</td><td class="num sell">+${Math.round(f.pr/f.buy*100)}%</td><td>${liqTag(f.id,f.list)}</td></tr>`).join('')||`<tr><td colspan="6" class="mut">${flips.length?'Nothing matches these filters.':S.neutral?'No flips worth it right now.':'Loading neutral prices…'}</td></tr>`;
   renderCraft();
   const all=Object.keys(S.chars).sort();$('mainSel').innerHTML=all.map(n=>`<option ${n===S.set.main?'selected':''}>${esc(n)}</option>`).join('')||'<option>No characters yet</option>';
-  $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">Paste a code on each bank alt to add it here.</div>';
+  $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">None yet. Import a code on an alt.</div>';
   if(!$('goalList').contains(document.activeElement))drawGoalList();if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
 }
 function drawPurse(gold,sell){const s=$('purse'),W=s.clientWidth||400,H=s.clientHeight||150,st=goalSteps(),tot=st.length?st[st.length-1].at:Math.max(gold+sell,1),x=v=>Math.min(W-8,8+(W-16)*Math.min(v,tot)/tot);
@@ -433,7 +431,7 @@ function notify(al){if(!local('gp-alerts')||!canNotify()||!al.length)return;cons
   for(const a of fresh)seen[a.name]=now;for(const k in seen)if(now-seen[k]>3*86400e3)delete seen[k];local('gp-alerted',seen);
   try{new Notification('Coffer: sell today',{body:fresh.map(a=>`${a.name}${a.n>1?' ×'+a.n:''}`).join(', ')+' spiked 22% or more over the average.',icon:'img/logo-coins.png',tag:'gp-spike'})}catch(e){}}
 function showNotif(){const on=!!local('gp-alerts'),sup='Notification'in window,perm=sup?Notification.permission:'unsupported';$('notif').checked=on&&perm==='granted';$('notif').disabled=!sup;
-  $('notifNote').textContent=!sup?'This browser can\'t show notifications.':perm==='denied'?'Notifications are blocked for this site in your browser settings. Allow them there, then turn this on.':on&&perm==='granted'?'You\'ll get a notification when an item starts spiking, while this tab is open.':'Off: alerts stay in the page and the tab title.'}
+  $('notifNote').textContent=!sup?'Not supported in this browser.':perm==='denied'?'Blocked in your browser settings.':on&&perm==='granted'?'Pops up on a sell spike while this tab is open.':'Pops up on a sell spike.'}
 
 /* ---- history: which items to remember, and the charts ---- */
 const itemLink=(id,name)=>id?`<button type="button" class="itemlink" data-item="${esc(id)}">${esc(name)}</button>`:esc(name);
