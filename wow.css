@@ -202,3 +202,5 @@
 [data-skin=wow] .chipbtn.icon svg{width:14px;height:14px}
 /* table headers: all in Friz, including the right-aligned number columns */
 [data-skin=wow] th.num{font-family:var(--wowfont)!important}
+/* gold total: the loot toast's dark plate with a gold rim (Bedo's pick) */
+[data-skin=wow] .big .money{border:8px solid transparent;border-image:url(img/wow/plate-loot.png) 8 fill / 8px stretch;background:none;padding:4px 12px 2px 10px}

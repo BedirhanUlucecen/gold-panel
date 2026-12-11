@@ -69,4 +69,9 @@ def additive(p, name):
             px[x, y] = (0, 0, 0, 0) if m == 0 else (min(255, r * 255 // m), min(255, g * 255 // m), min(255, b * 255 // m), m * a // 255)
     save(im, name)
 additive('QUESTFRAME/UI-QuestTitleHighlight.PNG', 'hl-quest.png')
+# gold total plate: the loot toast's gold-rimmed money plate; its inner box is painted over with a stretched column of the plate
+from PIL import Image as _I
+t = load('LootFrame/LootToast.PNG').crop((585, 83, 818, 137)); W, H = t.size
+t.paste(t.crop((24, 6, 40, H - 5)).resize((W - 14, H - 11), _I.BILINEAR), (7, 6))
+save(t, 'plate-loot.png')
 print('wrote', sorted(os.listdir(OUT)))

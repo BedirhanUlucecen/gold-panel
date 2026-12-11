@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duo panel</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/logo-coins.png" type="image/png">
+<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="wow.css?v=20">
+<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin='wow'}catch(e){}</script>
+<style>
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.pcard{background:rgb(255 255 255/.04);border:1px solid #5a4330;border-radius:10px;padding:12px 14px}
+.pname{font-family:Cinzel,Georgia,serif;font-size:20px;color:#f1c75b}
+.bar{height:12px;border-radius:6px;background:#2b1d14;border:1px solid #6b5137;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:#e3b13f}
+.skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start;margin-top:18px;margin-bottom:30px}
+aside{position:sticky;top:12px;display:grid;gap:14px}
+.steps li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.steps li span{flex:1}.steps li.done span{text-decoration:line-through;color:var(--mut)}
+.steps button.x{background:transparent;color:var(--mut);min-height:28px;padding:0 6px}
+.panel{max-height:calc(100vh - 250px);min-height:280px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}aside{position:static}.panel{max-height:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <nav class="nav"><span class="brand"><img src="img/logo-coins.png" alt="">Gold panel</span><a href="./">My panel</a><a href="duo.html" aria-current="page">Duo panel</a><span class="sp"></span>
+    <button id="refresh">Refresh prices</button><button id="share">Copy invite link</button><span class="looksel"><button id="theme" class="lookbtn" aria-haspopup="true" aria-expanded="false" aria-controls="lookMenu">Look: WoW</button></span></nav>
+  <div class="players" id="players"><div class="pcard"><div class="pname">Duo panel</div><div id="intro" class="mut" style="color:#d9c7a3">Loading…</div></div></div>
+  <div class="chips"><span class="chip" id="cPrice">Prices: loading…</span><span class="chip" id="cRoom">Room: none</span></div>
+</div></header>
+
+<div class="wrap layout">
+<main class="card">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+    <h2>Farmed goods: where to sell</h2>
+    <label class="mut"><input type="checkbox" id="onlyHeld" checked> Only what we hold</label>
+  </div>
+  <p class="mut" style="margin:0 0 6px">Price per item after the cut: Horde house takes 5%, Booty Bay 15%. "Best" is where you keep more.</p>
+  <div class="scroll panel"><table class="stack" id="goodsT"><thead><tr><th>Item</th><th class="num">Horde</th><th class="num">5-day avg</th><th class="num">Booty Bay</th><th>Best</th><th class="num" id="h1">Player 1</th><th class="num" id="h2">Player 2</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
+</main>
+
+<aside>
+  <section class="card">
+    <h2 style="font-size:17px;margin-bottom:8px">The plan</h2>
+    <ol class="steps" id="steps" style="list-style:none;padding:0;margin:0"></ol>
+    <form id="addStep" style="display:flex;gap:6px;margin-top:8px"><input id="stepText" placeholder="Add a step" style="flex:1"><button>Add</button></form>
+  </section>
+  <section class="card">
+    <h2 style="font-size:17px;margin-bottom:8px">Update my numbers</h2>
+    <textarea id="paste" rows="2" placeholder="Paste your duo code (right-click the Escape menu button)" style="width:100%;font-size:13px;resize:vertical"></textarea>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <button id="useCode">Use code</button>
+      <label class="ghost">File<input type="file" id="file" accept=".lua" hidden></label>
+    </div>
+    <div class="mut" id="msg" role="status" style="margin-top:8px;min-height:1.2em"></div>
+    <p class="mut" style="margin:6px 0 0">Shared with your partner: name, level, gold, riding goal, profession skills and how many farmed goods you carry. Nothing else.</p>
+  </section>
+</aside>
+</div>
+<footer class="foot"><div class="wrap">Prices: data by <a href="https://umbralmarket.com/forever" target="_blank" rel="noopener">Umbral Market</a></div></footer>
+
+<script src="common.js?v=23"></script>
+<script src="firebase-config.js"></script>
+<script type="module">
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+const HCUT=0.05, NCUT=0.15;
+const DUO_GOODS=[7067,7068,7069,7070,7075,7076,7077,7078,7079,7080,7081,7082,
+  765,785,2447,2449,2450,2452,2453,3355,3356,3357,3358,3369,3818,3819,3820,3821,4625,8831,8836,8838,8839,8845,8846,13463,13464,13465,13466,13467,249399,
+  2770,2771,2772,2775,2776,3858,7911,10620,2840,2841,2842,3575,3576,3577,3859,3860,6037,12359,2835,2836,2838,7912,12365,
+  774,818,1206,1210,1529,1705,3864,7909,7910,12361,12364,12799,12800,
+  2589,2592,4306,4338,14047,2318,2319,4234,4304,8170];
+const DUO_SET=new Set(DUO_GOODS.map(String));
+const DEFAULT_STEPS=['Hillsbrad: mine and pick herbs around Tarren Mill','Arathi: clear the elemental circles (Earth, Air, Fire)','Mine the southwest Arathi and the cave east of Hammerfall for Mithril','Split the loot, then check the Best column before selling','Both reach 90g for riding at 40'];
+const say=t=>{$('msg').textContent=t};
+const keyOf=n=>String(n||'').replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,40)||'player';
+const newId=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')};
+const D={players:{},steps:{},horde:local('gp-duo-horde'),neutral:local('gp-duo-neutral'),me:local('gp-duo-me')};
+let fs=null,db=null,room=null;
+setupTheme($('theme'));
+
+/* ---- prices ---- */
+async function loadPrices(){try{const [h,n]=await Promise.all([umbral('horde'),umbral('neutral',false)]);D.horde=h;D.neutral=n;local('gp-duo-horde',h);local('gp-duo-neutral',n);render()}
+  catch(e){say('Couldn\'t reach Umbral Market ('+e.message+'). Showing the last prices this page saw.')}}
+
+/* ---- my numbers from a code or a save file ---- */
+function duoFrom(d,src){const goods={};for(const t of [d.goods,d.bags,d.bank])for(const[k,v]of Object.entries(t||{}))if(DUO_SET.has(String(k)))goods[k]=(goods[k]||0)+v;
+  return {name:d.name,level:d.level||0,gold:d.gold||0,at:d.at||Math.round(Date.now()/1000),prof:d.professions||{},goods,src}}
+async function publish(p){if(!db){say('The shared database isn\'t set up yet.');return}
+  const prev=D.players[keyOf(p.name)];if(prev&&prev.at>p.at){say(`You already have newer numbers (${ago(prev.at)}).`);return}
+  p.ride=prev?.ride??90;D.me=p.name;local('gp-duo-me',p.name);
+  await fs.setDoc(fs.doc(db,'duos',room,'players',keyOf(p.name)),p);say(`${p.name} updated from ${p.src}.`)}
+$('useCode').onclick=async()=>{try{const {kind,data}=decodeCode($('paste').value);await publish(duoFrom(data,kind==='KLD1'?'duo code':'panel code'));$('paste').value=''}catch(e){say(e.message)}};
+$('paste').addEventListener('paste',()=>setTimeout(()=>$('useCode').click(),50));
+async function readFile(f){try{const txt=new TextDecoder('latin1').decode(await f.arrayBuffer());if(!txt.includes('KorksanLinkDB'))throw new Error('Drop a KorksanLink.lua save file here.');
+  const ch=fromKorksan(parseLua(txt).KorksanLinkDB||{});await publish(duoFrom({...ch,professions:ch.professions},'save file'))}catch(e){say(e.message)}}
+$('file').onchange=e=>e.target.files[0]&&readFile(e.target.files[0]);
+['dragover','dragenter'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)readFile(f)});
+
+/* ---- plan checklist ---- */
+const stepsSorted=()=>Object.entries(D.steps).filter(([,s])=>s).sort((a,b)=>(a[1].o||0)-(b[1].o||0));
+$('steps').onchange=e=>{const id=e.target.dataset.id;if(id&&db)fs.updateDoc(fs.doc(db,'duos',room),{[`steps.${id}.done`]:e.target.checked,[`steps.${id}.by`]:D.me||''})};
+$('steps').onclick=e=>{const id=e.target.dataset.del;if(id&&db)fs.updateDoc(fs.doc(db,'duos',room),{[`steps.${id}`]:fs.deleteField()})};
+$('addStep').onsubmit=e=>{e.preventDefault();const t=$('stepText').value.trim();if(!t||!db)return;const o=Math.max(0,...stepsSorted().map(([,s])=>s.o||0))+1;
+  fs.updateDoc(fs.doc(db,'duos',room),{[`steps.${newId().slice(0,8)}`]:{t,done:false,o}});$('stepText').value=''};
+
+/* ---- render ---- */
+function render(){
+  const ps=Object.values(D.players).sort((a,b)=>(a.name===D.me?-1:b.name===D.me?1:0)||String(a.name).localeCompare(b.name));
+  $('players').innerHTML=ps.length?ps.map(p=>{const ride=(p.ride||90)*1e4,pct=Math.min(100,100*(p.gold||0)/ride);
+    const sk=Object.entries(p.prof||{}).filter(([,v])=>v&&v[1]>1).map(([n,v])=>`<span class="chip">${esc(n)} ${v[0]}/${v[1]}</span>`).join('');
+    return `<div class="pcard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="pname">${esc(p.name)}</span><span style="font-size:13px;color:#d9c7a3">level ${p.level} · ${ago(p.at)}</span></div>
+      <div style="font-size:22px;color:#f1c75b;font-family:Cinzel,Georgia,serif;margin-top:4px">${gh(p.gold,'bare')}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div style="font-size:13px;color:#d9c7a3">${p.gold>=ride?'Riding covered':`${g(ride-p.gold)} to go for riding`} · goal <input type="number" min="0" value="${p.ride||90}" data-ride="${esc(keyOf(p.name))}" aria-label="Riding goal for ${esc(p.name)}" style="width:62px;min-height:26px;padding:1px 6px;background:transparent;color:inherit;border-color:#6b5137">g</div>
+      <div class="skills">${sk}</div></div>`}).join(''):`<div class="pcard"><div class="pname">Duo panel</div><div class="mut" style="color:#d9c7a3">${db?'Nobody has posted numbers yet. In game, right-click the letter button at the bottom right of the Escape menu, then paste the code on the right.':esc(D.intro||'Loading…')}</div></div>`;
+  $('cPrice').textContent=D.horde?`Prices: Umbral Market, scanned ${ago(D.horde.at)}`:'Prices: loading…';
+  // goods
+  const [p1,p2]=ps;$('h1').textContent=p1?.name?.split(' ')[0]||'Player 1';$('h2').textContent=p2?.name?.split(' ')[0]||'Player 2';
+  const H=D.horde?.items||{},N=D.neutral?.items||{};const only=$('onlyHeld').checked;
+  const rows=DUO_GOODS.map(id=>{const h=H[id],n=N[id];if(!h&&!n)return null;const c1=p1?.goods?.[id]||0,c2=p2?.goods?.[id]||0;if(only&&!c1&&!c2)return null;
+    const hn=h?Math.min(h[0],h[1]||h[0])*(1-HCUT):0,nn=n?n[0]*(1-NCUT):0,best=hn>=nn?'Horde':'Booty Bay',per=Math.max(hn,nn);
+    return {id,h,n,best,c1,c2,worth:per*(c1+c2),per,diff:hn&&nn?Math.round(Math.abs(hn-nn)/Math.min(hn,nn)*100):null}}).filter(Boolean).sort((a,b)=>b.worth-a.worth||b.per-a.per);
+  $('goodsT').tBodies[0].innerHTML=rows.map(r=>`<tr><td>${esc(meta(r.id).name||r.id)}</td><td class="num">${gh(r.h?.[0])}</td><td class="num">${gh(r.h?.[1])}</td><td class="num">${gh(r.n?.[0])}</td><td><span class="tag ${r.best==='Horde'?'keep':'vendor'}">${r.best}</span>${r.diff!=null?` <span class="mut">+${r.diff}%</span>`:''}</td><td class="num">${r.c1||''}</td><td class="num">${r.c2||''}</td><td class="num">${r.worth?gh(r.worth):''}</td></tr>`).join('')||`<tr><td colspan="8" class="mut">${D.horde?(only?'Neither of you holds farmed goods yet. Untick "Only what we hold" to see all prices.':'No prices.'):'Loading prices…'}</td></tr>`;
+  // steps
+  $('steps').innerHTML=stepsSorted().map(([id,s])=>`<li class="${s.done?'done':''}"><input type="checkbox" data-id="${id}" ${s.done?'checked':''} aria-label="Done"><span>${esc(s.t)}${s.done&&s.by?` <span class="mut">(${esc(s.by.split(' ')[0])})</span>`:''}</span><button class="x" data-del="${id}" aria-label="Remove step">×</button></li>`).join('')||'<li class="mut">No steps yet.</li>';
+  document.title=(ps.length>1?ps.map(p=>p.name.split(' ')[0]).join(' + ')+' · ':'')+'Duo panel';
+}
+$('players').addEventListener('change',e=>{const k=e.target.dataset.ride;if(k&&db)fs.updateDoc(fs.doc(db,'duos',room,'players',k),{ride:+e.target.value||0})});
+$('onlyHeld').onchange=render;
+$('refresh').onclick=async()=>{$('refresh').textContent='Refreshing…';await loadPrices();$('refresh').textContent='Refresh prices'};
+$('share').onclick=async()=>{if(!room)return;const url=location.href.split('#')[0]+'#r='+room;try{await navigator.clipboard.writeText(url);say('Invite link copied. Send it to your partner: anyone with it can see and edit this room.')}catch(e){prompt('Copy this link:',url)}};
+
+/* ---- start ---- */
+loadItems(render);loadPrices();setInterval(loadPrices,15*60e3);
+const cfg=window.FIREBASE_CONFIG;
+if(!cfg||!cfg.projectId){D.intro='The shared database isn\'t connected yet. Prices below work already; the plan and both players appear once it is set up.';$('cRoom').textContent='Room: not set up';render()}
+else{
+  const hashRoom=(location.hash.match(/r=([a-z0-9]{20,})/)||[])[1];room=hashRoom||local('gp-duo-room');
+  const [app,f]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-firestore.js')]);fs=f;db=f.getFirestore(app.initializeApp(cfg));
+  if(!room){room=newId();await f.setDoc(f.doc(db,'duos',room),{created:Date.now(),steps:Object.fromEntries(DEFAULT_STEPS.map((t,i)=>[newId().slice(0,8),{t,done:false,o:i}]))});say('New duo room made. Click "Copy invite link" and send it to your partner.')}
+  local('gp-duo-room',room);if(!hashRoom)history.replaceState(null,'','#r='+room);$('cRoom').textContent='Room: '+room.slice(0,6)+'…';
+  f.onSnapshot(f.doc(db,'duos',room),s=>{D.steps=s.data()?.steps||{};render()},e=>say('Database: '+e.message));
+  f.onSnapshot(f.collection(db,'duos',room,'players'),q=>{D.players={};q.forEach(d=>D.players[d.id]=d.data());render()},e=>say('Database: '+e.message));
+}
+</script>
+</body>
+</html>
