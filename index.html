@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gold panel</title>
+<title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=37">
 <link rel="stylesheet" href="wow.css?v=31">
 <link rel="stylesheet" href="ledger.css?v=2">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow'}catch(e){}</script>
@@ -52,14 +52,14 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <nav class="nav"><span class="brand"><img src="img/logo-coins.png" alt="">Gold panel</span><a href="./" aria-current="page">My panel</a><a href="duo.html">Duo panel</a><span class="sp"></span>
-    <button id="refresh">Refresh prices</button><button id="settingsBtn">Characters and goals</button><span class="looksel"><button id="theme" class="lookbtn" aria-haspopup="true" aria-expanded="false" aria-controls="lookMenu">Look: WoW</button></span></nav>
+  <nav class="nav"><span class="brand"><img src="img/logo-coins.png" alt="">Coffer</span><a href="./" aria-current="page">Solo</a><a href="duo.html">Duo</a><span class="sp"></span>
+    <button id="refresh">Rescan</button><button id="settingsBtn">Characters &amp; goals</button><span class="looksel"><button id="theme" class="lookbtn" aria-haspopup="true" aria-expanded="false" aria-controls="lookMenu">Look: WoW</button></span></nav>
   <div class="hero">
     <div>
       <div class="who" id="who">No character yet: paste a code from the game</div>
       <div class="big" id="gold">—</div>
       <div id="goalLine" style="margin-top:4px">Paste your KorksanLink code to start.</div>
-      <div class="chips"><span class="chip" id="cData">Character data: none</span><span class="chip" id="cPrice">Prices: none</span></div>
+      <div class="chips"><span class="chip" id="cData">Inventory: none</span><span class="chip" id="cPrice">Prices: none</span></div>
     </div>
     <div class="purse"><svg id="purse" role="img" aria-label="Progress toward riding and dual spec"></svg></div>
   </div>
@@ -77,7 +77,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <button role="tab" aria-selected="false" data-tab="tTrend" data-tip="Your gold over time and the best hours to sell">Market</button>
   </div>
   <section id="tAct" role="tabpanel">
-    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Action</th><th>Item</th><th>Trend · Liquidity <span class="thhelp" tabindex="0" role="img" aria-label="14-day price trend and how fast it sells" data-tip="14-day price trend and how fast it sells">?</span></th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Do</th><th>Item</th><th>Trend · Liquidity <span class="thhelp" tabindex="0" role="img" aria-label="14-day price trend and how fast it sells" data-tip="14-day price trend and how fast it sells">?</span></th><th>Who</th><th>Reason</th><th class="num">Value</th></tr></thead><tbody></tbody></table></div>
     <div class="panelfoot"><span class="sellsum" id="sellSum" hidden></span><button class="fclear" id="undoAll" hidden>Uncheck all</button></div>
   </section>
   <section id="tGoods" role="tabpanel" hidden>
@@ -85,16 +85,16 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <div class="scroll panel"><table id="goodsT"><thead><tr><th>Item</th><th class="num">Now</th><th class="num">5-day avg</th><th class="num">Change</th><th class="num">Listed</th><th>Sells</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tHold" role="tabpanel" hidden>
-    <div class="scroll panel"><table class="stack" id="holdT"><thead><tr><th>Item</th><th>Who</th><th class="num">Now</th><th class="num">5-day avg</th><th>Signal</th><th>Note</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll panel"><table class="stack" id="holdT"><thead><tr><th>Item</th><th>Who</th><th class="num">Now</th><th class="num">5-day avg</th><th>Advice</th><th>Note</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tFlip" role="tabpanel" hidden>
     <p class="mut" style="margin:0 0 6px">Buy on the neutral auction house (Booty Bay, Gadgetzan, Everlook), relist on the Horde one. Sell price is today's Horde price or its 5-day average, whichever is lower (leaning toward the usual sale price when few sell a day), after the 5% cut. Shown when you keep at least 10s and 20% per item, best first by profit weighted by how actively it sells. Only the cheapest neutral listing is known, so check how many sit at that price before buying.</p>
-    <div class="scroll panel"><table class="stack" id="flipT"><thead><tr><th>Item</th><th class="num">Buy neutral</th><th class="num">Sell Horde</th><th class="num">Profit each</th><th class="num">Margin</th><th>Sells on Horde</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll panel"><table class="stack" id="flipT"><thead><tr><th>Item</th><th class="num">Buy (Goblin)</th><th class="num">Sell (Horde)</th><th class="num">Profit</th><th class="num">Margin</th><th>Sells on Horde</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tCraft" role="tabpanel" hidden>
-    <div class="crafthead"><div class="seg" id="craftMode" role="group" aria-label="Which recipes"><button class="ghost" data-m="known" aria-pressed="true">You know<span class="badge" id="nKnown">0</span></button><button class="ghost" data-m="learn">You can learn<span class="badge" id="nLearn">0</span></button></div>
+    <div class="crafthead"><div class="seg" id="craftMode" role="group" aria-label="Which recipes"><button class="ghost" data-m="known" aria-pressed="true">Known<span class="badge" id="nKnown">0</span></button><button class="ghost" data-m="learn">Learnable<span class="badge" id="nLearn">0</span></button></div>
       <p class="mut" id="craftNote" style="margin:0"></p></div>
-    <div class="scroll panel"><table class="stack" id="craftT"><thead><tr><th>Recipe</th><th class="num">Mats</th><th class="num" title="After the 5% auction cut">Sells for</th><th class="num">Profit</th><th>How it sells</th><th class="learncol">Where to learn</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll panel"><table class="stack" id="craftT"><thead><tr><th>Recipe</th><th class="num">Mats</th><th class="num" title="After the 5% auction cut">Sale price</th><th class="num">Profit</th><th>Liquidity</th><th class="learncol">Where to learn</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tTrend" role="tabpanel" hidden>
     <div class="trend">
@@ -104,7 +104,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
       <div class="chartbox" id="goldChart"></div>
     </div>
     <div class="trend">
-      <div class="trendhead"><h3>Best time to sell</h3><span class="sp"></span><select id="bestItem" aria-label="Item"></select></div>
+      <div class="trendhead"><h3>Best hours to sell</h3><span class="sp"></span><select id="bestItem" aria-label="Item"></select></div>
       <p id="bestSum" style="margin:2px 0 6px"></p>
       <div id="bestGrid"></div>
       <p class="mut" id="bestNote" style="margin:6px 0 0"></p>
@@ -119,17 +119,17 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <p class="mut" id="sideGoldSum" style="margin:4px 0 0"></p>
   </section>
   <section class="card">
-    <h2 style="font-size:17px;margin-bottom:8px">Update</h2>
-    <textarea id="paste" rows="2" placeholder="Paste the code from the Escape menu button" style="width:100%;font-size:13px;resize:vertical"></textarea>
+    <h2 style="font-size:17px;margin-bottom:8px">Import</h2>
+    <textarea id="paste" rows="2" placeholder="Paste your KorksanLink code" style="width:100%;font-size:13px;resize:vertical"></textarea>
     <div style="display:flex;gap:6px;margin-top:8px">
-      <button id="useCode" style="flex:1">Enter code</button>
+      <button id="useCode" style="flex:1">Import code</button>
       <label class="ghost iconbtn" id="drop" tabindex="0" role="button" aria-label="Upload KorksanLink.lua or Auctionator.lua (you can also drop them anywhere on the page)" data-tip="Upload KorksanLink.lua or Auctionator.lua. You can also drop them anywhere on the page."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5V2.5M4.8 5.5 8 2.3l3.2 3.2"/><path d="M2.5 10v2.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10"/></svg><input type="file" id="file" multiple accept=".lua" hidden></label>
     </div>
   </section>
   <section class="card">
     <h2 style="font-size:17px;margin-bottom:6px">Alerts</h2>
     <p class="mut" style="margin:0 0 8px">Sell spikes always show in the red banner and the tab title.</p>
-    <label class="switch"><input type="checkbox" role="switch" id="notif"><span class="track" aria-hidden="true"></span>Browser alerts</label>
+    <label class="switch"><input type="checkbox" role="switch" id="notif"><span class="track" aria-hidden="true"></span>Desktop alerts</label>
     <p class="mut" id="notifNote" style="margin:6px 0 0"></p>
   </section>
 </aside>
@@ -138,7 +138,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 <footer class="foot"><div class="wrap">Prices: data by <a href="https://umbralmarket.com/forever" target="_blank" rel="noopener">Umbral Market</a></div></footer>
 
 <dialog id="settingsDlg" aria-labelledby="setT">
-  <div class="head"><h2 id="setT">Characters and goals</h2><button class="ghost" id="closeSet">Close</button></div>
+  <div class="head"><h2 id="setT">Characters &amp; goals</h2><button class="ghost" id="closeSet">Close</button></div>
   <div class="body">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px">
       <div><label class="mut" for="mainSel">Main character</label><select id="mainSel" style="width:100%;margin-top:4px"></select>
@@ -238,12 +238,12 @@ function analyse(src=['bags','bank','mail']){
     const where=(sale==null||vend>sale)?'Vendor':'AH';let sig,note='';
     const jg=kept?null:judge(id,ch);
     if(kept)sig='Keep';else if(jg&&jg[0]!=='ok'){[sig,note]=jg;kept=true}
-    else{sig=where==='AH'?(avg?(now>=avg*SELL?'Sell':now<=avg*HOLD?'Hold':'Neutral'):'—'):'Vendor it';note=jg?jg[1]:''}
+    else{sig=where==='AH'?(avg?(now>=avg*SELL?'Sell':now<=avg*HOLD?'Hold':'Neutral'):'—'):'Vendor';note=jg?jg[1]:''}
     rows.push({id,name,who:ch.name,n,now,avg,sig,note,worth});
     // Spikes only count as "sell today" when the item actually sells: for slow ones, list a few and expect it to take days.
     const thin=now&&['slow','rare'].includes(liquidity(id,now).k),sp=now>=avg*SPIKE;
     if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n,spike:sp&&!thin,why:`${gh(now)} now vs ${gh(avg)} avg${sp?(thin?' · spike, but it <span class="hold">sells slowly</span>: list a few at a time':' · <b>spike, sell today</b>'):thin?' · <span class="hold">sells slowly</span>, expect it to take days':''}`,worth});
-    else if(!kept&&sig==='Vendor it'&&vend>=1500)acts.push({k:'Vendor',id,name,who:ch.name,n,why:'Vendor pays more than the AH'+(note?` · ${esc(note.replace(/, .*/,''))}`:''),full:note,worth});
+    else if(!kept&&sig==='Vendor'&&vend>=1500)acts.push({k:'Vendor',id,name,who:ch.name,n,why:'Vendor pays more than the AH'+(note?` · ${esc(note.replace(/, .*/,''))}`:''),full:note,worth});
     else if(sig==='Hold'&&worth>=5000)acts.push({k:'Hold',id,now,avg,name,who:ch.name,n,why:`${gh(now)} now vs ${gh(avg)} avg · <span class="wait">wait</span>`,worth})}
   rows.sort((a,b)=>b.worth-a.worth);acts.sort((a,b)=>(a.k==='Hold')-(b.k==='Hold')||b.worth-a.worth);
   return {rows,acts};
@@ -350,13 +350,13 @@ function render(){
   const sellNow=A.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0),sellShown=Aact.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0);
   $('goalLine').hidden=!!main;
   {const ss=$('sellSum');ss.hidden=!(main&&sellShown);ss.title='What selling everything on this list adds';ss.innerHTML=`Total price ${gh(sellShown)}${sameSrc('tAct')?'':` <span class="mut">(${fSourceNames('tAct').join(' and ').toLowerCase()||'nothing'} only)</span>`}`;}
-  $('cData').textContent=`Character data: ${main?ago(main.at):'none'}`;
-  $('cPrice').textContent=S.prices?`Prices: ${S.prices.src}, scanned ${ago(S.prices.at)}`:'Prices: loading…';
+  $('cData').textContent=`Inventory ${main?ago(main.at):'none'}`;
+  $('cPrice').textContent=S.prices?`Prices ${ago(S.prices.at)}`:'Prices loading…';
   drawPurse(gold,ride,dual,sellNow);
   const alerts=A.acts.filter(a=>a.spike);
   $('alert').style.display=alerts.length?'block':'none';$('alert').textContent=alerts.length?`Sell today: ${alerts.map(a=>a.name).join(', ')} spiked 22% or more over the average.`:'';
   if(!$('tTrend').hidden)renderGold();renderSideGold();
-  document.title=(alerts.length?`(${alerts.length}) `:'')+'Gold panel';$('nAct').textContent=A.acts.length;document.body.classList.toggle('solo',!S.set.alts.some(a=>S.chars[a]&&a!==S.set.main));notify(alerts);
+  document.title=(alerts.length?`(${alerts.length}) `:'')+'Coffer';$('nAct').textContent=A.acts.length;document.body.classList.toggle('solo',!S.set.alts.some(a=>S.chars[a]&&a!==S.set.main));notify(alerts);
   const tb=t=>$(t).tBodies[0],P0=S.prices?.items||{};
   const whoOf=(tab,names)=>{const w=fget(tab,'who');return w&&names.includes(w)?w:''};
   const actNames=[...new Set(Aact.acts.map(a=>a.who))],actWho=whoOf('tAct',actNames);
@@ -372,7 +372,7 @@ function render(){
   const holdNames=[...new Set(Ahold.rows.map(r=>r.who))],holdWho=whoOf('tHold',holdNames);
   const holds=Ahold.rows.filter(r=>(!holdWho||r.who===holdWho)&&fText('tHold',r.name)&&fChip('tHold','type',itemType(r.id)));
   updateFilters('tHold',{shown:holds.length,total:Ahold.rows.length,names:holdNames,present:new Set(Ahold.rows.map(r=>itemType(r.id)))});
-  tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}${r.sig!=='Vendor it'&&r.sig!=='Keep'?liqSub(r.id,r.now):''}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor it':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${!fSources('tHold').length?'Bags, bank and mail are all switched off. Turn one on to see items.':Ahold.rows.length||A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
+  tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}${r.sig!=='Vendor'&&r.sig!=='Keep'?liqSub(r.id,r.now):''}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${!fSources('tHold').length?'Bags, bank and mail are all switched off. Turn one on to see items.':Ahold.rows.length||A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
   // neutral -> Horde flips
   const N=S.neutral?.items||{},flips=[];for(const id in N){const h=P[id],n=N[id];if(!h||!h[1]||!n[0])continue;const list=Math.min(h[0],h[1]),sell=expectPrice(id,list)*(1-CUT),pr=sell-n[0];
     if(pr>=FLIP_MIN&&pr>=n[0]*FLIP_MARGIN)flips.push({id,buy:n[0],sell,list,pr,nq:n[2]||0,hq:h[2]||0,L:liquidity(id,list).L})}
@@ -395,14 +395,14 @@ function drawPurse(gold,ride,dual,sell){const s=$('purse'),W=s.clientWidth||400,
   <line x1="${x(ride)}" x2="${x(ride)}" y1="${H/2-24}" y2="${H/2+24}" stroke="#f3e6c4" stroke-width="2"/>
   <text x="${x(ride)}" y="${H/2-30}" fill="#f3e6c4" font-size="12" text-anchor="middle">Riding ${S.set.ride}g</text>
   <text x="${W-8}" y="${H/2+44}" fill="#b5a283" font-size="12" text-anchor="end">+ dual spec ${S.set.dual}g</text>
-  <text x="8" y="${H/2+44}" fill="#b5a283" font-size="12">Dark gold: after selling today's list</text>
+  <text x="8" y="${H/2+44}" fill="#b5a283" font-size="12">Dark gold: after today's sales</text>
   ${gold?`<text x="${W-22}" y="${H/2+5}" fill="#f3e6c4" font-size="13" font-weight="500" text-anchor="end">${gold>=tot?'All goals covered':gold>=ride?g(tot-gold)+' to dual spec':g(ride-gold)+' to riding'}</text>`:''}`}
 new ResizeObserver(()=>render()).observe($('purse'));
 // Browser alerts (switch in the sidebar, kept in this browser): one notification when an item starts spiking; the same item again only after 12 hours.
 const canNotify=()=>'Notification'in window&&Notification.permission==='granted';
 function notify(al){if(!local('gp-alerts')||!canNotify()||!al.length)return;const seen=local('gp-alerted')||{},now=Date.now(),fresh=al.filter(a=>!seen[a.name]||now-seen[a.name]>12*3600e3);if(!fresh.length)return;
   for(const a of fresh)seen[a.name]=now;for(const k in seen)if(now-seen[k]>3*86400e3)delete seen[k];local('gp-alerted',seen);
-  try{new Notification('Gold panel: sell today',{body:fresh.map(a=>`${a.name}${a.n>1?' ×'+a.n:''}`).join(', ')+' spiked 22% or more over the average.',icon:'img/logo-coins.png',tag:'gp-spike'})}catch(e){}}
+  try{new Notification('Coffer: sell today',{body:fresh.map(a=>`${a.name}${a.n>1?' ×'+a.n:''}`).join(', ')+' spiked 22% or more over the average.',icon:'img/logo-coins.png',tag:'gp-spike'})}catch(e){}}
 function showNotif(){const on=!!local('gp-alerts'),sup='Notification'in window,perm=sup?Notification.permission:'unsupported';$('notif').checked=on&&perm==='granted';$('notif').disabled=!sup;
   $('notifNote').textContent=!sup?'This browser can\'t show notifications.':perm==='denied'?'Notifications are blocked for this site in your browser settings. Allow them there, then turn this on.':on&&perm==='granted'?'You\'ll get a notification when an item starts spiking, while this tab is open.':'Off: alerts stay in the page and the tab title.'}
 
@@ -421,7 +421,7 @@ let itemOpen=null,itemRange=7;
 async function openItem(id){itemOpen=String(id);const m=meta(id),P=S.prices?.items?.[id],name=m.name||Object.values(S.chars).map(c=>c.names?.[id]).find(Boolean)||`Item ${id}`;
   $('itemT').innerHTML=`${esc(name)} <a class="mut ext" href="https://umbralmarket.com/forever/item/${esc(id)}" target="_blank" rel="noopener">on Umbral Market</a>`;
   const sales=allSales().filter(s=>s.id===String(id)),last=sales[sales.length-1];
-  $('itemStats').innerHTML=`<div><span class="mut">Now</span>${gh(P?.[0])}</div><div><span class="mut">5-day average</span>${gh(P?.[1])}</div><div><span class="mut">Listed</span><b>${P?.[2]!=null?P[2].toLocaleString('en-US'):'—'}</b></div>${P?.[0]?(()=>{const q=liquidity(id,P[0]);return `<div><span class="mut">How it sells</span><b class="liq-${q.k}">${LIQ[q.k]}</b> <span class="mut">${esc(q.txt)}</span>${q.flags.map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</div>`})():''}<div><span class="mut">You last sold</span>${last?`<b>${esc(fmtDay(last.at))}</b> <span class="mut">${last.qty}× at</span> ${gh(last.unit)}`:'<span class="mut">no sale recorded</span>'}</div>`;
+  $('itemStats').innerHTML=`<div><span class="mut">Now</span>${gh(P?.[0])}</div><div><span class="mut">5-day average</span>${gh(P?.[1])}</div><div><span class="mut">Listed</span><b>${P?.[2]!=null?P[2].toLocaleString('en-US'):'—'}</b></div>${P?.[0]?(()=>{const q=liquidity(id,P[0]);return `<div><span class="mut">Liquidity</span><b class="liq-${q.k}">${LIQ[q.k]}</b> <span class="mut">${esc(q.txt)}</span>${q.flags.map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</div>`})():''}<div><span class="mut">You last sold</span>${last?`<b>${esc(fmtDay(last.at))}</b> <span class="mut">${last.qty}× at</span> ${gh(last.unit)}`:'<span class="mut">no sale recorded</span>'}</div>`;
   $('itemSales').innerHTML=sales.length?`<details><summary>Your sales (${sales.length})</summary><table><thead><tr><th>When</th><th>Who</th><th class="num">Qty</th><th class="num">Each</th></tr></thead><tbody>${sales.slice(-15).reverse().map(s=>`<tr><td>${esc(fmtWhen(s.at))}</td><td>${esc(s.who)}</td><td class="num">${s.qty}</td><td class="num">${gh(s.unit)}</td></tr>`).join('')}</tbody></table></details>`:'';
   $('itemNote').textContent=sales.length?'':'Sales come from KorksanLink\'s trade log, which fills when you open auction mail. Paste a new code (addon 0.3.1 or later) or read KorksanLink.lua to bring them in.';
   if(!$('itemDlg').open)$('itemDlg').showModal();drawItem()}
@@ -513,7 +513,7 @@ $('file').onchange=e=>{readFiles([...e.target.files]);e.target.value=''};$('drop
 const dz=$('drop');['dragover','dragenter'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.style.borderColor='var(--gold)'}));
 document.addEventListener('drop',e=>{e.preventDefault();dz.style.borderColor='';readFiles([...e.dataTransfer.files])});
 setInterval(()=>loadUmbral(),15*60e3);
-$('refresh').onclick=async()=>{$('refresh').textContent='Refreshing…';await loadUmbral();$('refresh').textContent='Refresh prices'};
+$('refresh').onclick=async()=>{$('refresh').textContent='Refreshing…';await loadUmbral();$('refresh').textContent='Rescan'};
 $('notif').onchange=async e=>{if(e.target.checked){let r='denied';try{r=await Notification.requestPermission()}catch(err){}local('gp-alerts',r==='granted')}else local('gp-alerts',false);showNotif();render()};
 showNotif();
 /* ---- filter bars (kept in this browser between visits) ---- */
@@ -522,7 +522,7 @@ showNotif();
   put('tGoods',[{type:'q'},{type:'chips',k:'cat',label:'Kind',opts:['Ore & stone','Herbs','Cloth & leather','Elementals','Gems']}]);
   put('tHold',[{type:'q'},{type:'chips',k:'where',label:'Where',opts:['Bags','Bank','Mail']},{type:'who'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
   put('tFlip',[{type:'q'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
-  put('tCraft',[{type:'q'},{type:'chips',k:'prof',label:'Profession',opts:['Blacksmithing','Mining']},{type:'chips',k:'liq',label:'How it sells',opts:['Sells fast','Steady','Slow','Vendor buys']},{type:'chips',k:'src',label:'Where to learn',opts:['Trainer','Vendor','Auction house','Drop']}])}
+  put('tCraft',[{type:'q'},{type:'chips',k:'prof',label:'Profession',opts:['Blacksmithing','Mining']},{type:'chips',k:'liq',label:'Liquidity',opts:['Sells fast','Steady','Slow','Vendor buys']},{type:'chips',k:'src',label:'Where to learn',opts:['Trainer','Vendor','Auction house','Drop']}])}
 $('mainSel').onchange=e=>{S.set.main=e.target.value;S.set.alts=S.set.alts.filter(a=>a!==S.set.main);saveSet();render()};
 $('alts').onchange=e=>{if(e.target.type!=='checkbox')return;S.set.alts=[...$('alts').querySelectorAll('input:checked')].map(x=>x.value);saveSet();render()};
 $('gRide').onchange=e=>{S.set.ride=+e.target.value||0;saveSet();render()};$('gDual').onchange=e=>{S.set.dual=+e.target.value||0;saveSet();render()};

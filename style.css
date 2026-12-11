@@ -8,7 +8,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
 h2{font-size:20px}
 a{color:var(--gold)}
-.wrap{max-width:2400px;margin:0 auto;padding:0 max(3.5vw,18px)}
+.wrap{max-width:2400px;margin:0 auto;padding:0 max(5vw,22px)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
 .mut{color:var(--mut);font-size:13px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}

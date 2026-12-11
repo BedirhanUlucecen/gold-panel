@@ -1,4 +1,4 @@
-# Gold panel
+# Coffer
 
 A private World of Warcraft: Forever gold panel for the Horde auction house (EU PvP).
 
