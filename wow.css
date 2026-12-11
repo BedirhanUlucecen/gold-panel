@@ -361,3 +361,4 @@
 [data-skin=wow] .top .charcard .big{font-size:26px}
 [data-skin=wow] .charcard .pport{width:46px;height:46px}
 [data-skin=wow] .charcard .pport img.ic{inset:5px;width:36px;height:36px}
+[data-skin=wow] .brand img{content:url(img/logo-coins-round.png)}
