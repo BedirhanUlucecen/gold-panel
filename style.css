@@ -24,7 +24,7 @@ input[type=text],input[type=number],input:not([type]),select,textarea{border:1px
 .sell{color:var(--ok)}.hold{color:var(--bad)}.keep,.neutral{color:var(--mut)}.vendor{color:var(--gold)}
 
 /* money: WoW money frame texture (9-slice) with the game's coin icons */
-.money{display:inline-block;background:none;color:#f3e6c4;border:4px solid transparent;border-image:url(img/money-frame.png) 12 fill / 4px stretch;padding:0 3px;font-size:.88em;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.3}
+.money{display:inline-block;background:none;color:var(--ink);border:4px solid transparent;border-image:url(img/money-frame.png?v=2) 12 fill / 4px stretch;padding:0 3px;font-size:.88em;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.3}
 .money.bare{font-size:inherit;background:none;border:0;border-image:none;padding:0;color:inherit;line-height:inherit}
 .coin{display:inline-block;width:16px;height:16px;margin:0 3px 0 1px;vertical-align:-3px;color:transparent;overflow:hidden;line-height:0;font-style:normal;background:center/100% 100% no-repeat;image-rendering:auto}
 .cg{background-image:url(img/coin-gold.png)}
@@ -146,3 +146,6 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 .toast.out{opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
 @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}.toast.out{transition:none}}
+/* light theme: a fainter copy of the money frame so it doesn't turn grey on parchment */
+:root[data-theme=light] .money:not(.bare){border-image-source:url(img/money-frame-light.png?v=1)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .money:not(.bare){border-image-source:url(img/money-frame-light.png?v=1)}}
