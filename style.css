@@ -100,20 +100,24 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 .hh{text-align:left;font-variant-numeric:tabular-nums}.hd{color:var(--ink)}
 .tabs button{flex:none}
 
-/* filter bars above each table */
-.filters{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px}
-.filters .fq{flex:1 1 180px;min-height:34px;padding:4px 10px;font-size:14px}
-.filters select{min-height:34px;padding:4px 8px;font-size:13px}
-.fchips{display:flex;flex-wrap:wrap;gap:4px}
-.chipbtn{background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:999px;min-height:30px;padding:2px 11px;font-size:13px;font-weight:500}
+/* filter bars above each table: type chips left, where icons + small search right, one line */
+.filters{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin:0 0 8px}
+.fleft{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto}
+.fleft::-webkit-scrollbar{display:none}
+.fright{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+.fchips,.ficons{display:flex;gap:4px;flex-wrap:nowrap}
+.chipbtn{background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:999px;min-height:28px;padding:2px 10px;font-size:13px;font-weight:500;white-space:nowrap;flex:none}
 .chipbtn:hover{color:var(--ink);border-color:var(--mut)}
 .chipbtn[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 18%,transparent);border-color:var(--gold);color:var(--ink)}
-.chipbtn[hidden]{display:none}
-.fmin{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
-.fmin input{width:64px;min-height:32px;padding:3px 8px;font-size:13px}
-.fclear{min-height:30px;padding:2px 10px;font-size:13px}
-.fcount{font-size:13px}
-.filters .frow{flex-basis:100%}
+.chipbtn.icon{position:relative;width:30px;min-height:30px;padding:0;display:inline-grid;place-items:center;border-radius:8px}
+.chipbtn.icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.chipbtn.icon::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:0;z-index:5;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:400;white-space:nowrap;box-shadow:0 4px 12px rgb(0 0 0/.2);opacity:0;pointer-events:none;transition:opacity .12s .25s}
+.chipbtn.icon:hover::after,.chipbtn.icon:focus-visible::after{opacity:1}
+.filters .fq{width:150px;min-height:30px;padding:3px 9px;font-size:13px}
+.filters select{min-height:30px;padding:3px 8px;font-size:13px}
+.fclear{background:none;border:0;color:var(--gold);min-height:28px;padding:2px 6px;font-size:13px;font-weight:500;flex:none}
+.fcount{font-size:13px;white-space:nowrap}
+@media(max-width:600px){.fright{width:100%}.filters .fq{flex:1;width:auto}}
 .filters [hidden]{display:none!important}
 
 /* on/off switch */

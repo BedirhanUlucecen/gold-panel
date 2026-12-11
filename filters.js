@@ -28,15 +28,21 @@ const fMin=(tab,k,v,scale=1e4)=>{const m=parseFloat(fget(tab,k));return !m||(v||
 
 /* ---- the bar ----
    spec items: {type:'q'} | {type:'chips',k,opts:[...],label} | {type:'who'} | {type:'min',k,label,unit} */
+const ICONS={
+  Bags:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5V4a2.5 2.5 0 0 1 5 0v1"/><path d="M3 5.5h10l-.8 8H3.8z"/><path d="M6.5 8.5h3"/></svg>',
+  Bank:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6 8 2.5 14 6"/><path d="M3 6.5h10M3.5 13.5h9M4.5 7v5.5M8 7v5.5M11.5 7v5.5"/></svg>',
+  Mail:'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="12" height="8.5" rx="1"/><path d="m2.5 4.5 5.5 4.5 5.5-4.5"/></svg>'};
+const TIPS={Bags:'Bags: count what you carry',Bank:'Bank: count your bank (as of your last visit)',Mail:'Mail: count your mailbox (as of your last visit)'};
+// Layout: item-type chips on the left; character, Bags/Bank/Mail icons and a small search on the right.
 function buildFilters(tab,spec,onChange){const box=document.createElement('div');box.className='filters';box.dataset.ftab=tab;
-  let h='';for(const s of spec){
-    if(s.type==='q')h+=`<input type="search" class="fq" data-k="q" placeholder="Search items" aria-label="Search items" value="${esc(fget(tab,'q')||'')}">`;
-    else if(s.type==='who')h+=`<select class="fwho" data-k="who" aria-label="Character"></select>`;
-    else if(s.type==='min')h+=`<label class="fmin"><span>${esc(s.label)}</span><input type="number" min="0" step="any" inputmode="decimal" data-k="${s.k}" value="${esc(fget(tab,s.k)||'')}" placeholder="0">${s.unit?`<span class="mut">${esc(s.unit)}</span>`:''}</label>`;
-    else if(s.type==='chips'&&(s.k==='cat'||s.k==='type'))continue;
-    else if(s.type==='chips')h+=`<div class="fchips" role="group" aria-label="${esc(s.label)}" data-k="${s.k}">${s.opts.map(o=>`<button type="button" class="chipbtn" data-v="${esc(o)}" aria-pressed="${(fget(tab,s.k)||[]).includes(o)}">${esc(o)}</button>`).join('')}</div>`}
-  h+=`<button type="button" class="fclear ghost" hidden>Clear filters</button><span class="fcount mut" aria-live="polite"></span>`;
-  const cat=spec.find(s=>s.type==='chips'&&(s.k==='cat'||s.k==='type'));if(cat)h+=`<div class="fchips frow" role="group" aria-label="${esc(cat.label)}" data-k="${cat.k}">${cat.opts.map(o=>`<button type="button" class="chipbtn" data-v="${esc(o)}" aria-pressed="${(fget(tab,cat.k)||[]).includes(o)}">${esc(o)}</button>`).join('')}</div>`;
+  const pressed=(k,o)=>(fget(tab,k)||[]).includes(o);let left='',right='';
+  for(const s of spec){
+    if(s.type==='chips'&&s.k==='where')right+=`<div class="ficons" role="group" aria-label="Where" data-k="where">${s.opts.map(o=>`<button type="button" class="chipbtn icon" data-v="${esc(o)}" aria-pressed="${pressed('where',o)}" aria-label="${esc(TIPS[o]||o)}" data-tip="${esc(TIPS[o]||o)}">${ICONS[o]||esc(o)}</button>`).join('')}</div>`;
+    else if(s.type==='chips')left+=`<div class="fchips" role="group" aria-label="${esc(s.label)}" data-k="${s.k}">${s.opts.map(o=>`<button type="button" class="chipbtn" data-v="${esc(o)}" aria-pressed="${pressed(s.k,o)}">${esc(o)}</button>`).join('')}</div>`;
+    else if(s.type==='who')right=`<select class="fwho" data-k="who" aria-label="Character"></select>`+right;}
+  left+=`<button type="button" class="fclear" hidden>Clear</button><span class="fcount mut" aria-live="polite"></span>`;
+  if(spec.some(s=>s.type==='q'))right+=`<input type="search" class="fq" data-k="q" placeholder="Search" aria-label="Search items" value="${esc(fget(tab,'q')||'')}">`;
+  let h=`<div class="fleft">${left}</div><div class="fright">${right}</div>`;
   box.innerHTML=h;
   box.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||e.target.tagName==='SELECT')return;fset(tab,k,e.target.value.trim());onChange()});
   box.addEventListener('change',e=>{if(e.target.tagName!=='SELECT')return;fset(tab,'who',e.target.value);onChange()});
