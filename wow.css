@@ -1,0 +1,141 @@
+/* WoW skin: the game's own interface textures (img/wow/, built by tools/build-wow-skin.py from
+   Gethe/wow-ui-textures). Turned on by data-skin=wow on <html>; every rule here is scoped to it, so the
+   ledger look in style.css is untouched when the skin is off.
+   Frames: dialog border + dark dialog background. Buttons: the red panel button. Tabs: the character
+   frame tabs, flipped to sit on top. Tooltips and toasts: the tooltip border. Text: GameFontNormal gold
+   (#ffd100) with the black outline the game draws, in a Friz Quadrata-like serif. */
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&display=swap');
+
+:root[data-skin=wow]{color-scheme:dark;
+  --bg:#0b0a09;--card:#14110d;--ink:#f2efe6;--mut:#a8a08c;--line:#3b352b;--gold:#ffd100;--band:transparent;--bandink:#f2efe6;
+  --ok:#1eff00;--bad:#ff4a3d;--wowfont:Marcellus,'Friz Quadrata TT','Friz Quadrata',Georgia,serif;
+  --outline:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+[data-skin=wow] body{background:#050505 url(img/wow/marble.png);color:var(--ink)}
+[data-skin=wow] h1,[data-skin=wow] h2,[data-skin=wow] h3,[data-skin=wow] .brand,[data-skin=wow] .big,[data-skin=wow] .pname{font-family:var(--wowfont);font-weight:400;color:var(--gold);text-shadow:var(--outline);letter-spacing:.01em}
+[data-skin=wow] a{color:#ffd100}
+[data-skin=wow] .mut,[data-skin=wow] .sub{color:var(--mut)}
+
+/* frames: dialog border over the dark dialog background (border is 11px, the art 24px, as the game insets it) */
+[data-skin=wow] .card,[data-skin=wow] dialog,[data-skin=wow] .pcard{background:#000 url(img/wow/dialog-bg.png);border:9px solid transparent;border-image:url(img/wow/dialog-border.png) 32 / 24px round;border-radius:0;box-shadow:0 6px 18px rgb(0 0 0/.6)}
+[data-skin=wow] .card{padding:12px 14px}
+[data-skin=wow] aside .card h2{display:flex;align-items:center;gap:10px}
+[data-skin=wow] aside .card h2::after{content:'';flex:1;height:8px;background:url(img/wow/divider.png) left center/100% 100% no-repeat;opacity:.8}
+
+/* top band: no band colour, the marble shows through; a gold-bordered strip holds the nav */
+[data-skin=wow] .top{background:linear-gradient(#000c,#0006);border-bottom:2px solid #000;box-shadow:inset 0 -1px 0 #4a3f2c}
+[data-skin=wow] .nav a{color:#d6cfb8;font-family:var(--wowfont);text-shadow:var(--outline)}
+[data-skin=wow] .nav a[aria-current=page]{color:var(--gold);border-color:var(--gold)}
+[data-skin=wow] .big{color:#fff;font-size:clamp(28px,4vw,40px)}
+[data-skin=wow] .who,[data-skin=wow] #goalLine{text-shadow:0 1px 1px #000}
+[data-skin=wow] .chip{border:4px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 8px stretch;background:rgb(9 9 19/.85) padding-box;border-radius:0;color:#d6cfb8}
+[data-skin=wow] .alert{background:rgb(60 0 0/.85);border:4px solid transparent;border-image:url(img/wow/dialog-gold-border.png) 32 / 12px round;border-radius:0;color:#ffd7c4;text-shadow:0 1px 1px #000}
+
+/* buttons: red panel button; secondary ones use the silver (dark) button */
+[data-skin=wow] button,[data-skin=wow] label.ghost,[data-skin=wow] button.ghost{background:none;color:var(--gold);border:6px solid transparent;border-image:url(img/wow/button-red-up.png) 6 fill / 6px stretch;border-radius:0;min-height:30px;padding:2px 10px;font-family:var(--wowfont);font-weight:400;text-shadow:var(--outline);letter-spacing:.01em}
+[data-skin=wow] button:hover,[data-skin=wow] label.ghost:hover{filter:brightness(1.3) saturate(1.1);color:#fff}
+/* no filter on buttons that carry a hover tooltip: a filter would trap the tooltip under the table */
+[data-skin=wow] .chipbtn:hover,[data-skin=wow] .iconbtn:hover{filter:none;border-image-source:url(img/wow/button-silver-down.png)}
+[data-skin=wow] .chipbtn[aria-pressed=true]:hover{border-image-source:url(img/wow/button-red-down.png)}
+[data-skin=wow] button:active{border-image-source:url(img/wow/button-red-down.png);padding:3px 9px 1px 11px}
+[data-skin=wow] button:disabled{border-image-source:url(img/wow/button-red-disabled.png);color:#808080;filter:none}
+[data-skin=wow] button.ghost,[data-skin=wow] label.ghost{border-image:url(img/wow/button-silver-up.png) 7 fill / 7px stretch;color:#e8e2cc}
+[data-skin=wow] button.ghost:active{border-image-source:url(img/wow/button-silver-down.png)}
+[data-skin=wow] .nav button{min-height:30px;padding:2px 12px}
+[data-skin=wow] .seg button{margin-left:0;border-radius:0!important}
+[data-skin=wow] .seg button[aria-pressed=true]{border-image-source:url(img/wow/button-red-up.png);border-image-slice:6 fill;color:var(--gold)}
+[data-skin=wow] button:focus-visible,[data-skin=wow] select:focus-visible,[data-skin=wow] input:focus-visible,[data-skin=wow] textarea:focus-visible{outline:2px solid #ffd100;outline-offset:1px}
+
+/* the plain link-like buttons keep no frame */
+[data-skin=wow] .itemlink,[data-skin=wow] .fclear,[data-skin=wow] .toast button,[data-skin=wow] .steps button.x{border:0;border-image:none;background:none;min-height:0;padding:0;text-shadow:none;font-family:inherit;filter:none}
+[data-skin=wow] .itemlink{color:#fff;text-decoration-color:#6c6450}
+[data-skin=wow] .itemlink:hover{color:var(--gold)}
+[data-skin=wow] .fclear{color:var(--gold);padding:2px 6px}
+
+/* tabs: character-frame tabs, flipped so they hang from the top */
+[data-skin=wow] .tabs{gap:0;border-bottom:2px solid #5b5241;margin:-2px -4px 10px;padding:0 4px;align-items:flex-end;scrollbar-width:none}
+[data-skin=wow] .tabs::-webkit-scrollbar{display:none}
+[data-skin=wow] .tabs button{position:relative;isolation:isolate;border:0;border-image:none;background:none;color:#d6cfb8;min-height:34px;padding:8px 18px 4px;margin-right:-4px;font-size:14px}
+[data-skin=wow] .tabs button::before{content:'';position:absolute;inset:4px 0 0;z-index:-1;border:solid transparent;border-width:6px 14px 10px;border-image:url(img/wow/tab-inactive.png) 6 14 10 fill / 6px 14px 10px stretch;transform:scaleY(-1)}
+[data-skin=wow] .tabs button[aria-selected=true]{color:var(--gold);padding-top:6px;padding-bottom:6px;z-index:1}
+[data-skin=wow] .tabs button[aria-selected=true]::before{inset:0 0 -2px;border-width:10px 14px 12px;border-image:url(img/wow/tab-active.png) 10 14 12 fill / 10px 14px 12px stretch}
+[data-skin=wow] .tabs button:hover{filter:none;color:#fff}
+[data-skin=wow] .tabs button:active{padding:8px 18px 4px}
+[data-skin=wow] .badge{background:#000;color:#fff;border:1px solid #5b5241;border-radius:3px;text-shadow:none;font-family:Inter,system-ui,sans-serif;font-weight:500}
+[data-skin=wow] .tabs button[aria-selected=true] .badge{color:var(--gold);border-color:#8a6d1c}
+
+/* tables: game list rows, gold column headers */
+[data-skin=wow] th{background:#0f0d0a;color:var(--gold);font-family:var(--wowfont);font-weight:400;text-shadow:var(--outline);border-bottom:1px solid #5b5241}
+[data-skin=wow] td{border-bottom:1px solid rgb(255 255 255/.07)}
+[data-skin=wow] tbody tr:hover td{background:linear-gradient(90deg,rgb(255 209 0/.10),rgb(255 209 0/.02))}
+[data-skin=wow] .sell{color:#1eff00}[data-skin=wow] .hold{color:#ff4a3d}[data-skin=wow] .vendor{color:var(--gold)}
+[data-skin=wow] .tag{border-radius:2px;background:rgb(0 0 0/.5)}
+[data-skin=wow] .qty{background:#000;color:#fff;border:1px solid #3b352b}
+[data-skin=wow] .liq-steady{color:#ffd100}
+
+/* inputs: the game's input box */
+[data-skin=wow] input[type=text],[data-skin=wow] input[type=number],[data-skin=wow] input[type=search],[data-skin=wow] .filters .fq,[data-skin=wow] input:not([type]),[data-skin=wow] select,[data-skin=wow] textarea{background:rgb(0 0 0/.75);color:#fff;border:5px solid transparent;border-image:url(img/wow/input.png) 6 / 5px stretch;border-radius:0}
+[data-skin=wow] select option{background:#0f0d0a}
+
+/* chips in the filter bars: small silver buttons, the picked one red */
+[data-skin=wow] .chipbtn{border:5px solid transparent;border-image:url(img/wow/button-silver-up.png) 7 fill / 5px stretch;color:#d6cfb8;min-height:26px;padding:0 8px;font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:500;text-shadow:0 1px 1px #000}
+[data-skin=wow] .chipbtn[aria-pressed=true]{border-image-source:url(img/wow/button-red-up.png);border-image-slice:6 fill;color:var(--gold)}
+[data-skin=wow] .chipbtn.icon{width:32px;min-height:30px;padding:0}
+[data-skin=wow] .chipbtn:active{padding:0 8px}
+
+/* tooltips, chart tip and toasts: the tooltip border on the game's dark blue tooltip fill */
+[data-skin=wow] .tip,[data-skin=wow] .chipbtn.icon::after,[data-skin=wow] .iconbtn::after,[data-skin=wow] .toast{background:rgb(9 9 19/.94) padding-box;color:#fff;border:5px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 10px stretch;border-radius:0;box-shadow:0 4px 14px rgb(0 0 0/.6);text-shadow:none;font-family:Inter,system-ui,sans-serif}
+[data-skin=wow] .toast{border-left-width:5px}
+[data-skin=wow] .toast.err{color:#ffb3a8}
+[data-skin=wow] .toast button{color:#a8a08c}
+
+/* dialogs: dialog border, the header plate behind the title */
+[data-skin=wow] dialog{border-width:11px;border-image-width:32px}
+[data-skin=wow] dialog::backdrop{background:rgb(0 0 0/.6)}
+[data-skin=wow] dialog .head{background:transparent;border-bottom:0;position:static;justify-content:center;padding:6px 16px 0}
+[data-skin=wow] dialog .head h2{background:url(img/wow/header.png) center/100% 100% no-repeat;padding:12px 36px 14px;font-size:17px;max-width:calc(100% - 100px)}
+[data-skin=wow] dialog .head>button{position:absolute;right:4px;top:4px;width:32px;height:32px;min-height:0;padding:0;border:0;border-image:none;background:url(img/wow/close-up.png) center/100% 100% no-repeat;color:transparent;text-shadow:none;overflow:hidden;font-size:0}
+[data-skin=wow] dialog .head>button:hover{background-image:url(img/wow/close-highlight.png),url(img/wow/close-up.png);filter:none}
+[data-skin=wow] dialog .head>button:active{background-image:url(img/wow/close-down.png);padding:0}
+[data-skin=wow] #itemT .ext{font:400 12px Inter,system-ui,sans-serif;text-shadow:none}
+
+/* checkboxes: the game's check box; the alerts switch becomes one too */
+[data-skin=wow] input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;flex:none;background:url(img/wow/check-up.png) center/100% 100% no-repeat;cursor:pointer}
+[data-skin=wow] input[type=checkbox]:checked{background-image:url(img/wow/check-check.png),url(img/wow/check-up.png)}
+[data-skin=wow] input[type=checkbox]:active{background-image:url(img/wow/check-down.png)}
+[data-skin=wow] input[type=checkbox]:hover{background-image:url(img/wow/check-highlight.png),url(img/wow/check-up.png)}
+[data-skin=wow] input[type=checkbox]:checked:hover{background-image:url(img/wow/check-check.png),url(img/wow/check-highlight.png),url(img/wow/check-up.png)}
+[data-skin=wow] .switch .track{width:24px;height:24px;border:0;border-radius:0;background:url(img/wow/check-up.png) center/100% 100% no-repeat}
+[data-skin=wow] .switch .track::after{display:none}
+[data-skin=wow] .switch input:checked+.track{background:url(img/wow/check-check.png) center/100% 100% no-repeat,url(img/wow/check-up.png) center/100% 100% no-repeat}
+[data-skin=wow] .switch:hover .track{background-image:url(img/wow/check-highlight.png),url(img/wow/check-up.png)}
+[data-skin=wow] .switch:hover input:checked+.track{background-image:url(img/wow/check-check.png),url(img/wow/check-highlight.png),url(img/wow/check-up.png)}
+
+/* scrollbars (Chromium): the classic knob and arrow buttons on a dark groove */
+[data-skin=wow] ::-webkit-scrollbar{width:18px;height:18px}
+[data-skin=wow] ::-webkit-scrollbar-track{background:rgb(0 0 0/.55);border-left:1px solid #2c271f;border-right:1px solid #2c271f}
+[data-skin=wow] ::-webkit-scrollbar-thumb{background:url(img/wow/scroll-knob.png) center/18px 18px no-repeat;min-height:18px}
+[data-skin=wow] ::-webkit-scrollbar-corner{background:transparent}
+[data-skin=wow] ::-webkit-scrollbar-button:single-button{display:block;width:18px;height:18px;background:center/18px 18px no-repeat}
+[data-skin=wow] ::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url(img/wow/scroll-up-up.png)}
+[data-skin=wow] ::-webkit-scrollbar-button:single-button:vertical:decrement:active{background-image:url(img/wow/scroll-up-down.png)}
+[data-skin=wow] ::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url(img/wow/scroll-down-up.png)}
+[data-skin=wow] ::-webkit-scrollbar-button:single-button:vertical:increment:active{background-image:url(img/wow/scroll-down-down.png)}
+[data-skin=wow] ::-webkit-scrollbar-button:horizontal{display:none}
+@supports not selector(::-webkit-scrollbar){[data-skin=wow] *{scrollbar-color:#6b6455 #000}}
+
+/* charts and small bits */
+[data-skin=wow] .chart text,[data-skin=wow] .chart .lbl{fill:#a8a08c}
+[data-skin=wow] .chart .grid line{stroke:#2c271f}
+[data-skin=wow] .hc{border-color:rgb(255 255 255/.06)}
+[data-skin=wow] .foot{border-top:1px solid #2c271f;background:rgb(0 0 0/.6);opacity:1;color:#8a8270}
+[data-skin=wow] .trend+.trend{border-top:0;background:url(img/wow/divider.png) center top/80% 8px no-repeat}
+[data-skin=wow] details summary{color:var(--gold)}
+[data-skin=wow] .steps li{border-bottom-color:rgb(255 255 255/.07)}
+[data-skin=wow] .bar{background:#000;border:1px solid #5b5241;border-radius:0}
+[data-skin=wow] .bar i{background:linear-gradient(#ffe36b,#c89400)}
+/* purse bar: square experience-bar look */
+[data-skin=wow] #purse rect{rx:2px}
+[data-skin=wow] #purse rect:nth-of-type(1){fill:#000;stroke:#5b5241;stroke-width:2px}
+[data-skin=wow] #purse rect:nth-of-type(2){fill:#5c4500}
+[data-skin=wow] #purse rect:nth-of-type(3){fill:#d9a400}
+[data-skin=wow] #purse text{paint-order:stroke;stroke:#000;stroke-width:3px}

@@ -8,6 +8,11 @@ A private World of Warcraft: Forever gold panel for the Horde auction house (EU 
 
 Static files only: `index.html` and `items.json`. Hosted with GitHub Pages.
 
+## Looks
+
+The button at the top right switches the look: **WoW** (default), then the parchment ledger in Auto, Dark or Light. The choice is kept in this browser.
+The WoW look (`wow.css`) uses the game's own interface textures, taken from [Gethe/wow-ui-textures](https://github.com/Gethe/wow-ui-textures) (live branch): dialog borders and backgrounds, red panel buttons, character-frame tabs, tooltip borders, check boxes, scroll bar knob and arrows, the dialog header plate and close button. Only the textures in use are kept in `img/wow/`; `python3 tools/build-wow-skin.py PATH_TO_wow-ui-textures` rebuilds them (edge files become 9-slice images for CSS `border-image`).
+
 ## Craft profit tab
 
 Recipes you know (from KorksanLink 0.3.2's profession scan, carried in the panel code) and recipes you could learn, ranked by profit after the 5% cut, weighted by how actively the item sells (Umbral Market's sold per day, sale rate, listed supply and 14-day price swing).

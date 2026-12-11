@@ -6,7 +6,9 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="wow.css?v=1">
+<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null')||'wow',d=document.documentElement;if(m==='wow'){d.dataset.skin='wow';d.dataset.theme='dark'}else if(m==='dark'||m==='light')d.dataset.theme=m}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .who{font-size:13px;opacity:.8}
@@ -39,7 +41,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 <body>
 <header class="top"><div class="wrap">
   <nav class="nav"><span class="brand"><img src="icon.svg" alt="">Gold panel</span><a href="./" aria-current="page">My panel</a><a href="duo.html">Duo panel</a><span class="sp"></span>
-    <button id="refresh">Refresh prices</button><button id="settingsBtn">Characters and goals</button><button id="theme" title="Theme">Auto</button></nav>
+    <button id="refresh">Refresh prices</button><button id="settingsBtn">Characters and goals</button><button id="theme" title="Look">WoW</button></nav>
   <div class="hero">
     <div>
       <div class="who" id="who">No character yet: paste a code from the game</div>
@@ -147,7 +149,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=17"></script>
+<script src="common.js?v=18"></script>
 <script src="charts.js?v=17"></script>
 <script src="filters.js?v=17"></script>
 <script>

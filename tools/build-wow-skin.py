@@ -1,0 +1,49 @@
+"""Build img/wow/ (the WoW skin's textures) from a checkout of https://github.com/Gethe/wow-ui-textures (live branch).
+Usage: python3 tools/build-wow-skin.py PATH_TO_wow-ui-textures
+Only the textures the skin uses are copied. Backdrop edge files (8 segments in a row: L, R, T, B, TL, TR, BL, BR)
+are turned into 9-slice images for CSS border-image; buttons and tabs are cropped to their visible area."""
+import os, sys
+from PIL import Image
+
+SRC = sys.argv[1]
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'img', 'wow')
+os.makedirs(OUT, exist_ok=True)
+
+def load(p): return Image.open(os.path.join(SRC, p)).convert('RGBA')
+def save(im, name): im.save(os.path.join(OUT, name), optimize=True)
+
+def nine(p, name):
+    im = load(p); s = im.height
+    seg = [im.crop((i*s, 0, i*s+s, s)) for i in range(8)]
+    o = Image.new('RGBA', (3*s, 3*s), (0, 0, 0, 0))
+    o.paste(seg[4], (0, 0)); o.paste(seg[5], (2*s, 0)); o.paste(seg[6], (0, 2*s)); o.paste(seg[7], (2*s, 2*s))
+    o.paste(seg[0], (0, s)); o.paste(seg[1], (2*s, s))
+    o.paste(seg[2].rotate(-90), (s, 0)); o.paste(seg[3].rotate(-90), (s, 2*s))
+    save(o, name)
+
+def crop(p, box, name): save(load(p).crop(box), name)
+def copy(p, name): save(load(p), name)
+
+nine('DialogFrame/UI-DialogBox-Border.PNG', 'dialog-border.png')
+nine('DialogFrame/UI-DialogBox-Gold-Border.PNG', 'dialog-gold-border.png')
+nine('Tooltips/UI-Tooltip-Border.PNG', 'tooltip-border.png')
+copy('DialogFrame/UI-DialogBox-Background-Dark.PNG', 'dialog-bg.png')
+copy('FrameGeneral/UI-Background-Marble.PNG', 'marble.png')
+crop('DialogFrame/UI-DialogBox-Header.PNG', (118, 2, 394, 80), 'header.png')
+crop('DialogFrame/UI-DialogBox-Divider.PNG', (0, 0, 193, 16), 'divider.png')
+for st in ('Up', 'Down', 'Disabled'):
+    crop(f'Buttons/UI-Panel-Button-{st}.PNG', (0, 0, 80, 22), f'button-red-{st.lower()}.png')
+crop('Buttons/UI-SILVER-BUTTON-UP.PNG', (0, 0, 80, 26), 'button-silver-up.png')
+crop('Buttons/UI-SILVER-BUTTON-DOWN.PNG', (0, 0, 80, 26), 'button-silver-down.png')
+crop('PaperDollInfoFrame/UI-CHARACTER-ACTIVETAB.PNG', (5, 1, 123, 38), 'tab-active.png')
+crop('PaperDollInfoFrame/UI-CHARACTER-INACTIVETAB.PNG', (7, 0, 120, 30), 'tab-inactive.png')
+crop('COMMON/Common-Input-Border.PNG', (0, 0, 128, 20), 'input.png')
+for st in ('Up', 'Down', 'Check', 'Highlight'):
+    crop(f'Buttons/UI-CheckBox-{st}.PNG', (4, 4, 28, 28), f'check-{st.lower()}.png')
+crop('Buttons/UI-ScrollBar-Knob.PNG', (5, 6, 26, 25), 'scroll-knob.png')
+for d in ('Up', 'Down'):
+    for st in ('Up', 'Down', 'Disabled'):
+        crop(f'Buttons/UI-ScrollBar-Scroll{d}Button-{st}.PNG', (6, 7, 26, 25), f'scroll-{d.lower()}-{st.lower()}.png')
+for st in ('Up', 'Down', 'Highlight'):
+    copy(f'Buttons/UI-Panel-MinimizeButton-{st}.PNG', f'close-{st.lower()}.png')
+print('wrote', sorted(os.listdir(OUT)))

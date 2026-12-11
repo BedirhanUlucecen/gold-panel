@@ -99,7 +99,9 @@ async function umbral(faction,withHistory=true){
   // hist stays in memory only (about 1 MB): the page keeps a small daily history of the items you care about.
   return withHist({items,at:cur.scanned,src:'Umbral Market',lastDay:today-DAY0,house},hist);
 }
-/* ---- theme toggle (system by default) ---- */
-function setupTheme(btn){const apply=t=>{if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};apply(local('gp-theme'));
-  if(btn)btn.onclick=()=>{const cur=document.documentElement.dataset.theme;const next=cur==='dark'?'light':cur==='light'?null:'dark';apply(next);local('gp-theme',next);btn.textContent=next==='dark'?'Dark':next==='light'?'Light':'Auto'};
-  if(btn)btn.textContent=local('gp-theme')==='dark'?'Dark':local('gp-theme')==='light'?'Light':'Auto'}
+/* ---- theme toggle: WoW skin (default), then Auto / Dark / Light ledger ---- */
+const THEMES={wow:'WoW',auto:'Auto',dark:'Dark',light:'Light'};
+function applyTheme(m){const d=document.documentElement;if(!THEMES[m])m='wow';if(m==='wow')d.dataset.skin='wow';else delete d.dataset.skin;
+  if(m==='dark'||m==='light')d.dataset.theme=m;else if(m==='wow')d.dataset.theme='dark';else delete d.dataset.theme;return m}
+function setupTheme(btn){let m=applyTheme(local('gp-theme'));const label=()=>{if(btn){btn.textContent=THEMES[m];btn.title='Look: '+THEMES[m]+' (click to switch)'}};label();
+  if(btn)btn.onclick=()=>{const k=Object.keys(THEMES);m=applyTheme(k[(k.indexOf(m)+1)%k.length]);local('gp-theme',m);label();dispatchEvent(new Event('resize'))}}
