@@ -6,9 +6,9 @@
 <title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=37">
-<link rel="stylesheet" href="wow.css?v=35">
-<link rel="stylesheet" href="ledger.css?v=3">
+<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="wow.css?v=36">
+<link rel="stylesheet" href="ledger.css?v=4">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow'}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
@@ -29,6 +29,8 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 #craftT td:first-child{min-width:200px}#craftT .learncol{min-width:150px}#craftT .mats{display:block;font-size:12px;color:var(--mut);margin-top:2px}#craftT .mats b{font-weight:500;color:var(--ink)}
 #craftT:not(.learn) .learncol{display:none}#tCraft:not(.learn) [data-k=src]{display:none}.liq .tag{white-space:nowrap}.flag{display:block;font-size:12px;color:var(--bad);margin-top:2px}
 .liq-fast{color:var(--ok)}.liq-steady{color:var(--gold)}.liq-slow{color:#e8953a}.liq-rare{color:var(--bad)}.liq-unknown,.liq-vendor{color:var(--mut)}
+/* wide screens (e.g. 2560x1440): a roomier sidebar so the gold chart isn't a sliver next to the table */
+@media(min-width:1900px){.layout{grid-template-columns:minmax(0,1fr) 380px}}
 @media(max-width:860px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}aside{position:static;order:1}.panel{max-height:none}}
 /* Desktop: the page fits the window. Header and sidebar stay put; only the table inside the tab scrolls. */
 @media(min-width:861px) and (min-height:560px){
@@ -42,10 +44,10 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   #tTrend{overflow-y:auto;margin-right:-6px;padding-right:6px}
   aside{position:static;min-height:0;overflow-y:auto;align-content:start}
 }
-/* Narrower or portrait windows (e.g. a vertical 1440x2560 monitor): Update and Alerts sit side by side below the table, which gets the full width */
+/* Narrower or portrait windows (e.g. a vertical 1440x2560 monitor): Gold over time and Import sit side by side below the table, which gets the full width */
 @media(min-width:861px) and (max-width:1399px) and (min-height:900px),(min-width:861px) and (orientation:portrait){
   .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-  aside{order:1;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;align-items:stretch}
+  aside{order:1;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;align-items:stretch}
 }
 /* To-Do as a checklist: the Action tag is a button; done rows stay, dimmed, until the next import */
 .tag.donebtn{min-height:0;background:transparent;font:inherit;font-size:12px;font-weight:500;line-height:1.4;padding:1px 8px;cursor:pointer;border-radius:999px}
@@ -59,7 +61,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 <body>
 <header class="top"><div class="wrap">
   <nav class="nav"><span class="brand"><img src="img/logo-coins.png" alt="">Coffer</span><a href="./" aria-current="page">Solo</a><a href="duo.html">Duo</a><span class="sp"></span>
-    <button id="refresh">Rescan</button><button id="settingsBtn">Characters &amp; goals</button><span class="looksel"><button id="theme" class="lookbtn" aria-haspopup="true" aria-expanded="false" aria-controls="lookMenu">Look: WoW</button></span></nav>
+    <button id="refresh">Rescan</button><button id="gearBtn" class="iconbtn gearbtn" aria-label="Settings" aria-haspopup="dialog" data-tip="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
   <div class="hero">
     <div class="idrow"><div class="pport" id="pport" hidden><img class="ic" id="pportImg" alt=""><span class="plvl" id="plvl"></span></div><div>
       <div class="who" id="who">No character yet: paste a code from the game</div>
@@ -67,7 +69,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
       <div id="goalLine" style="margin-top:4px">Paste your KorksanLink code to start.</div>
       <div class="chips"><span class="chip" id="cData">Inventory: none</span><span class="chip" id="cPrice">Prices: none</span></div>
     </div></div>
-    <div class="purse"><svg id="purse" role="img" aria-label="Progress toward riding and dual spec"></svg></div>
+    <div class="purse"><svg id="purse" role="img" aria-label="Progress toward your goals"></svg></div>
     <div class="topopp" id="topOpp" hidden><div class="t">Top opportunity</div><div class="i" id="topOppI"></div><div class="p" id="topOppP"></div></div>
   </div>
   <div class="alert" id="alert" role="status"></div>
@@ -133,29 +135,29 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
       <label class="ghost iconbtn" id="drop" tabindex="0" role="button" aria-label="Upload KorksanLink.lua or Auctionator.lua (you can also drop them anywhere on the page)" data-tip="Upload KorksanLink.lua or Auctionator.lua. You can also drop them anywhere on the page."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5V2.5M4.8 5.5 8 2.3l3.2 3.2"/><path d="M2.5 10v2.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10"/></svg><input type="file" id="file" multiple accept=".lua" hidden></label>
     </div>
   </section>
-  <section class="card">
-    <h2 style="font-size:17px;margin-bottom:6px">Alerts</h2>
-    <p class="mut" style="margin:0 0 8px">Sell spikes always show in the red banner and the tab title.</p>
-    <label class="switch"><input type="checkbox" role="switch" id="notif"><span class="track" aria-hidden="true"></span>Desktop alerts</label>
-    <p class="mut" id="notifNote" style="margin:6px 0 0"></p>
-  </section>
 </aside>
 </div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <footer class="foot"><div class="wrap">Prices: data by <a href="https://umbralmarket.com/forever" target="_blank" rel="noopener">Umbral Market</a></div></footer>
 
-<dialog id="settingsDlg" aria-labelledby="setT">
-  <div class="head"><h2 id="setT">Characters &amp; goals</h2><button class="ghost" id="closeSet">Close</button></div>
+<dialog id="settingsDlg" class="drawer" aria-labelledby="setT">
+  <div class="head"><h2 id="setT">Settings</h2><button class="ghost" id="closeSet">Close</button></div>
   <div class="body">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px">
-      <div><label class="mut" for="mainSel">Main character</label><select id="mainSel" style="width:100%;margin-top:4px"></select>
-        <div class="mut" style="margin-top:12px">Bank alts to include</div><div id="alts" style="margin-top:4px"></div></div>
-      <div><label class="mut" for="gRide">Riding (gold)</label><input id="gRide" type="number" min="0" style="width:100%;margin-top:4px">
-        <label class="mut" for="gDual" style="display:block;margin-top:10px">Then dual spec (gold)</label><input id="gDual" type="number" min="0" style="width:100%;margin-top:4px"></div>
-      <div><label class="mut" for="keep">Always keep (one item per line)</label><textarea id="keep" rows="5" style="width:100%;margin-top:4px"></textarea>
-        <div class="mut">Anything starting with "Plans:" is kept too.</div></div>
-    </div>
-    <p class="mut" style="margin:14px 0 0" id="saveNote">Saved in this browser only.</p>
+    <section class="sset"><h3>Look</h3><div class="lookpick" id="lookPick" role="radiogroup" aria-label="Look"></div></section>
+    <section class="sset"><h3>Goals</h3>
+      <p class="mut">Shown on the goal bar in this order. Each goal's price comes on top of the ones before it.</p>
+      <div id="goalList" class="goallist"></div>
+      <button type="button" class="ghost" id="addGoal">Add goal</button></section>
+    <section class="sset"><h3>Characters</h3>
+      <label class="mut" for="mainSel">Main character</label><select id="mainSel" style="width:100%;margin-top:4px"></select>
+      <div class="mut" style="margin-top:12px">Bank alts to include</div><div id="alts" style="margin-top:4px"></div>
+      <label class="mut" for="keep" style="display:block;margin-top:12px">Always keep (one item per line)</label><textarea id="keep" rows="4" style="width:100%;margin-top:4px"></textarea>
+      <div class="mut">Anything starting with "Plans:" is kept too.</div></section>
+    <section class="sset"><h3>Alerts</h3>
+      <p class="mut" style="margin:0 0 8px">Sell spikes always show in the red banner and the tab title.</p>
+      <label class="switch"><input type="checkbox" role="switch" id="notif"><span class="track" aria-hidden="true"></span>Desktop alerts</label>
+      <p class="mut" id="notifNote" style="margin:6px 0 0"></p></section>
+    <p class="mut" style="margin:4px 0 0" id="saveNote">Saved in this browser only.</p>
   </div>
 </dialog>
 
@@ -173,7 +175,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=24"></script>
+<script src="common.js?v=25"></script>
 <script src="charts.js?v=17"></script>
 <script src="filters.js?v=21"></script>
 <script>
@@ -182,6 +184,8 @@ const CUT=0.05, SELL=1.10, HOLD=0.90, SPIKE=1.22, FLIP_MIN=1000, FLIP_MARGIN=0.2
 const WATCH=[7068,7067,7069,7070,7076,7078,7080,7082,3858,2772,2776,7911,3860,3575,3577,6037,7912,2838,4338,4306,3356,3357,3821,3818,3358,3355,1705,1529,7909,3864];
 const TOOLS=new Set(['Mining Pick','Blacksmith Hammer','Fishing Pole','Arclight Spanner','Skinning Knife']);
 const S={chars:{}, prices:null, set:{main:'', alts:[], ride:90, dual:50, keep:['Cozy Sleeping Bag']}};
+// Goals run in order; each one's gold is on top of the ones before. at = running total in copper.
+function goalSteps(){let t=0;return(S.set.goals||[]).filter(x=>+x.gold>0).map(x=>({name:(x.name||'').trim()||'Goal',gold:+x.gold,at:(t+=+x.gold)*1e4}))};
 
 // Messages show as small toasts at the bottom right. Errors stay longer and are tinted red.
 function say(t,kind){if(!t)return;const box=$('toasts'),el=document.createElement('div');el.className='toast'+(kind==='err'?' err':'');el.innerHTML=`<span>${esc(t)}</span><button type="button" aria-label="Dismiss">×</button>`;
@@ -353,13 +357,13 @@ function render(){
   const main=S.chars[S.set.main];const A=analyse();const sameSrc=t=>fSources(t).length===3;const Aact=sameSrc('tAct')?A:analyse(fSources('tAct')),Ahold=sameSrc('tHold')?A:analyse(fSources('tHold'));
   $('who').textContent=main?`${main.name} · level ${main.level} · data from ${ago(main.at)} (${main.src})`:'No character yet: paste a code from the game below';
   $('gold').innerHTML=main?gh(main.gold):'—';
-  const ride=S.set.ride*1e4,dual=S.set.dual*1e4,gold=main?.gold||0;
+  const gold=main?.gold||0;
   const sellNow=A.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0),sellShown=Aact.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0);
   $('goalLine').hidden=!!main;
   {const ss=$('sellSum');ss.hidden=!(main&&sellShown);ss.title='What selling everything on this list adds';ss.innerHTML=`Total price ${gh(sellShown)}${sameSrc('tAct')?'':` <span class="mut">(${fSourceNames('tAct').join(' and ').toLowerCase()||'nothing'} only)</span>`}`;}
   $('cData').textContent=`Inventory ${main?ago(main.at):'none'}`;
   $('cPrice').textContent=S.prices?`Prices ${ago(S.prices.at)}`:'Prices loading…';
-  drawPurse(gold,ride,dual,sellNow);
+  drawPurse(gold,sellNow);
   const alerts=A.acts.filter(a=>a.spike);
   // header: class portrait with level, and the single best sale right now
   {const pp=$('pport'),cls=(main?.class||'').toLowerCase();pp.hidden=!main||!['druid','hunter','mage','paladin','priest','rogue','shaman','warlock','warrior'].includes(cls);
@@ -399,19 +403,26 @@ function render(){
   renderCraft();
   const all=Object.keys(S.chars).sort();$('mainSel').innerHTML=all.map(n=>`<option ${n===S.set.main?'selected':''}>${esc(n)}</option>`).join('')||'<option>No characters yet</option>';
   $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">Paste a code on each bank alt to add it here.</div>';
-  $('gRide').value=S.set.ride;$('gDual').value=S.set.dual;if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
+  if(!$('goalList').contains(document.activeElement))drawGoalList();if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
 }
-function drawPurse(gold,ride,dual,sell){const s=$('purse'),W=s.clientWidth||400,H=s.clientHeight||150,tot=ride+dual,x=v=>Math.min(W-8,8+(W-16)*Math.min(v,tot)/tot);
+function drawPurse(gold,sell){const s=$('purse'),W=s.clientWidth||400,H=s.clientHeight||150,st=goalSteps(),tot=st.length?st[st.length-1].at:Math.max(gold+sell,1),x=v=>Math.min(W-8,8+(W-16)*Math.min(v,tot)/tot);
   {const P=s.parentElement;let b=P.querySelector('.pbar');if(!b){b=document.createElement('div');b.className='pbar';b.setAttribute('aria-hidden','true');b.innerHTML='<i class="psell"></i><i class="phave"></i>';P.prepend(b)}
-   const pc=v=>(Math.max(0,x(v)-8)/(W-16)*100).toFixed(2)+'%';b.style.setProperty('--have',pc(gold));b.style.setProperty('--sell',pc(gold+sell))}
+   const pc=v=>(Math.max(0,x(v)-8)/(W-16)*100).toFixed(2)+'%';b.style.setProperty('--have',pc(st.length?gold:0));b.style.setProperty('--sell',pc(st.length?gold+sell:0))}
+  // markers for every goal but the last (the bar's end); a label is skipped when it would run into the one before
+  let lastX=-1e9;const marks=st.slice(0,-1).map((m,i)=>{const mx=x(m.at),lab=`${esc(m.name)} ${m.gold}g`,show=mx-lastX>=Math.max(70,lab.length*6.5);if(show)lastX=mx;
+    return `<g><title>${lab}</title><line x1="${mx}" x2="${mx}" y1="${H/2-24}" y2="${H/2+24}" stroke="#f3e6c4" stroke-width="2"/>${show?`<text x="${mx}" y="${H/2-30}" fill="#f3e6c4" font-size="12" text-anchor="middle">${lab}</text>`:''}</g>`}).join('');
+  const L=st[st.length-1],next=st.find(m=>gold<m.at);
   s.innerHTML=`<rect x="8" y="${H/2-14}" width="${W-16}" height="28" rx="14" fill="#2b1d14" stroke="#6b5137"/>
-  <rect x="8" y="${H/2-14}" width="${Math.max(0,x(gold+sell)-8)}" height="28" rx="14" fill="#7a5a1a"/>
-  <rect x="8" y="${H/2-14}" width="${Math.max(0,x(gold)-8)}" height="28" rx="14" fill="#e3b13f"/>
-  <line x1="${x(ride)}" x2="${x(ride)}" y1="${H/2-24}" y2="${H/2+24}" stroke="#f3e6c4" stroke-width="2"/>
-  <text x="${x(ride)}" y="${H/2-30}" fill="#f3e6c4" font-size="12" text-anchor="middle">Riding ${S.set.ride}g</text>
-  <text x="${W-8}" y="${H/2+44}" fill="#b5a283" font-size="12" text-anchor="end">+ dual spec ${S.set.dual}g</text>
-  <text x="8" y="${H/2+44}" fill="#b5a283" font-size="12">Dark gold: after today's sales</text>
-  ${gold?`<text x="${W-22}" y="${H/2+5}" fill="#f3e6c4" font-size="13" font-weight="500" text-anchor="end">${gold>=tot?'All goals covered':gold>=ride?g(tot-gold)+' to dual spec':g(ride-gold)+' to riding'}</text>`:''}`}
+  ${st.length?`<rect x="8" y="${H/2-14}" width="${Math.max(0,x(gold+sell)-8)}" height="28" rx="14" fill="#7a5a1a"/>
+  <rect x="8" y="${H/2-14}" width="${Math.max(0,x(gold)-8)}" height="28" rx="14" fill="#e3b13f"/>${marks}
+  <text x="${W-8}" y="${H/2+44}" fill="#b5a283" font-size="12" text-anchor="end">${st.length>1?'+ ':''}${esc(L.name)} ${L.gold}g</text>
+  <text x="8" y="${H/2+44}" fill="#b5a283" font-size="12">Dark gold: after today's sales</text>`:''}
+  ${!st.length?`<text x="${W/2}" y="${H/2+5}" fill="#f3e6c4" font-size="13" text-anchor="middle">No goals yet: add one in Settings</text>`:gold?`<text x="${W-22}" y="${H/2+5}" fill="#f3e6c4" font-size="13" font-weight="500" text-anchor="end">${next?g(next.at-gold)+' to '+esc(next.name):'All goals covered'}</text>`:''}`}
+// Goal editor in Settings: name, price in gold, move up/down, remove
+function drawGoalList(){const G=S.set.goals||[];$('goalList').innerHTML=G.map((x,i)=>`<div class="goalrow" data-i="${i}">
+  <input class="gname" value="${esc(x.name||'')}" placeholder="Goal name" aria-label="Goal ${i+1} name">
+  <span class="ggold"><input type="number" min="0" step="1" value="${+x.gold||''}" placeholder="0" aria-label="Goal ${i+1} price in gold"><span class="mut">g</span></span>
+  <button type="button" class="ghost gmove" data-m="-1" aria-label="Move ${esc(x.name||'goal')} up" ${i?'':'disabled'}>↑</button><button type="button" class="ghost gmove" data-m="1" aria-label="Move ${esc(x.name||'goal')} down" ${i<G.length-1?'':'disabled'}>↓</button><button type="button" class="ghost gdel" aria-label="Remove ${esc(x.name||'goal')}">×</button></div>`).join('')||'<p class="mut" style="margin:0 0 8px">No goals yet.</p>'}
 new ResizeObserver(()=>render()).observe($('purse'));
 // Browser alerts (switch in the sidebar, kept in this browser): one notification when an item starts spiking; the same item again only after 12 hours.
 const canNotify=()=>'Notification'in window&&Notification.permission==='granted';
@@ -469,8 +480,8 @@ function renderGold(){const who=$('goldWho'),names=Object.keys(H.gold).filter(n=
   if(pts.length<2){$('goldSum').textContent='';$('goldChart').innerHTML=`<p class="mut">${pts.length?`One reading so far: ${g(pts[0][1])} on ${fmtDay(pts[0][0])}.`:'No gold readings yet.'} Each code you paste adds a point. With KorksanLink 0.3.1 the addon also logs your gold as you play, and the code brings that log here.</p>`;return}
   const inR=pts.filter(p=>p[0]>=x0),before=pts.filter(p=>p[0]<x0).pop(),start=before||inR[0],end=pts[pts.length-1];
   const series=[...(before?[[x0,before[1]]]:[]),...inR];
-  const d=end[1]-start[1],hi=Math.max(...series.map(p=>p[1])),ride=S.set.ride*1e4,tot=(S.set.ride+S.set.dual)*1e4;
-  const goal=who.value===S.set.main?(end[1]<ride?{v:ride,label:`Riding ${S.set.ride}g`}:end[1]<tot?{v:tot,label:`+ dual spec ${S.set.ride+S.set.dual}g`}:null):null;
+  const d=end[1]-start[1],hi=Math.max(...series.map(p=>p[1])),st=goalSteps(),ni=st.findIndex(m=>end[1]<m.at);
+  const goal=who.value===S.set.main&&ni>=0?{v:st[ni].at,label:ni?`+ ${st[ni].name} ${st[ni].at/1e4}g`:`${st[ni].name} ${st[ni].gold}g`}:null;
   $('goldSum').innerHTML=`${gh(end[1])} now · <span class="${d>=0?'sell':'hold'}">${d>=0?'+':'−'}${gh(Math.abs(d))}</span> ${goldRange?`in the last ${goldRange} days`:`since ${esc(fmtDay(start[0]))}`} · ${pts.length} readings`;
   timeChart($('goldChart'),{label:'Gold over time',height:220,x0,x1:now,series:[{name:'Gold',pts:series,color:'var(--gold)',step:true,area:true}],refs:goal&&goal.v<hi*2.5?[goal]:[],
     tip:t=>{const p=[...pts].reverse().find(q=>q[0]<=t+1)||pts[0];return `<b>${esc(fmtWhen(p[0]))}</b><div>${gh(p[1])}</div>`}})}
@@ -540,11 +551,17 @@ showNotif();
   put('tCraft',[{type:'q'},{type:'chips',k:'prof',label:'Profession',opts:['Blacksmithing','Mining']},{type:'chips',k:'liq',label:'Liquidity',opts:['Sells fast','Steady','Slow','Vendor buys']},{type:'chips',k:'src',label:'Where to learn',opts:['Trainer','Vendor','Auction house','Drop']}])}
 $('mainSel').onchange=e=>{S.set.main=e.target.value;S.set.alts=S.set.alts.filter(a=>a!==S.set.main);saveSet();render()};
 $('alts').onchange=e=>{if(e.target.type!=='checkbox')return;S.set.alts=[...$('alts').querySelectorAll('input:checked')].map(x=>x.value);saveSet();render()};
-$('gRide').onchange=e=>{S.set.ride=+e.target.value||0;saveSet();render()};$('gDual').onchange=e=>{S.set.dual=+e.target.value||0;saveSet();render()};
+{const gl=$('goalList'),row=e=>+e.target.closest('.goalrow')?.dataset.i;
+  gl.oninput=e=>{const i=row(e);if(isNaN(i))return;const G=S.set.goals[i];if(e.target.classList.contains('gname'))G.name=e.target.value;else G.gold=Math.max(0,+e.target.value||0);saveSet();render()};
+  gl.onclick=e=>{const b=e.target.closest('button'),i=row(e);if(!b||isNaN(i))return;const G=S.set.goals;
+    if(b.classList.contains('gdel'))G.splice(i,1);else{const j=i+ +b.dataset.m;if(j<0||j>=G.length)return;[G[i],G[j]]=[G[j],G[i]]}
+    saveSet();drawGoalList();render();const r=gl.children[b.classList.contains('gdel')?Math.min(i,G.length-1):i+ +b.dataset.m];(r?.querySelector(b.classList.contains('gdel')?'.gname':`[data-m="${b.dataset.m}"]:not(:disabled)`)||r?.querySelector('.gname')||$('addGoal')).focus()};
+  $('addGoal').onclick=()=>{S.set.goals.push({name:'',gold:0});saveSet();drawGoalList();gl.lastElementChild.querySelector('.gname').focus()}}
 $('keep').onchange=e=>{S.set.keep=e.target.value.split('\n').map(s=>s.trim()).filter(Boolean);saveSet();render()};
 
 /* ---- start ---- */
-S.set={...S.set,...(local('gp-set')||{})};S.chars=local('gp-chars')||{};S.umbral=local('gp-umbral');S.neutral=local('gp-umbral-n');S.scan=local('gp-scan');
+S.set={...S.set,...(local('gp-set')||{})};
+if(!Array.isArray(S.set.goals)){S.set.goals=[{name:'Riding',gold:+S.set.ride||0},{name:'Dual spec',gold:+S.set.dual||0}].filter(x=>x.gold>0);saveSet()}S.chars=local('gp-chars')||{};S.umbral=local('gp-umbral');S.neutral=local('gp-umbral-n');S.scan=local('gp-scan');
 if(!S.set.main&&Object.keys(S.chars).length)S.set.main=Object.keys(S.chars)[0];
 for(const ch of Object.values(S.chars))recordGold(ch);
 pickPrices();
@@ -554,8 +571,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.umbral&
 
 /* ---- layout: tabs, settings window, theme ---- */
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{for(const x of document.querySelectorAll('[data-tab]')){const on=x===b;x.setAttribute('aria-selected',on);$(x.dataset.tab).hidden=!on}if(b.dataset.tab==='tTrend')renderTrends()};
-$('settingsBtn').onclick=()=>$('settingsDlg').showModal();$('closeSet').onclick=()=>$('settingsDlg').close();
-setupTheme($('theme'));
+setupSettings($('gearBtn'),$('settingsDlg'),$('closeSet'),$('lookPick'));
 if(!Object.keys(S.chars).length)$('paste').focus();
 }
 </script>

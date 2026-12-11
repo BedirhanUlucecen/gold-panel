@@ -121,3 +121,13 @@
 [data-skin=ledger] .pport .plvl{background:var(--lcard);border-color:var(--rule);color:var(--ink);border-radius:2px;font-family:var(--f-mono)}
 [data-skin=ledger] .topopp{background:var(--lcard);border:1.5px solid var(--rule);border-radius:0;box-shadow:inset 0 -3px 0 var(--brass)}
 [data-skin=ledger] .topopp .t{font:600 11.5px var(--f-head);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+/* Settings panel */
+[data-skin=ledger] dialog.drawer{border-width:0 0 0 3px;border-color:var(--rule)}
+[data-skin=ledger] .sset h3{font-family:var(--f-head);text-transform:uppercase;letter-spacing:.06em;border-bottom:1.5px solid var(--rule);padding-bottom:4px}
+[data-skin=ledger] .lookpick button{border-radius:0;border:1.5px solid var(--rule)}
+[data-skin=ledger] .lookpick button[aria-checked=true]{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+[data-skin=ledger] .goalrow button{border-radius:0}
+[data-skin=ledger] .lookpick button{background:transparent;color:var(--ink);font:600 14px/1.3 var(--f-head);letter-spacing:.06em}
+[data-skin=ledger] .lookpick button span{font:400 12px/1.3 var(--f-body);letter-spacing:0;text-transform:none}
+[data-skin=ledger] .lookpick button:hover{background:var(--sunk);filter:none}
+[data-skin=ledger] .lookpick button::before{border-color:var(--rule)}

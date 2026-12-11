@@ -6,9 +6,9 @@
 <title>Duo · Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=37">
-<link rel="stylesheet" href="wow.css?v=35">
-<link rel="stylesheet" href="ledger.css?v=3">
+<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="wow.css?v=36">
+<link rel="stylesheet" href="ledger.css?v=4">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow'}catch(e){}</script>
 <style>
 .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
@@ -28,7 +28,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 <body>
 <header class="top"><div class="wrap">
   <nav class="nav"><span class="brand"><img src="img/logo-coins.png" alt="">Coffer</span><a href="./">Solo</a><a href="duo.html" aria-current="page">Duo</a><span class="sp"></span>
-    <button id="refresh">Rescan</button><button id="share">Invite partner</button><span class="looksel"><button id="theme" class="lookbtn" aria-haspopup="true" aria-expanded="false" aria-controls="lookMenu">Look: WoW</button></span></nav>
+    <button id="refresh">Rescan</button><button id="share">Invite partner</button><button id="gearBtn" class="iconbtn gearbtn" aria-label="Settings" aria-haspopup="dialog" data-tip="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
   <div class="players" id="players"><div class="pcard"><div class="pname">Duo</div><div id="intro" class="mut" style="color:#d9c7a3">Loading…</div></div></div>
   <div class="chips"><span class="chip" id="cPrice">Prices loading…</span><span class="chip" id="cRoom">Room: none</span></div>
 </div></header>
@@ -61,9 +61,14 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </section>
 </aside>
 </div>
+<dialog id="settingsDlg" class="drawer" aria-labelledby="setT">
+  <div class="head"><h2 id="setT">Settings</h2><button class="ghost" id="closeSet">Close</button></div>
+  <div class="body"><section class="sset"><h3>Look</h3><div class="lookpick" id="lookPick" role="radiogroup" aria-label="Look"></div></section>
+    <p class="mut" style="margin:4px 0 0">Goals, characters and alerts are on the <a href="./">Solo</a> page's settings.</p></div>
+</dialog>
 <footer class="foot"><div class="wrap">Prices: data by <a href="https://umbralmarket.com/forever" target="_blank" rel="noopener">Umbral Market</a></div></footer>
 
-<script src="common.js?v=24"></script>
+<script src="common.js?v=25"></script>
 <script src="firebase-config.js"></script>
 <script type="module">
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -80,7 +85,7 @@ const keyOf=n=>String(n||'').replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,40)||'play
 const newId=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')};
 const D={players:{},steps:{},horde:local('gp-duo-horde'),neutral:local('gp-duo-neutral'),me:local('gp-duo-me')};
 let fs=null,db=null,room=null;
-setupTheme($('theme'));
+setupSettings($('gearBtn'),$('settingsDlg'),$('closeSet'),$('lookPick'));
 
 /* ---- prices ---- */
 async function loadPrices(){try{const [h,n]=await Promise.all([umbral('horde'),umbral('neutral',false)]);D.horde=h;D.neutral=n;local('gp-duo-horde',h);local('gp-duo-neutral',n);render()}

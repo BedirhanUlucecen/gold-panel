@@ -187,3 +187,25 @@ th{white-space:nowrap}
 /* floating tab tooltip */
 .tip.tabtip{position:fixed;z-index:70;font-size:12.5px}
 .tip.tabtip[hidden]{display:none}
+/* Settings: gear button in the nav, a panel that slides over the page from the right */
+.nav .gearbtn{width:40px;min-width:40px}
+.nav .gearbtn svg{width:20px;height:20px}
+dialog.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(440px,100vw);border-radius:0;border-width:0 0 0 1px;transform:translateX(100%);transition:transform .16s ease-out;display:flex;flex-direction:column}
+dialog.drawer:not([open]){display:none}
+dialog.drawer.open{transform:none}
+dialog.drawer .body{flex:1;overflow:auto;display:grid;gap:18px;align-content:start}
+@media(prefers-reduced-motion:reduce){dialog.drawer{transition:none}}
+.sset h3{font-size:15px;margin:0 0 8px}
+.sset p.mut{margin:0 0 8px}
+.lookpick{display:grid;gap:6px}
+.lookpick button{display:grid;grid-template-columns:18px 1fr;column-gap:6px;text-align:start;background:none;border:1px solid var(--line);border-radius:8px;min-height:0;padding:8px 10px;color:var(--ink);font-weight:500;line-height:1.3}
+.lookpick button::before{content:'';grid-row:span 2;align-self:center;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--mut);box-sizing:border-box}
+.lookpick button[aria-checked=true]{border-color:var(--gold)}
+.lookpick button[aria-checked=true]::before{border-color:var(--gold);background:radial-gradient(var(--gold) 45%,transparent 50%)}
+.lookpick button span{grid-column:2;font-size:12px;font-weight:400;color:var(--mut)}
+.goallist{display:grid;gap:6px;margin-bottom:8px}
+.goalrow{display:grid;grid-template-columns:minmax(0,1fr) 92px 32px 32px 32px;gap:4px;align-items:center}
+.goalrow input{min-width:0;width:100%}
+.goalrow .ggold{display:flex;align-items:center;gap:4px}
+.goalrow button{width:32px;min-width:0;min-height:32px;padding:0;justify-content:center}
+.goalrow button:disabled{opacity:.35;cursor:default}

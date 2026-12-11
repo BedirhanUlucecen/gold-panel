@@ -116,3 +116,18 @@ function setupTheme(btn){let m=applyTheme(local('gp-theme'));if(!btn)return;
     if(e.key==='Escape'){open(false);btn.focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[(i+(e.key==='ArrowDown'?1:items.length-1))%items.length].focus()}};
   document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))open(false)});
   sync()}
+// Look picker: radio cards inside the Settings panel (WoW, Ledger, Dark), applied at once
+function lookPicker(box){if(!box)return;let m=applyTheme(local('gp-theme'));const desc={wow:'Game interface',ledger:'Clockwork Companion printed sheet',dark:'Dark brown'};
+  box.innerHTML=Object.entries(THEMES).map(([k,v])=>`<button type="button" role="radio" data-look="${k}"><b>${v}</b><span>${desc[k]}</span></button>`).join('');
+  const sync=()=>{for(const b of box.children){const on=b.dataset.look===m;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}};
+  const pick=k=>{m=applyTheme(k);local('gp-theme',m);sync();dispatchEvent(new Event('resize'))};
+  box.onclick=e=>{const b=e.target.closest('[data-look]');if(b)pick(b.dataset.look)};
+  box.onkeydown=e=>{if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const it=[...box.children],i=it.findIndex(b=>b.dataset.look===m),n=it[(i+(e.key==='ArrowDown'||e.key==='ArrowRight'?1:it.length-1))%it.length];pick(n.dataset.look);n.focus()};
+  sync()}
+// Settings: the gear opens a panel that slides over the page from the right; the page under it stays as it was
+function setupSettings(btn,dlg,close,lookBox){lookPicker(lookBox);if(!btn||!dlg)return;
+  btn.onclick=()=>{dlg.showModal();dlg.classList.add('open')};
+  const shut=()=>{dlg.classList.remove('open');setTimeout(()=>dlg.close(),160)};
+  close&&(close.onclick=shut);dlg.addEventListener('cancel',e=>{e.preventDefault();shut()});
+  dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)shut()}});
+  dlg.addEventListener('close',()=>btn.focus())}

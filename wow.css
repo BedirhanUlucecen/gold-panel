@@ -257,3 +257,17 @@
 [data-skin=wow] .topopp .t{color:#ffd100;text-shadow:0 1px 1px #000}
 [data-skin=wow] .topopp .i{font-size:17px}[data-skin=wow] .topopp .i .itemlink{color:#fff}
 [data-skin=wow] .topopp .p{color:#c9c0a8}
+/* Settings panel: full-height dialog frame on the right; Look choices as tooltip rows with the game's check mark */
+[data-skin=wow] dialog.drawer{border-width:11px 11px 11px 11px}
+[data-skin=wow] .sset h3{color:var(--gold);font-family:var(--wowfont);font-weight:400;font-size:16px;text-shadow:var(--outline)}
+[data-skin=wow] .sset{padding:0 6px}
+[data-skin=wow] .lookpick{background:rgb(9 9 19/.7) padding-box;border:5px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 10px stretch;padding:3px}
+[data-skin=wow] .lookpick button{border:0;border-image:none;background:none;color:#fff;text-shadow:var(--outline);filter:none;padding:6px 8px}
+[data-skin=wow] .lookpick button b{font-weight:400;color:var(--gold)}
+[data-skin=wow] .lookpick button span{color:#bdb6a2;text-shadow:none;font-family:var(--wowtext)}
+[data-skin=wow] .lookpick button::before{width:16px;height:16px;border:0;border-radius:0;background:url(img/wow/check-up.png) center/100% 100% no-repeat}
+[data-skin=wow] .lookpick button[aria-checked=true]::before{background:url(img/wow/check-check.png) center/100% 100% no-repeat,url(img/wow/check-up.png) center/100% 100% no-repeat}
+[data-skin=wow] .lookpick button:hover,[data-skin=wow] .lookpick button:focus-visible{background:linear-gradient(90deg,rgb(255 209 0/.22),rgb(255 209 0/.04));outline:none}
+[data-skin=wow] .goalrow button{padding:0}
+[data-skin=wow] .goalrow input{height:34px;min-height:34px;padding-top:2px;padding-bottom:2px}
+[data-skin=wow] .nav .gearbtn{min-height:30px;height:34px;width:38px;min-width:38px;align-self:center}
