@@ -406,19 +406,20 @@ function render(){
 function drawPurse(gold,sell){const s=$('purse'),W=s.clientWidth||400,H=s.clientHeight||150,st=goalSteps(),tot=st.length?st[st.length-1].at:Math.max(gold+sell,1),x=v=>Math.min(W-8,8+(W-16)*Math.min(v,tot)/tot);
   {const P=s.parentElement;let b=P.querySelector('.pbar');if(!b){b=document.createElement('div');b.className='pbar';b.setAttribute('aria-hidden','true');b.innerHTML='<i class="psell"></i><i class="phave"></i>';P.prepend(b)}
    const pc=v=>(Math.max(0,x(v)-8)/(W-16)*100).toFixed(2)+'%';b.style.setProperty('--have',pc(st.length?gold:0));b.style.setProperty('--sell',pc(st.length?gold+sell:0))}
-  // a marker for every goal (the last at the bar's end): notches above and below the bar, a faint line through it so the text inside stays readable.
+  // a marker for every goal (the last at the bar's end), a solid line across the bar that breaks around the text inside it.
   // Labels go above the bar; one that would run into another moves below it, and if there's no room there either it shows on hover only.
   const lw=t=>t.length*6.6+10,rows={up:[],dn:[[0,8+200]]},fits=(r,l,rt)=>rows[r].every(([a,b])=>rt<=a||l>=b);
   const labs=st.map((m,i)=>{const mx=x(m.at),t=`${esc(m.name)} ${m.gold}g`,last=i===st.length-1,w=lw(t);return{mx,t,last,l:last?mx-w:Math.max(8,mx-w/2),r:last?mx+2:Math.max(8,mx-w/2)+w}});
+  const next=st.find(m=>gold<m.at);
+  const msg=!st.length?'':gold?(next?g(next.at-gold)+' to '+next.name:'All goals covered'):'',msgL=W-22-msg.length*7.2-6;
   const order=labs.length?[labs[labs.length-1],...labs.slice(0,-1)]:[];
   for(const o of order){o.row=fits('up',o.l,o.r)?'up':fits('dn',o.l,o.r)?'dn':null;if(o.row)rows[o.row].push([o.l,o.r])}
-  const marks=labs.map(o=>`<g><title>${o.t}</title><line x1="${o.mx}" x2="${o.mx}" y1="${H/2-24}" y2="${H/2-15}" stroke="#f3e6c4" stroke-width="2"/><line x1="${o.mx}" x2="${o.mx}" y1="${H/2+15}" y2="${H/2+24}" stroke="#f3e6c4" stroke-width="2"/><line x1="${o.mx}" x2="${o.mx}" y1="${H/2-13}" y2="${H/2+13}" stroke="#f3e6c4" stroke-opacity=".35" stroke-width="1"/>${o.row?`<text x="${(o.l+o.r)/2+(o.last?-1:0)}" y="${o.row==='up'?H/2-30:H/2+40}" fill="#f3e6c4" font-size="12" text-anchor="middle">${o.t}</text>`:''}</g>`).join('');
-  const next=st.find(m=>gold<m.at);
+  const marks=labs.map(o=>`<g><title>${o.t}</title>${o.mx>msgL&&o.mx<W-16&&msg?`<line x1="${o.mx}" x2="${o.mx}" y1="${H/2-24}" y2="${H/2-12}" stroke="#f3e6c4" stroke-width="2"/><line x1="${o.mx}" x2="${o.mx}" y1="${H/2+12}" y2="${H/2+24}" stroke="#f3e6c4" stroke-width="2"/>`:`<line x1="${o.mx}" x2="${o.mx}" y1="${H/2-24}" y2="${H/2+24}" stroke="#f3e6c4" stroke-width="2"/>`}${o.row?`<text x="${(o.l+o.r)/2+(o.last?-1:0)}" y="${o.row==='up'?H/2-30:H/2+40}" fill="#f3e6c4" font-size="12" text-anchor="middle">${o.t}</text>`:''}</g>`).join('');
   s.innerHTML=`<rect x="8" y="${H/2-14}" width="${W-16}" height="28" rx="14" fill="#2b1d14" stroke="#6b5137"/>
   ${st.length?`<rect x="8" y="${H/2-14}" width="${Math.max(0,x(gold+sell)-8)}" height="28" rx="14" fill="#7a5a1a"/>
   <rect x="8" y="${H/2-14}" width="${Math.max(0,x(gold)-8)}" height="28" rx="14" fill="#e3b13f"/>${marks}
   <text x="8" y="${H/2+40}" fill="#b5a283" font-size="12">Dark gold: after today's sales</text>`:''}
-  ${!st.length?`<text x="${W/2}" y="${H/2+5}" fill="#f3e6c4" font-size="13" text-anchor="middle">No goals yet: add one in Settings</text>`:gold?`<text x="${W-22}" y="${H/2+5}" fill="#f3e6c4" font-size="13" font-weight="500" text-anchor="end">${next?g(next.at-gold)+' to '+esc(next.name):'All goals covered'}</text>`:''}`}
+  ${!st.length?`<text x="${W/2}" y="${H/2+5}" fill="#f3e6c4" font-size="13" text-anchor="middle">No goals yet: add one in Settings</text>`:gold?`<text x="${W-22}" y="${H/2+5}" fill="#f3e6c4" font-size="13" font-weight="500" text-anchor="end">${esc(msg)}</text>`:''}`}
 // Goal editor in Settings: name, price in gold, move up/down, remove
 function drawGoalList(){const G=S.set.goals||[];$('goalList').innerHTML=G.map((x,i)=>`<div class="goalrow" data-i="${i}">
   <input class="gname" value="${esc(x.name||'')}" placeholder="Goal name" aria-label="Goal ${i+1} name">
