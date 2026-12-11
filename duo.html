@@ -6,9 +6,9 @@
 <title>Duo panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 <link rel="stylesheet" href="wow.css?v=11">
-<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null')||'wow',d=document.documentElement;if(m==='wow'){d.dataset.skin='wow';d.dataset.theme='dark'}else d.dataset.theme=m==='light'?'light':'dark'}catch(e){}</script>
+<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin='wow'}catch(e){}</script>
 <style>
 .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .pcard{background:rgb(255 255 255/.04);border:1px solid #5a4330;border-radius:10px;padding:12px 14px}
@@ -62,7 +62,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 </div>
 <footer class="foot"><div class="wrap">Prices: data by <a href="https://umbralmarket.com/forever" target="_blank" rel="noopener">Umbral Market</a></div></footer>
 
-<script src="common.js?v=22"></script>
+<script src="common.js?v=23"></script>
 <script src="firebase-config.js"></script>
 <script type="module">
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';

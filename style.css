@@ -2,8 +2,7 @@
    COLOUR: leather brown, parchment, gold, one green for sell and one red for trouble.
    TYPE: Cinzel for titles, Inter for figures and text. */
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600&display=swap');
-:root{color-scheme:light dark;--bg:light-dark(#f4ecd8,#1b1410);--card:light-dark(#fffaf0,#261c16);--ink:light-dark(#2a1d12,#efe3c8);--mut:light-dark(#7a6548,#b5a283);--line:light-dark(#e0d2b2,#3d2f24);--gold:light-dark(#a8740c,#e3b13f);--band:light-dark(#3a2417,#120c09);--bandink:#f3e6c4;--ok:light-dark(#2f7a3a,#7fcf8a);--bad:light-dark(#b2392b,#f08a7a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#1b1410;--card:#261c16;--ink:#efe3c8;--mut:#b5a283;--line:#3d2f24;--gold:#e3b13f;--band:#120c09;--bandink:#f3e6c4;--ok:#7fcf8a;--bad:#f08a7a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
@@ -146,9 +145,6 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 .toast.out{opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
 @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}.toast.out{transition:none}}
-/* light theme: a parchment price tag instead of the dark money frame */
-:root[data-theme=light] .money:not(.bare){border:1px solid #cdb588;border-image:none;background:#f3e7c9;border-radius:4px;padding:0 4px;box-shadow:inset 0 1px 0 #fffaf0,0 1px 0 rgb(80 50 20/.12);color:#2a1d12}
-:root[data-theme=light] .num.sell .money{color:#2f7a3a}
 /* Why column: plain prices with coins, no frame */
 .why .money,:root .why .money:not(.bare){border:0;border-image:none;background:none;padding:0;font-size:inherit;line-height:inherit}
 
@@ -166,7 +162,6 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 
 /* gold total in the header: the same price box as every other price in this look, scaled up */
 .big .money{font-size:inherit;font-weight:inherit;line-height:1.05;border-width:8px;border-image-width:8px;padding:2px 8px 0 6px;color:#f1c75b}
-:root[data-theme=light] .big .money:not(.bare){border-radius:8px;padding:6px 14px 4px 12px;color:#7a4f06}
 /* "Showing x of y" under the table */
 .fcount.foot-count{flex:none;margin:6px 2px 0;font-size:13px;text-align:right}
 .fcount.foot-count:empty{display:none}
