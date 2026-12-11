@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duo panel</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=20">
-<link rel="stylesheet" href="wow.css?v=1">
+<link rel="icon" href="img/logo-coins.png" type="image/png">
+<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="wow.css?v=2">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null')||'wow',d=document.documentElement;if(m==='wow'){d.dataset.skin='wow';d.dataset.theme='dark'}else if(m==='dark'||m==='light')d.dataset.theme=m}catch(e){}</script>
 <style>
 .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
@@ -26,8 +26,8 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <nav class="nav"><span class="brand"><img src="icon.svg" alt="">Gold panel</span><a href="./">My panel</a><a href="duo.html" aria-current="page">Duo panel</a><span class="sp"></span>
-    <button id="refresh">Refresh prices</button><button id="share">Copy invite link</button><button id="theme" title="Look">WoW</button></nav>
+  <nav class="nav"><span class="brand"><img src="img/logo-coins.png" alt="">Gold panel</span><a href="./">My panel</a><a href="duo.html" aria-current="page">Duo panel</a><span class="sp"></span>
+    <button id="refresh">Refresh prices</button><button id="share">Copy invite link</button><span class="looksel"><button id="theme" class="lookbtn" aria-haspopup="true" aria-expanded="false" aria-controls="lookMenu">Look: WoW</button></span></nav>
   <div class="players" id="players"><div class="pcard"><div class="pname">Duo panel</div><div id="intro" class="mut" style="color:#d9c7a3">Loading…</div></div></div>
   <div class="chips"><span class="chip" id="cPrice">Prices: loading…</span><span class="chip" id="cRoom">Room: none</span></div>
 </div></header>
@@ -62,7 +62,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 </div>
 <footer class="foot"><div class="wrap">Prices: data by <a href="https://umbralmarket.com/forever" target="_blank" rel="noopener">Umbral Market</a></div></footer>
 
-<script src="common.js?v=20"></script>
+<script src="common.js?v=21"></script>
 <script src="firebase-config.js"></script>
 <script type="module">
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';

@@ -46,4 +46,8 @@ for d in ('Up', 'Down'):
         crop(f'Buttons/UI-ScrollBar-Scroll{d}Button-{st}.PNG', (6, 7, 26, 25), f'scroll-{d.lower()}-{st.lower()}.png')
 for st in ('Up', 'Down', 'Highlight'):
     copy(f'Buttons/UI-Panel-MinimizeButton-{st}.PNG', f'close-{st.lower()}.png')
+copy('FrameGeneral/UIFrameHordeBackground.PNG', 'horde-wood.png')
+crop('COMMON/UI-Goldborder-_tile.PNG', (0, 0, 256, 32), 'gold-trim.png')
+# site logo (all looks): the gold coin stack icon, 64px with its icon border
+save(load('ICONS/INV_Misc_Coin_02.PNG'), os.path.join('..', 'logo-coins.png'))
 print('wrote', sorted(os.listdir(OUT)))

@@ -99,9 +99,20 @@ async function umbral(faction,withHistory=true){
   // hist stays in memory only (about 1 MB): the page keeps a small daily history of the items you care about.
   return withHist({items,at:cur.scanned,src:'Umbral Market',lastDay:today-DAY0,house},hist);
 }
-/* ---- theme toggle: WoW skin (default), then Auto / Dark / Light ledger ---- */
+/* ---- look picker: WoW skin (default), or the ledger in Auto / Dark / Light. A small dropdown under the button. ---- */
 const THEMES={wow:'WoW',auto:'Auto',dark:'Dark',light:'Light'};
 function applyTheme(m){const d=document.documentElement;if(!THEMES[m])m='wow';if(m==='wow')d.dataset.skin='wow';else delete d.dataset.skin;
   if(m==='dark'||m==='light')d.dataset.theme=m;else if(m==='wow')d.dataset.theme='dark';else delete d.dataset.theme;return m}
-function setupTheme(btn){let m=applyTheme(local('gp-theme'));const label=()=>{if(btn){btn.textContent=THEMES[m];btn.title='Look: '+THEMES[m]+' (click to switch)'}};label();
-  if(btn)btn.onclick=()=>{const k=Object.keys(THEMES);m=applyTheme(k[(k.indexOf(m)+1)%k.length]);local('gp-theme',m);label();dispatchEvent(new Event('resize'))}}
+function setupTheme(btn){let m=applyTheme(local('gp-theme'));if(!btn)return;
+  const menu=document.createElement('div');menu.className='lookmenu';menu.id='lookMenu';menu.setAttribute('role','menu');menu.hidden=true;
+  const desc={wow:'Game interface',auto:'Ledger, follows your system',dark:'Ledger, dark',light:'Ledger, light'};
+  menu.innerHTML=Object.entries(THEMES).map(([k,v])=>`<button role="menuitemradio" data-look="${k}"><b>${v}</b><span>${desc[k]}</span></button>`).join('');
+  btn.after(menu);
+  const sync=()=>{btn.textContent='Look: '+THEMES[m];for(const b of menu.children)b.setAttribute('aria-checked',b.dataset.look===m)};
+  const open=on=>{menu.hidden=!on;btn.setAttribute('aria-expanded',on);if(on)(menu.querySelector('[aria-checked=true]')||menu.firstChild).focus()};
+  btn.onclick=e=>{e.stopPropagation();open(menu.hidden)};
+  menu.onclick=e=>{const b=e.target.closest('[data-look]');if(!b)return;m=applyTheme(b.dataset.look);local('gp-theme',m);sync();open(false);btn.focus();dispatchEvent(new Event('resize'))};
+  menu.onkeydown=e=>{const items=[...menu.children],i=items.indexOf(document.activeElement);
+    if(e.key==='Escape'){open(false);btn.focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[(i+(e.key==='ArrowDown'?1:items.length-1))%items.length].focus()}};
+  document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))open(false)});
+  sync()}

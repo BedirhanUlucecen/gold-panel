@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=20">
-<link rel="stylesheet" href="wow.css?v=1">
+<link rel="icon" href="img/logo-coins.png" type="image/png">
+<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="wow.css?v=2">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null')||'wow',d=document.documentElement;if(m==='wow'){d.dataset.skin='wow';d.dataset.theme='dark'}else if(m==='dark'||m==='light')d.dataset.theme=m}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -40,8 +40,8 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <nav class="nav"><span class="brand"><img src="icon.svg" alt="">Gold panel</span><a href="./" aria-current="page">My panel</a><a href="duo.html">Duo panel</a><span class="sp"></span>
-    <button id="refresh">Refresh prices</button><button id="settingsBtn">Characters and goals</button><button id="theme" title="Look">WoW</button></nav>
+  <nav class="nav"><span class="brand"><img src="img/logo-coins.png" alt="">Gold panel</span><a href="./" aria-current="page">My panel</a><a href="duo.html">Duo panel</a><span class="sp"></span>
+    <button id="refresh">Refresh prices</button><button id="settingsBtn">Characters and goals</button><span class="looksel"><button id="theme" class="lookbtn" aria-haspopup="true" aria-expanded="false" aria-controls="lookMenu">Look: WoW</button></span></nav>
   <div class="hero">
     <div>
       <div class="who" id="who">No character yet: paste a code from the game</div>
@@ -149,7 +149,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=20"></script>
+<script src="common.js?v=21"></script>
 <script src="charts.js?v=17"></script>
 <script src="filters.js?v=17"></script>
 <script>
@@ -381,7 +381,7 @@ new ResizeObserver(()=>render()).observe($('purse'));
 const canNotify=()=>'Notification'in window&&Notification.permission==='granted';
 function notify(al){if(!local('gp-alerts')||!canNotify()||!al.length)return;const seen=local('gp-alerted')||{},now=Date.now(),fresh=al.filter(a=>!seen[a.name]||now-seen[a.name]>12*3600e3);if(!fresh.length)return;
   for(const a of fresh)seen[a.name]=now;for(const k in seen)if(now-seen[k]>3*86400e3)delete seen[k];local('gp-alerted',seen);
-  try{new Notification('Gold panel: sell today',{body:fresh.map(a=>`${a.name}${a.n>1?' ×'+a.n:''}`).join(', ')+' spiked 22% or more over the average.',icon:'icon.svg',tag:'gp-spike'})}catch(e){}}
+  try{new Notification('Gold panel: sell today',{body:fresh.map(a=>`${a.name}${a.n>1?' ×'+a.n:''}`).join(', ')+' spiked 22% or more over the average.',icon:'img/logo-coins.png',tag:'gp-spike'})}catch(e){}}
 function showNotif(){const on=!!local('gp-alerts'),sup='Notification'in window,perm=sup?Notification.permission:'unsupported';$('notif').checked=on&&perm==='granted';$('notif').disabled=!sup;
   $('notifNote').textContent=!sup?'This browser can\'t show notifications.':perm==='denied'?'Notifications are blocked for this site in your browser settings. Allow them there, then turn this on.':on&&perm==='granted'?'You\'ll get a notification when an item starts spiking, while this tab is open.':'Off: alerts stay in the page and the tab title.'}
 
