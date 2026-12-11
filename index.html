@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
 <link rel="stylesheet" href="style.css?v=26">
-<link rel="stylesheet" href="wow.css?v=14">
+<link rel="stylesheet" href="wow.css?v=15">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin='wow'}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -21,7 +21,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 .crafthead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.crafthead .mut{flex:1;min-width:220px}
 #craftT td:first-child{min-width:200px}#craftT .learncol{min-width:150px}#craftT .mats{display:block;font-size:12px;color:var(--mut);margin-top:2px}#craftT .mats b{font-weight:500;color:var(--ink)}
 #craftT:not(.learn) .learncol{display:none}#tCraft:not(.learn) [data-k=src]{display:none}.liq .tag{white-space:nowrap}.flag{display:block;font-size:12px;color:var(--bad);margin-top:2px}
-.liq-fast{color:var(--ok)}.liq-steady{color:var(--gold)}.liq-slow,.liq-rare{color:var(--bad)}.liq-unknown,.liq-vendor{color:var(--mut)}
+.liq-fast{color:var(--ok)}.liq-steady{color:var(--gold)}.liq-slow{color:#e8953a}.liq-rare{color:var(--bad)}.liq-unknown,.liq-vendor{color:var(--mut)}
 @media(max-width:860px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}aside{position:static;order:-1}.panel{max-height:none}}
 /* Desktop: the page fits the window. Header and sidebar stay put; only the table inside the tab scrolls. */
 @media(min-width:861px) and (min-height:560px){
@@ -66,7 +66,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
   <section id="tAct" role="tabpanel">
     <span class="sellsum" id="sellSum" hidden></span>
-    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Action</th><th>Item</th><th>14 days</th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Action</th><th>Item</th><th title="Price over the last 14 days, and how readily it sells (liquidity)">14 days · Liquidity</th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tGoods" role="tabpanel" hidden>
     <p class="mut" style="margin:0 0 6px">Horde auction house, now against the 5-day average. A jump of 22% or more usually falls back the next day: sell into it.</p>

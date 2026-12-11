@@ -87,7 +87,7 @@
 [data-skin=wow] .sell{color:#1eff00}[data-skin=wow] .hold{color:#ff4a3d}[data-skin=wow] .vendor{color:var(--gold)}
 [data-skin=wow] .tag{border-radius:2px;background:rgb(0 0 0/.5)}
 [data-skin=wow] .qty{background:#000;color:#fff;border:1px solid #3b352b}
-[data-skin=wow] .liq-steady{color:#ffd100}
+
 
 /* inputs: the game's input box */
 [data-skin=wow] input[type=text],[data-skin=wow] input[type=number],[data-skin=wow] input[type=search],[data-skin=wow] .filters .fq,[data-skin=wow] input:not([type]),[data-skin=wow] select,[data-skin=wow] textarea{background:rgb(0 0 0/.75);color:#fff;border:5px solid transparent;border-image:url(img/wow/input.png) 6 / 5px stretch;border-radius:0}
@@ -191,3 +191,9 @@
 [data-skin=wow] .why .money{font-family:var(--wowtext)!important}
 /* 14 days column: the how-it-sells line under the sparkline in Alegreya Sans (Bedo's pick) */
 [data-skin=wow] #actT td:nth-child(3) .sub{font-family:'Alegreya Sans',sans-serif!important;font-size:14px}
+/* liquidity tiers, each its own colour (these beat the grey .sub / .mut colour) */
+[data-skin=wow] .liq-fast,[data-skin=wow] .sub.liq-fast{color:#1eff00}
+[data-skin=wow] .liq-steady,[data-skin=wow] .sub.liq-steady{color:#ffd100}
+[data-skin=wow] .liq-slow,[data-skin=wow] .sub.liq-slow{color:#ff8c1a}
+[data-skin=wow] .liq-rare,[data-skin=wow] .sub.liq-rare{color:#ff4a3d}
+[data-skin=wow] .liq-unknown,[data-skin=wow] .sub.liq-unknown,[data-skin=wow] .liq-vendor,[data-skin=wow] .sub.liq-vendor{color:#9d9d9d}
