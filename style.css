@@ -252,4 +252,12 @@ dialog.drawer .body{gap:0}
 .gbrow span:last-child{text-align:right}
 @media(min-width:861px) and (max-width:1300px){.hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'id opp' 'mid mid';row-gap:14px}.hero .idrow{grid-area:id}.hero .topopp{grid-area:opp}.hero .mid{grid-area:mid}.idrow .who{max-width:none}}
 .pport .plvl{min-width:18px;height:18px;font-size:11px;padding:0 3px}
-@media(max-width:860px){.hero .mid{flex-direction:column;align-items:stretch;gap:12px}.hero .mid .big{align-self:flex-start}}
+@media(max-width:860px){.hero .mid{flex-direction:column;align-items:stretch;gap:12px}.hero .mid .big{align-self:center}}
+/* identity block next to the portrait */
+.who.named{font-size:18px;opacity:1;color:var(--gold);line-height:1.15}
+.whosub{font-size:13px;color:var(--ink);margin-top:2px}.whosub[hidden]{display:none}
+.fresh{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px;color:var(--mut)}
+.fresh span{display:inline-flex;align-items:center;gap:6px}
+.fresh span::before{content:'';width:7px;height:7px;border-radius:50%;background:#3fbf5f;box-shadow:0 0 4px rgb(63 191 95/.6)}
+.fresh span.stale::before{background:#e0a030;box-shadow:0 0 4px rgb(224 160 48/.6)}
+.fresh span.stale{color:#e0b060}

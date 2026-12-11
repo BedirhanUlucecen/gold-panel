@@ -340,3 +340,6 @@
 [data-skin=wow] .pport img.ic{inset:5px;width:38px;height:38px}
 [data-skin=wow] .pport.race img.ic{border-radius:50%}
 [data-skin=wow] .pport .plvl{min-width:18px;height:18px;font-size:11px;right:-5px;bottom:-4px}
+[data-skin=wow] .who.named{font-family:var(--wowfont);font-size:19px;color:#ffd100;text-shadow:var(--outline)}
+[data-skin=wow] .whosub{font-family:var(--wowfont);color:#fff;text-shadow:0 1px 1px #000,0 0 2px #000}
+[data-skin=wow] .fresh{font-family:var(--wowtext);color:#d6cfb8;text-shadow:0 1px 1px #000,0 0 2px #000;font-size:13px}
