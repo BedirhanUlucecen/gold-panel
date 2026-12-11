@@ -85,7 +85,7 @@ const DUO_SET=new Set(DUO_GOODS.map(String));
 const DEFAULT_STEPS=['Hillsbrad: mine and pick herbs around Tarren Mill','Arathi: clear the elemental circles (Earth, Air, Fire)','Mine the southwest Arathi and the cave east of Hammerfall for Mithril','Split the loot, then check the Best column before selling','Both reach 90g for riding at 40'];
 const say=t=>{$('msg').textContent=t};
 const keyOf=n=>String(n||'').replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,40)||'player';
-const newId=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')};
+const newId=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')};
 const D={players:{},steps:{},horde:local('gp-duo-horde'),neutral:local('gp-duo-neutral'),me:local('gp-duo-me')};
 let fs=null,db=null,room=null;
 setupSettings($('gearBtn'),$('settingsDlg'),$('closeSet'),$('lookPick'));
