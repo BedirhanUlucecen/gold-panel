@@ -8,6 +8,11 @@ A private World of Warcraft: Forever gold panel for the Horde auction house (EU 
 
 Static files only: `index.html` and `items.json`. Hosted with GitHub Pages.
 
+## Craft profit tab
+
+Recipes you know (from KorksanLink 0.3.2's profession scan, carried in the panel code) and recipes you could learn, ranked by profit after the 5% cut, weighted by how actively the item sells (Umbral Market's sold per day, sale rate, listed supply and 14-day price swing).
+`recipes.json` holds every Blacksmithing and Mining recipe Forever shows in game (from a KorksanLink scan), with required skill and plan sources from AtlasLoot Classic and the CMaNGOS classic database (vendors).
+
 ## Duo panel (duo.html)
 
 Shared with a farming partner through a free Firebase Firestore database (Spark plan, no card needed).

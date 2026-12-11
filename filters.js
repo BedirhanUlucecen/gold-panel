@@ -17,7 +17,7 @@ const fSources=tab=>{const s=(fget(tab,'where')||[]).map(x=>SRC[x]).filter(Boole
 /* ---- state ---- */
 const FIL=local('gp-filters')||{};
 // Drop choices from older versions of the bars.
-for(const[t,o]of Object.entries(FIL))for(const k of Object.keys(o||{}))if(!['q','where','who','type'].includes(k)&&!(k==='cat'&&t==='tGoods'))delete o[k];
+for(const[t,o]of Object.entries(FIL))for(const k of Object.keys(o||{}))if(!['q','where','who','type'].includes(k)&&!(k==='cat'&&t==='tGoods')&&!(t==='tCraft'&&['prof','liq','src'].includes(k)))delete o[k];
 const fget=(tab,k)=>FIL[tab]?.[k];
 function fset(tab,k,v){FIL[tab]=FIL[tab]||{};if(v==null||v===''||(Array.isArray(v)&&!v.length))delete FIL[tab][k];else FIL[tab][k]=v;local('gp-filters',FIL)}
 const fActive=tab=>Object.keys(FIL[tab]||{}).length>0;

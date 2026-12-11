@@ -6,7 +6,7 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .who{font-size:13px;opacity:.8}
@@ -16,6 +16,10 @@
 aside{position:sticky;top:12px;display:grid;gap:14px}
 .panel{max-height:calc(100vh - 210px);min-height:280px}
 .solo #actT tr>:nth-child(4),.solo #holdT tr>:nth-child(2){display:none}
+.crafthead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.crafthead .mut{flex:1;min-width:220px}
+#craftT td:first-child{min-width:200px}#craftT .learncol{min-width:150px}#craftT .mats{display:block;font-size:12px;color:var(--mut);margin-top:2px}#craftT .mats b{font-weight:500;color:var(--ink)}
+#craftT:not(.learn) .learncol{display:none}#tCraft:not(.learn) [data-k=src]{display:none}.liq .tag{white-space:nowrap}.flag{display:block;font-size:12px;color:var(--bad);margin-top:2px}
+.liq-fast{color:var(--ok)}.liq-steady{color:var(--gold)}.liq-slow,.liq-rare{color:var(--bad)}.liq-unknown,.liq-vendor{color:var(--mut)}
 @media(max-width:860px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}aside{position:static;order:-1}.panel{max-height:none}}
 /* Desktop: the page fits the window. Header and sidebar stay put; only the table inside the tab scrolls. */
 @media(min-width:861px) and (min-height:560px){
@@ -55,6 +59,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <button role="tab" aria-selected="false" data-tab="tGoods">Farmed goods</button>
     <button role="tab" aria-selected="false" data-tab="tHold">What you hold</button>
     <button role="tab" aria-selected="false" data-tab="tFlip">Neutral flip<span class="badge" id="nFlip">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="tCraft">Craft profit<span class="badge" id="nCraft">0</span></button>
     <button role="tab" aria-selected="false" data-tab="tTrend">Trends</button>
   </div>
   <section id="tAct" role="tabpanel">
@@ -71,6 +76,11 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   <section id="tFlip" role="tabpanel" hidden>
     <p class="mut" style="margin:0 0 6px">Buy on the neutral auction house (Booty Bay, Gadgetzan, Everlook), relist on the Horde one. Sell price is today's Horde price or its 5-day average, whichever is lower, after the 5% cut. Shown when you keep at least 10s and 20% per item. Only the cheapest neutral listing is known, so check how many sit at that price before buying.</p>
     <div class="scroll panel"><table class="stack" id="flipT"><thead><tr><th>Item</th><th class="num">Buy neutral</th><th class="num">Sell Horde</th><th class="num">Profit each</th><th class="num">Margin</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section id="tCraft" role="tabpanel" hidden>
+    <div class="crafthead"><div class="seg" id="craftMode" role="group" aria-label="Which recipes"><button class="ghost" data-m="known" aria-pressed="true">You know<span class="badge" id="nKnown">0</span></button><button class="ghost" data-m="learn">You can learn<span class="badge" id="nLearn">0</span></button></div>
+      <p class="mut" id="craftNote" style="margin:0"></p></div>
+    <div class="scroll panel"><table class="stack" id="craftT"><thead><tr><th>Recipe</th><th class="num">Mats</th><th class="num" title="After the 5% auction cut">Sells for</th><th class="num">Profit</th><th>How it sells</th><th class="learncol">Where to learn</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tTrend" role="tabpanel" hidden>
     <div class="trend">
@@ -137,9 +147,9 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=14"></script>
-<script src="charts.js?v=14"></script>
-<script src="filters.js?v=14"></script>
+<script src="common.js?v=15"></script>
+<script src="charts.js?v=15"></script>
+<script src="filters.js?v=15"></script>
 <script>
 {
 const CUT=0.05, SELL=1.10, HOLD=0.90, SPIKE=1.22, FLIP_MIN=1000, FLIP_MARGIN=0.20;
@@ -218,6 +228,89 @@ function analyse(src=['bags','bank','mail']){
   return {rows,acts};
 }
 
+/* ---- craft profit ---- */
+let RECIPES=null,craftMode=local('gp-craft-mode')==='learn'?'learn':'known';
+fetch('recipes.json').then(r=>r.json()).then(j=>{RECIPES=j;render()}).catch(()=>{});
+const LIQ={fast:'Sells fast',steady:'Steady',slow:'Slow',rare:'Rarely sells',unknown:'No sales data',vendor:'Vendor buys'};
+const LIQCHIP={fast:'Sells fast',steady:'Steady',slow:'Slow',rare:'Slow',unknown:'Slow',vendor:'Vendor buys'};
+// Price swing over the last 14 days (standard deviation / mean of the daily market price).
+function priceCV(id){let pts=[];const h=S.umbral?.hist;
+  if(h&&h.items&&h.items[id]){const iM=h.fields.indexOf('mkt');pts=h.items[id].slice(-14).map(v=>v&&v[iM]).filter(Boolean)}else pts=(H.plog[id]||[]).slice(-14).map(r=>r[2]??r[1]).filter(Boolean);
+  if(pts.length<5)return null;const m=pts.reduce((a,b)=>a+b,0)/pts.length;return Math.sqrt(pts.reduce((a,b)=>a+(b-m)**2,0)/pts.length)/m}
+// How actively an item sells on the Horde auction house, from Umbral Market: units sold a day, the share of listings that sell,
+// how many days of supply are already listed, and how steady the price has been. L runs 0 (never sells) to 1 (sells at once).
+function liquidity(id,price){const u=S.umbral?.items?.[id];
+  if(!u||u[4]==null)return {k:'unknown',L:0.2,txt:u?`${(u[2]||0).toLocaleString('en-US')} listed, no sales data`:'Not listed on Umbral Market',flags:[]};
+  const spd=u[4]||0,rate=u[5]||0,listed=u[2]||0,supply=spd>0?listed/spd:Infinity,flags=[];
+  let L=0.6*Math.min(1,rate/0.8)+0.4*Math.min(1,spd/3);
+  if(supply>20){L*=0.35;flags.push(supply>99?'Over 99 days of supply already listed':`${Math.round(supply)} days of supply already listed`)}else if(supply>7){L*=0.6;flags.push(`${Math.round(supply)} days of supply already listed`)}
+  const cv=priceCV(id);if(cv!=null&&cv>0.3){L*=0.7;flags.push(`Price swings ±${Math.round(cv*100)}% day to day`)}
+  if(u[6]&&price&&u[6]<0.6*price){L*=0.7;flags.push(`Sales usually go through nearer ${g(u[6])}`)}
+  const k=L>=0.55?'fast':L>=0.3?'steady':L>=0.12?'slow':'rare';
+  return {k,L,spd,rate,listed,flags,txt:`≈${spd<10?(Math.round(spd*10)/10):Math.round(spd).toLocaleString('en-US')} sold a day · ${Math.round(rate*100)}% of listings sell · ${listed.toLocaleString('en-US')} listed`}}
+function craftCtx(main){const P=S.prices?.items||{},V=RECIPES?.vreag||{},held={},known={},make={};
+  for(const ch of[main,...S.set.alts.filter(a=>a!==main.name).map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
+  for(const[prof,p]of Object.entries(main.recipes||{}))for(const r of p.known||[]){const o={id:String(r[0]),prof,item:r[1],makes:r[2]||1,reag:r[3]||[],name:r[4]||''};known[o.id]=o;if(o.item&&!make[o.item])make[o.item]=o}
+  const memo={};
+  // Cheapest way to get one unit: auction house, a vendor, or making it yourself (smelting the bar, grinding the stone).
+  const buy=(id,d=0)=>{if(id in memo)return memo[id];memo[id]=null;const opts=[],p=P[id];if(p&&p[0])opts.push({c:p[0],how:'AH'});if(V[id])opts.push({c:V[id],how:'vendor'});
+    const r=make[id];if(r&&d<3){let c=0;for(const[x,n]of r.reag){const b=buy(x,d+1);if(!b){c=null;break}c+=b.c*n}if(c!=null)opts.push({c:c/r.makes,how:'craft'})}
+    return memo[id]=opts.sort((a,b)=>a.c-b.c)[0]||null};
+  const sellVal=id=>{const p=P[id],m=meta(id);return Math.max(p&&p[0]?Math.min(p[0],p[1]||p[0])*(1-CUT):0,m.vsell||0)};
+  return {P,held,known,make,buy,sellVal}}
+// Mats you already hold count at what they would sell for (you give that up); the rest at the cheapest way to get them.
+function costRecipe(ctx,reag){let total=0,missing=false;const lines=[];
+  for(const[id,n]of reag){const have=Math.min(n,ctx.held[id]||0),b=ctx.buy(id),sv=ctx.sellVal(id);if(n>have&&!b)missing=true;
+    total+=have*(b?Math.min(sv,b.c):sv)+(n-have)*(b?.c||0);lines.push({id,n,have,held:ctx.held[id]||0,how:have>=n?'held':b?.how||'?'})}
+  return {total,lines,missing}}
+function craftRows(){const main=S.chars[S.set.main];if(!main||!RECIPES||!S.prices)return null;
+  const ctx=craftCtx(main),N=S.neutral?.items||{},out={known:[],learn:[],ctx};
+  const evalRec=r=>{if(!r.item)return null;const m=meta(r.item),p=ctx.P[r.item];
+    const price=p&&p[0]?Math.min(p[0],p[1]||p[0]):0,ah=m.bind==='pickup'?0:price*(1-CUT),vend=m.vsell||0,each=Math.max(ah,vend);if(!each)return null;
+    const cost=costRecipe(ctx,r.reag);if(cost.missing||!cost.total)return null;const viaVendor=vend>=ah,sale=each*r.makes,profit=sale-cost.total;
+    const liq=viaVendor?{k:'vendor',L:1,txt:'A vendor pays more than the auction house',flags:[]}:liquidity(r.item,price);
+    return {...r,name:m.name||r.name||`Item ${r.item}`,sale,cost,profit,margin:profit/cost.total,liq,viaVendor,score:profit*liq.L}};
+  const ok=x=>x&&x.profit>=100&&x.margin>=0.05;
+  for(const r of Object.values(ctx.known)){const x=evalRec(r);if(ok(x))out.known.push(x)}
+  const profs=new Set([...Object.keys(main.recipes||{}),...Object.keys(main.professions||{})]);
+  const skillOf=prof=>main.professions?.[prof]?.[0]||main.recipes?.[prof]?.level||0;
+  if(Object.keys(ctx.known).length)for(const[id,v]of Object.entries(RECIPES.rec)){const[prof,name,item,makes,reag,skill,est,plan,vend]=v;
+    if(!profs.has(prof)||ctx.known[id])continue;const lvl=skillOf(prof);if(skill!=null&&skill>lvl+25)continue;
+    const x=evalRec({id,prof,item,makes,reag,name});if(!ok(x))continue;
+    const ways=[];
+    if(plan){for(const[npc,lim]of vend){const n=RECIPES.npc[npc];if(!n||n[2]==='A')continue;ways.push({k:'Vendor',c:meta(plan).vbuy||null,txt:`${n[0]}, ${n[1]}${lim?' (limited stock)':''}`})}
+      if(ctx.P[plan]?.[0])ways.push({k:'Auction house',c:ctx.P[plan][0],txt:`Horde auction house (${(ctx.P[plan][2]||0)} listed)`});
+      if(N[plan]?.[0])ways.push({k:'Auction house',c:N[plan][0],txt:'Neutral auction house'});
+      if(!ways.length)ways.push({k:'Drop',c:null,txt:`${meta(plan).name||'Plans'}: a drop, not on the auction house now`})}
+    else ways.push({k:'Trainer',c:null,txt:est?'Blacksmithing trainer (probably: not in the classic data)':`${prof} trainer`});
+    ways.sort((a,b)=>(a.c??1e12)-(b.c??1e12));
+    const now=skill==null||skill<=lvl;x.skill=skill;x.est=est;x.now=now;x.ways=ways;x.src=ways[0].k;x.learnCost=ways[0].c;x.score*=now?1:0.5;out.learn.push(x)}
+  out.known.sort((a,b)=>b.score-a.score);out.learn.sort((a,b)=>b.score-a.score);return out}
+const MAKE={Mining:'smelt'};
+function matsLine(x,ctx){return x.cost.lines.map(l=>{const nm=meta(l.id).name||`Item ${l.id}`,mk=MAKE[ctx.make[l.id]?.prof]||'make';
+  const how=l.how==='held'?'have':l.have?`have ${l.have}`:l.how==='vendor'?'vendor':l.how==='craft'?mk:'';return `${l.n} <b>${esc(nm)}</b>${how?` <span class="${l.how==='held'?'sell':''}">(${how})</span>`:''}`}).join(' · ')}
+function renderCraft(){const C=craftRows(),main=S.chars[S.set.main];const learn=craftMode==='learn';
+  $('tCraft').classList.toggle('learn',learn);$('craftT').classList.toggle('learn',learn);
+  for(const b of $('craftMode').children)b.setAttribute('aria-pressed',b.dataset.m===craftMode);
+  const tb=$('craftT').tBodies[0],cols=learn?6:5;
+  const knownN=main?Object.values(main.recipes||{}).reduce((s,p)=>s+(p.known||[]).length,0):0;
+  if(!C||!knownN){$('nCraft').textContent=0;$('nKnown').textContent=0;$('nLearn').textContent=0;$('craftNote').textContent='';
+    tb.innerHTML=`<tr><td colspan="${cols}" class="mut">${!main?'No character yet.':!RECIPES||!S.prices?'Loading recipes and prices…':'Your character data has no recipes yet. In game, open your Blacksmithing window and your Smelting window once (KorksanLink 0.3.2 saves them), then paste a new code or drop KorksanLink.lua here.'}</td></tr>`;return}
+  $('nCraft').textContent=C.known.length;$('nKnown').textContent=C.known.length;$('nLearn').textContent=C.learn.length;
+  const sk=Object.keys(main.recipes||{}).map(n=>`${n} ${main.professions?.[n]?.[0]||main.recipes[n].level||'?'}`).join(', ');
+  $('craftNote').textContent=(learn?`Up to 25 points above your skill (${sk}). `:`${knownN} recipes known (${sk}). `)+'Best first: profit weighted by how actively it sells.';
+  $('craftNote').title='Mats you hold count at what they would sell for; the rest at the cheapest of auction house, vendor or making it yourself. Sale price: today\'s or the 5-day average, whichever is lower, after the 5% auction cut, or the vendor price if that is higher. How it sells comes from Umbral Market: units sold a day, the share of listings that sell, days of supply already listed and how much the price swings.';
+  const all=learn?C.learn:C.known;
+  const rows=all.filter(x=>fText('tCraft',x.name)&&fChip('tCraft','prof',x.prof)&&fChip('tCraft','liq',LIQCHIP[x.liq.k])&&(!learn||fChip('tCraft','src',x.src)));
+  updateFilters('tCraft',{shown:Math.min(150,rows.length),total:all.length});
+  tb.innerHTML=rows.slice(0,150).map(x=>`<tr><td>${itemLink(x.item,x.name)}${qty(x.makes)}<span class="mats">${matsLine(x,C.ctx)}</span></td>
+    <td class="num">${gh(x.cost.total)}</td><td class="num">${gh(x.sale)}${x.viaVendor?'<span class="sub">to a vendor</span>':''}</td>
+    <td class="num">${gh(x.profit)}<span class="sub sell">+${Math.round(x.margin*100)}%</span></td>
+    <td class="liq"><span class="tag liq-${x.liq.k}">${LIQ[x.liq.k]}</span><span class="sub">${esc(x.liq.txt)}</span>${x.liq.flags.map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</td>
+    ${learn?`<td class="learncol"><div>${esc(x.ways[0].k)}${x.ways[0].c?` ${gh(x.ways[0].c)}`:''}</div><span class="sub">${esc(x.ways[0].txt)}</span>${x.ways.length>1?`<span class="sub" title="${esc(x.ways.slice(1).map(w=>`${w.k}${w.c?' '+g(w.c):''}: ${w.txt}`).join('\n'))}">+${x.ways.length-1} more way${x.ways.length>2?'s':''}</span>`:''}<span class="sub">${x.skill==null?'Skill needed unknown':x.now?`Skill ${x.skill}${x.est?' (estimated)':''}: you can learn it now`:`<span class="hold">At skill ${x.skill}${x.est?' (estimated)':''}</span>`}${x.learnCost&&x.profit?` · pays back after ${Math.ceil(x.learnCost/x.profit)} craft${Math.ceil(x.learnCost/x.profit)>1?'s':''}`:''}</span></td>`:''}</tr>`).join('')
+    ||`<tr><td colspan="${cols}" class="mut">${all.length?'Nothing matches these filters.':learn?'No learnable recipe would make money at today\'s prices.':'None of your recipes makes money at today\'s prices.'}</td></tr>`}
+$('craftMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;craftMode=b.dataset.m;local('gp-craft-mode',craftMode);renderCraft()};
+
 /* ---- render ---- */
 function render(){
   const main=S.chars[S.set.main];const A=analyse();const sameSrc=t=>fSources(t).length===3;const Aact=sameSrc('tAct')?A:analyse(fSources('tAct')),Ahold=sameSrc('tHold')?A:analyse(fSources('tHold'));
@@ -255,6 +348,7 @@ function render(){
   const flipsF=flips.filter(f=>fText('tFlip',meta(f.id).name)&&fChip('tFlip','type',itemType(f.id)));
   updateFilters('tFlip',{shown:Math.min(150,flipsF.length),total:flips.length,present:new Set(flips.map(f=>itemType(f.id)))});
   tb('flipT').innerHTML=flipsF.slice(0,150).map(f=>`<tr><td>${itemLink(f.id,meta(f.id).name||'Item '+f.id)}<span class="sub">${f.nq.toLocaleString('en-US')} neutral · ${f.hq.toLocaleString('en-US')} on Horde</span></td><td class="num">${gh(f.buy)}</td><td class="num">${gh(f.sell)}</td><td class="num sell">${gh(f.pr)}</td><td class="num sell">+${Math.round(f.pr/f.buy*100)}%</td></tr>`).join('')||`<tr><td colspan="5" class="mut">${flips.length?'Nothing matches these filters.':S.neutral?'No flips worth it right now.':'Loading neutral prices…'}</td></tr>`;
+  renderCraft();
   const all=Object.keys(S.chars).sort();$('mainSel').innerHTML=all.map(n=>`<option ${n===S.set.main?'selected':''}>${esc(n)}</option>`).join('')||'<option>No characters yet</option>';
   $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">Paste a code on each bank alt to add it here.</div>';
   $('gRide').value=S.set.ride;$('gDual').value=S.set.dual;if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
@@ -370,7 +464,8 @@ showNotif();
   put('tAct',[{type:'q'},{type:'chips',k:'where',label:'Where',opts:['Bags','Bank','Mail']},{type:'who'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
   put('tGoods',[{type:'q'},{type:'chips',k:'cat',label:'Kind',opts:['Ore & stone','Herbs','Cloth & leather','Elementals','Gems']}]);
   put('tHold',[{type:'q'},{type:'chips',k:'where',label:'Where',opts:['Bags','Bank','Mail']},{type:'who'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
-  put('tFlip',[{type:'q'},{type:'chips',k:'type',label:'Item type',opts:TYPES}])}
+  put('tFlip',[{type:'q'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
+  put('tCraft',[{type:'q'},{type:'chips',k:'prof',label:'Profession',opts:['Blacksmithing','Mining']},{type:'chips',k:'liq',label:'How it sells',opts:['Sells fast','Steady','Slow','Vendor buys']},{type:'chips',k:'src',label:'Where to learn',opts:['Trainer','Vendor','Auction house','Drop']}])}
 $('mainSel').onchange=e=>{S.set.main=e.target.value;S.set.alts=S.set.alts.filter(a=>a!==S.set.main);saveSet();render()};
 $('alts').onchange=e=>{if(e.target.type!=='checkbox')return;S.set.alts=[...$('alts').querySelectorAll('input:checked')].map(x=>x.value);saveSet();render()};
 $('gRide').onchange=e=>{S.set.ride=+e.target.value||0;saveSet();render()};$('gDual').onchange=e=>{S.set.dual=+e.target.value||0;saveSet();render()};

@@ -69,17 +69,22 @@ function idCounts(t){const o={};if(t&&t.items)for(const[k,v]of Object.entries(t.
 function fromKorksan(db){const s=db.snapshot||{},c=s.character||{};const gear={};for(const[sl,v]of Object.entries(s.gear||{}))if(v&&v.id)gear[sl]={id:v.id,name:utf8(v.name||''),ilvl:v.ilvl,sub:v.subType};
   const prof={};for(const p of Object.values(s.professions||{}))if(p&&p.name)prof[utf8(p.name)]=[p.level,p.max];
   return {name:utf8(c.name||'?'),class:c.class,level:c.level,gold:c.goldCopper,at:s.at||0,gear,professions:prof,bags:idCounts(db.bags),bank:idCounts(db.bank),mail:idCounts(db.mail),
-    goldLog:Object.values(db.goldLog||{}).map(p=>[p[1],p[2]]).filter(p=>p[0]&&p[1]!=null),sold:salesFromLedger(db.ledger),src:'save file'}}
+    goldLog:Object.values(db.goldLog||{}).map(p=>[p[1],p[2]]).filter(p=>p[0]&&p[1]!=null),sold:salesFromLedger(db.ledger),recipes:recipesFromDB(db.recipes),src:'save file'}}
+/* Known recipes from KorksanLink's profession scan → {prof:{level,max,known:[[recipeID,itemID,makes,[[id,n]],name]]}} (same shape the export code carries since 0.3.2). */
+function recipesFromDB(rec){const out={};for(const[k,p]of Object.entries(rec||{})){if(!k||!p||!p.recipes)continue;
+  out[utf8(k)]={level:p.level,max:p.max,date:p.date,known:Object.values(p.recipes).filter(r=>r&&r.learned!==false).map(r=>[r.recipeID||0,r.itemID||0,r.makes||1,Object.values(r.reagents||{}).filter(x=>x&&x.itemID).map(x=>[x.itemID,x.count||1]),utf8(r.name||'')])}}return out}
 /* Sales from KorksanLink's trade ledger → [[soldAt, name, id, qty, unit]]. Sale letters are logged when the mail is read, so the sale time is worked out from the letter's age. */
 function salesFromLedger(led){return Object.values(led||{}).filter(e=>e&&e.kind==='sold'&&(e.item||e.id)).map(e=>{const q=e.qty||1;return [(e.at||0)-Math.floor((e.approxDaysAgo||0)*86400),utf8(e.item||''),e.id||0,q,e.unit||(e.total?Math.round(e.total/q):0)]}).slice(-60)}
 /* ---- export codes from the KorksanLink button (KLP1 = panel, KLD1 = duo) ---- */
 function decodeCode(code){const m=/^(KLP1|KLD1):([A-Za-z0-9+/=]+)$/.exec((code||'').trim());if(!m)throw new Error('That isn\'t a KorksanLink code: it should start with KLP1: or KLD1:.');return {kind:m[1],data:JSON.parse(utf8(atob(m[2])))}}
 function fromCode(code){const {kind,data:d}=decodeCode(code);if(kind==='KLD1')throw new Error('That is a duo code: it goes into the duo panel. Left-click the button in game for your panel code.');
-  return {name:d.name,class:d.class,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},goldLog:d.goldLog||[],sold:d.sold||[],src:'export code'}}
+  return {name:d.name,class:d.class,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},goldLog:d.goldLog||[],sold:d.sold||[],recipes:normRecipes(d.recipes),src:'export code'}}
+// Lua's JSON writes an empty list as {}: turn every reagent list back into an array.
+function normRecipes(r){const out={};for(const[k,p]of Object.entries(r||{})){if(!p)continue;out[k]={level:p.level,max:p.max,date:p.date,known:Object.values(p.known||{}).map(x=>[x[0],x[1],x[2]||1,Object.values(x[3]||{}),x[4]||''])}}return out}
 /* ---- browser storage ---- */
 function local(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function loadItems(cb){return fetch('items.json').then(r=>r.json()).then(j=>{ITEMS=j;cb&&cb()}).catch(()=>{})}
-/* ---- Umbral Market, EU PvP. Returns {items:{id:[now, 5-day avg|null, listed]}, at} ---- */
+/* ---- Umbral Market, EU PvP. Returns {items:{id:[now, 5-day avg|null, listed, market, sold per day, sale rate, average sale price]}, at} ---- */
 const UM='https://umbralmarket.com/api/forever/v1';
 const umCache={};
 async function umbral(faction,withHistory=true){
@@ -90,7 +95,7 @@ async function umbral(faction,withHistory=true){
   const iM=hist?hist.fields.indexOf('mkt'):-1,days=hist?hist.days.map(t=>Math.floor(t/86400)):[];
   const items={};for(const row of cur.rows){const r={};f.forEach((k,i)=>r[k]=row[i]);if(r.bkey||r.sfx||!r.minp)continue;
     let avg=null;if(hist){const h=hist.items[r.id]||[];const pv=[];for(let i=days.length-1;i>=0&&pv.length<5;i--)if(days[i]<today&&h[i]&&h[i][iM])pv.push(h[i][iM]);avg=pv.length?Math.round(med(pv)):null}
-    items[r.id]=[r.minp,avg,r.qty,r.mkt]}
+    items[r.id]=[r.minp,avg,r.qty,r.mkt,r.sold_per_day==null?null:Math.round(r.sold_per_day*100)/100,r.sale_rate??null,r.avg_sale??null]}
   // hist stays in memory only (about 1 MB): the page keeps a small daily history of the items you care about.
   return withHist({items,at:cur.scanned,src:'Umbral Market',lastDay:today-DAY0,house},hist);
 }
