@@ -222,3 +222,5 @@
 
 [data-skin=wow] .thhelp{text-shadow:none}
 [data-skin=wow] .thhelp::after{background:rgb(9 9 19/.94) padding-box;color:#fff;border:5px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 10px stretch;border-radius:0;font-family:Inter,system-ui,sans-serif}
+/* side cards: a little more room on the left and right */
+[data-skin=wow] aside .card{padding-left:20px;padding-right:20px}
