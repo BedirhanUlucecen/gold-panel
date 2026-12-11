@@ -1,0 +1,118 @@
+/* LEDGER look: mirrors the Clockwork Companion app's Ledger theme, a printed sheet.
+   Ink frames with bracket corners on sheet-grey paper, one brass accent for actions,
+   Oswald capitals for headings, Source Sans 3 for text, IBM Plex Mono for figures.
+   Light or dark follows the system setting, as the app does. All rules sit under [data-skin=ledger]. */
+@import url('https://fonts.googleapis.com/css2?family=Federant&family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+:root[data-skin=ledger]{color-scheme:light;
+  --paper:#e4e2df;--lcard:#f1f0ed;--sunk:#d9d6d2;--link:#151413;--ink-2:#4b4844;--ink-3:#7a766f;--rule:#1d1b19;--hair:#b9b5ae;
+  --brass:#8a5d17;--brass-ink:#fff8ec;--brass-soft:#ead9bb;--warn:#9a5a00;--lbad:#a32020;--good:#2f6b2f;
+  --bracket:color-mix(in srgb,var(--rule) 78%,transparent);
+  --f-display:"Federant","Palatino Linotype",Palatino,Georgia,serif;--f-head:"Oswald","Arial Narrow",Arial,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  /* the site's own variables, pointed at the ledger palette */
+  --bg:var(--paper);--card:var(--lcard);--ink:var(--link);--mut:var(--ink-3);--line:var(--hair);--gold:var(--brass);
+  --band:var(--paper);--bandink:var(--link);--ok:var(--good);--bad:var(--lbad)}
+@media(prefers-color-scheme:dark){:root[data-skin=ledger]{color-scheme:dark;
+  --paper:#141312;--lcard:#1d1c1a;--sunk:#262421;--link:#ebe7e0;--ink-2:#b2ada5;--ink-3:#85807a;--rule:#d9d4cb;--hair:#46423d;
+  --brass:#d39d48;--brass-ink:#1a1306;--brass-soft:#3b2e19;--warn:#e3a447;--lbad:#ef6d66;--good:#7fc27f}}
+
+[data-skin=ledger] body{background:var(--paper);color:var(--ink);font:15px/1.45 var(--f-body)}
+[data-skin=ledger] h1,[data-skin=ledger] h2,[data-skin=ledger] h3{font-family:var(--f-head);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+[data-skin=ledger] a{color:var(--brass)}
+[data-skin=ledger] .mut,[data-skin=ledger] .sub{color:var(--ink-3)}
+[data-skin=ledger] .num,[data-skin=ledger] .qty,[data-skin=ledger] .badge,[data-skin=ledger] .fcount,[data-skin=ledger] .chart text{font-family:var(--f-mono)}
+
+/* top band: paper with a heavy rule under it */
+[data-skin=ledger] .top{background:var(--paper);color:var(--ink);border-bottom:3px solid var(--rule)}
+[data-skin=ledger] .brand{font-family:var(--f-display);font-size:26px;color:var(--ink);letter-spacing:.02em}
+[data-skin=ledger] .nav a{color:var(--ink-2);font:600 14px var(--f-head);letter-spacing:.1em;text-transform:uppercase}
+[data-skin=ledger] .nav a[aria-current=page]{color:var(--ink);border-color:var(--brass)}
+[data-skin=ledger] .nav button,[data-skin=ledger] button.ghost,[data-skin=ledger] label.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--rule);border-radius:2px;font:600 13px/1.2 var(--f-head);letter-spacing:.08em;text-transform:uppercase}
+[data-skin=ledger] .nav button:hover,[data-skin=ledger] button.ghost:hover,[data-skin=ledger] label.ghost:hover{background:var(--sunk)}
+[data-skin=ledger] .chip{border:1.5px solid var(--hair);border-radius:2px;color:var(--ink-2);font-family:var(--f-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+[data-skin=ledger] .who{color:var(--ink-3);opacity:1}
+[data-skin=ledger] .alert{background:color-mix(in srgb,var(--lbad) 14%,var(--lcard));color:var(--ink);border:1.5px solid var(--lbad);border-radius:2px}
+
+/* gold total: a card with an ink rule and a brass underline, like the app's character plate */
+[data-skin=ledger] .big{font-family:var(--f-mono);font-weight:600;color:var(--ink)}
+[data-skin=ledger] .big .money,[data-skin=ledger] .big .money:not(.bare){background:var(--lcard);border:1.5px solid var(--rule);border-image:none;border-radius:0;box-shadow:inset 0 -4px 0 var(--brass);padding:4px 14px 8px 12px;color:var(--ink)}
+
+/* money: plain figures in a sunk hairline box */
+[data-skin=ledger] .money:not(.bare){background:var(--sunk);border:1px solid var(--hair);border-image:none;border-radius:0;padding:0 5px;color:var(--ink);font-family:var(--f-mono);font-size:13px;font-weight:400}
+[data-skin=ledger] .num.sell .money{color:var(--good)}
+[data-skin=ledger] .why .money{background:none;border:0;padding:0;font-size:inherit}
+
+/* buttons: brass for actions */
+[data-skin=ledger] button{background:var(--brass);color:var(--brass-ink);border:1.5px solid var(--brass);border-radius:2px;font:600 13px/1.2 var(--f-head);letter-spacing:.08em;text-transform:uppercase}
+[data-skin=ledger] button:hover{filter:brightness(1.08)}
+[data-skin=ledger] .nav button:hover,[data-skin=ledger] .chipbtn:hover,[data-skin=ledger] .iconbtn:hover,[data-skin=ledger] .tabs button:hover{filter:none}
+[data-skin=ledger] button:focus-visible,[data-skin=ledger] input:focus-visible,[data-skin=ledger] select:focus-visible,[data-skin=ledger] textarea:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+[data-skin=ledger] input[type=text],[data-skin=ledger] input[type=number],[data-skin=ledger] input:not([type]),[data-skin=ledger] select,[data-skin=ledger] textarea{background:var(--lcard);color:var(--ink);border:1.5px solid var(--hair);border-radius:2px}
+[data-skin=ledger] input[type=checkbox]{accent-color:var(--brass)}
+
+/* panels: the main sheet gets a hairline panel, the side cards get the app's bracket corners */
+[data-skin=ledger] .card,[data-skin=ledger] .pcard{background:var(--lcard);border:1.5px solid var(--hair);border-radius:0;box-shadow:none}
+[data-skin=ledger] aside .card{position:relative;isolation:isolate;background:transparent;border:0;border-left:5px solid var(--bracket);padding:14px 4px 16px 18px}
+[data-skin=ledger] aside .card::before,[data-skin=ledger] aside .card::after{content:'';position:absolute;left:-5px;width:40px;height:5px;background:var(--bracket)}
+[data-skin=ledger] aside .card::before{top:0}[data-skin=ledger] aside .card::after{bottom:0}
+/* headings: Oswald capitals with the double hairline and brass diamond */
+[data-skin=ledger] aside .card h2{display:flex;align-items:center;gap:10px;font-size:19px!important}
+[data-skin=ledger] aside .card h2::after{content:'';order:1;flex:1;height:3px;border-top:1.5px solid var(--hair);border-bottom:1.5px solid var(--hair);margin-right:-4px}
+[data-skin=ledger] aside .card h2::before{content:'';order:2;width:8px;height:8px;border:2px solid var(--brass);transform:rotate(45deg);background:var(--paper);flex:none}
+[data-skin=ledger] dialog{background:var(--lcard);color:var(--ink);border:1.5px solid var(--rule);border-radius:0}
+[data-skin=ledger] dialog .head{background:var(--lcard);border-bottom:3px solid var(--rule)}
+
+/* tabs: the app's folder tabs on a heavy rule */
+[data-skin=ledger] .tabs{border-bottom:4px solid var(--rule);gap:5px;margin:-4px -4px 12px;padding:0 4px}
+[data-skin=ledger] .tabs button{background:color-mix(in srgb,var(--brass-soft) 45%,var(--sunk));color:var(--ink-2);border:1.5px solid var(--hair);border-bottom:0;border-radius:3px 3px 0 0;box-shadow:inset 0 3px 0 color-mix(in srgb,var(--brass) 55%,transparent);padding:9px 14px 8px;font:700 13px/1 var(--f-head);letter-spacing:.1em;text-transform:uppercase;min-height:0}
+[data-skin=ledger] .tabs button:hover{background:color-mix(in srgb,var(--brass-soft) 75%,var(--sunk));color:var(--ink)}
+[data-skin=ledger] .tabs button[aria-selected=true]{background:var(--rule);border-color:var(--rule);color:var(--paper);box-shadow:inset 0 4px 0 var(--brass)}
+[data-skin=ledger] .badge{background:transparent;border:1px solid currentColor;border-radius:2px;color:inherit;font-size:11px}
+
+/* filter chips: segmented ink buttons */
+[data-skin=ledger] .chipbtn{background:transparent;color:var(--ink-2);border:1.5px solid var(--hair);border-radius:2px;font:600 12px/1.2 var(--f-head);letter-spacing:.08em;text-transform:uppercase}
+[data-skin=ledger] .chipbtn:hover{border-color:var(--rule);color:var(--ink)}
+[data-skin=ledger] .chipbtn[aria-pressed=true]{background:var(--rule);border-color:var(--rule);color:var(--paper)}
+[data-skin=ledger] .chipbtn.icon[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
+[data-skin=ledger] .chipbtn.icon::after,[data-skin=ledger] .iconbtn::after,[data-skin=ledger] .tip,[data-skin=ledger] .lookmenu{background:var(--lcard);color:var(--ink);border:1.5px solid var(--rule);border-radius:0;font-family:var(--f-body)}
+[data-skin=ledger] .fclear{background:none;border:0;color:var(--brass)}
+[data-skin=ledger] .seg button{background:transparent;color:var(--ink-2);border:1.5px solid var(--rule);border-radius:0!important;font:600 12px/1.2 var(--f-head);letter-spacing:.08em}
+[data-skin=ledger] .seg button[aria-pressed=true]{background:var(--rule);color:var(--paper)}
+
+/* tables: small capitals over a heavy rule, hairlines between rows */
+[data-skin=ledger] th{background:var(--lcard);color:var(--ink-3);font:600 11.5px var(--f-head);letter-spacing:.1em;text-transform:uppercase;border-bottom:3px solid var(--rule)}
+[data-skin=ledger] td{border-bottom:1px solid var(--hair)}
+[data-skin=ledger] tbody tr:hover{background:color-mix(in srgb,var(--brass-soft) 55%,transparent)}
+[data-skin=ledger] .tag{font-family:var(--f-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border:1.5px solid currentColor;border-radius:2px;padding:0 6px}
+[data-skin=ledger] .sell{color:var(--good)}[data-skin=ledger] .hold{color:var(--lbad)}[data-skin=ledger] .vendor{color:var(--brass)}
+[data-skin=ledger] .itemlink{text-decoration-color:var(--ink-3);font-weight:600}
+[data-skin=ledger] .itemlink:hover{color:var(--brass);text-decoration-color:var(--brass)}
+[data-skin=ledger] .liq-fast{color:var(--good)}[data-skin=ledger] .liq-steady{color:var(--brass)}[data-skin=ledger] .liq-slow{color:var(--warn)}[data-skin=ledger] .liq-rare{color:var(--lbad)}[data-skin=ledger] .liq-unknown,[data-skin=ledger] .liq-vendor{color:var(--ink-3)}
+[data-skin=ledger] .qty{background:var(--sunk);color:var(--ink-2);border-radius:2px}
+
+/* goal bar: ink outline, brass fill */
+[data-skin=ledger] #purse rect{rx:0}
+[data-skin=ledger] #purse rect:nth-of-type(1){fill:var(--lcard);stroke:var(--rule);stroke-width:1.5px}
+[data-skin=ledger] #purse rect:nth-of-type(2){fill:var(--brass-soft)}
+[data-skin=ledger] #purse rect:nth-of-type(3){fill:var(--brass)}
+[data-skin=ledger] #purse line{stroke:var(--rule)}
+[data-skin=ledger] #purse text{fill:var(--ink-2);font-family:var(--f-mono);font-size:11.5px}
+[data-skin=ledger] .bar{background:var(--sunk);border:1px solid var(--hair);border-radius:0}[data-skin=ledger] .bar i{background:var(--brass)}
+
+/* switch, toasts, footer, scrollbars */
+[data-skin=ledger] .switch .track{border-radius:2px;background:var(--sunk);border:1.5px solid var(--rule)}
+[data-skin=ledger] .switch .track::after{border-radius:1px;background:var(--rule);top:1.5px;left:1.5px}
+[data-skin=ledger] .switch input:checked+.track{background:var(--brass);border-color:var(--brass)}
+[data-skin=ledger] .switch input:checked+.track::after{background:var(--brass-ink)}
+[data-skin=ledger] .toast{background:var(--lcard);color:var(--ink);border:1.5px solid var(--rule);border-left:5px solid var(--brass);border-radius:0}
+[data-skin=ledger] .toast.err{border-left-color:var(--lbad)}
+[data-skin=ledger] .foot{border-top:3px solid var(--rule);opacity:1;color:var(--ink-3)}
+[data-skin=ledger] *{scrollbar-color:var(--hair) transparent}
+[data-skin=ledger] .tag.donebtn{background:transparent;min-height:0;padding:1px 7px}
+[data-skin=ledger] .tag.donebtn:hover{background:var(--sunk);filter:none}
+[data-skin=ledger] .tag.donebtn[aria-pressed=true]{color:var(--ink-3);border-style:dashed}
+[data-skin=ledger] .tag.donebtn{border-radius:2px;font:600 11px/1.4 var(--f-mono);text-transform:uppercase}
+[data-skin=ledger] .itemlink{background:none;border:0;color:var(--ink);font:600 15px/1.3 var(--f-body);letter-spacing:0;text-transform:none;padding:0;min-height:0;border-radius:0}
+[data-skin=ledger] .big .money,[data-skin=ledger] .big .money:not(.bare){font-size:inherit;font-weight:600}
+[data-skin=ledger] .fclear{font:600 12px var(--f-head);letter-spacing:.08em;text-transform:uppercase}
