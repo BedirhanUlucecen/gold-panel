@@ -241,3 +241,5 @@
 [data-skin=wow] aside #goldCard{margin-top:0}
 /* badge numbers centred: Friz sits low in its line box, so nudge the text up and line the disc up with the tab label */
 [data-skin=wow] .tabs .badge{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:21px;min-width:21px;padding:0 5px 1px;line-height:1;vertical-align:middle;position:relative;top:-1px}
+/* tooltips in Alegreya Sans (Bedo's pick) */
+[data-skin=wow] .tip,[data-skin=wow] .chipbtn.icon::after,[data-skin=wow] .iconbtn::after,[data-skin=wow] .thhelp::after,[data-skin=wow] .toast{font-family:'Alegreya Sans',sans-serif!important;font-size:14px}
