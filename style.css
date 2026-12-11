@@ -306,3 +306,6 @@ dialog.drawer .body{gap:0}
 #grabT td:last-child{max-width:420px}
 .g-sell,.g-flip,.g-craft{color:var(--ok)}.g-risky{color:var(--bad)}.g-watch{color:var(--mut)}
 .baits summary{cursor:pointer;color:var(--mut)}.baits div{margin:4px 0 0 14px}
+.tag.horde{color:#ff5b4a;border-color:#c8261a;background:rgb(170 20 10/.22)}
+[data-skin=wow] .tag.horde{background:rgb(140 10 5/.45);text-shadow:0 0 6px rgb(255 60 40/.35)}
+[data-skin=ledger] .tag.horde{color:#c8261a;background:transparent}

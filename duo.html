@@ -6,7 +6,7 @@
 <title>Duo · Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=54">
 <link rel="stylesheet" href="wow.css?v=52">
 <link rel="stylesheet" href="ledger.css?v=9">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower|kalimdor|ekingdoms|orgarena|moltencore|stratholme|wailing|zulgurub|zulfarrak|maraudon|brd|goldrush|goblinmine|goldencity)$/.test(b.img||'forge'))d.dataset.bg=b.img||'forge';if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
@@ -15,7 +15,7 @@
 .pcard{background:rgb(255 255 255/.04);border:1px solid #5a4330;border-radius:10px;padding:12px 14px}
 .pname{font-family:Cinzel,Georgia,serif;font-size:20px;color:#f1c75b}
 .bar{height:12px;border-radius:6px;background:#2b1d14;border:1px solid #6b5137;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:#e3b13f}
-.skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.skills .skdiv{width:1px;align-self:stretch;background:#6b5137;margin:0 6px}.chip.sec{opacity:.72;font-size:11px}.altline{font-size:13px;color:#d9c7a3;margin-top:4px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start;margin-top:18px;margin-bottom:30px}
 aside{position:sticky;top:12px;display:grid;gap:14px}
 .steps li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -51,13 +51,14 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </section>
   <section class="card">
     <h2 style="font-size:17px;margin-bottom:8px">Import</h2>
+    <label class="switch" style="margin-bottom:8px" title="Tick before pasting a bank alt's code: its goods and gold are added to your card. Bank alts set in Coffer's Settings are picked up on their own."><input type="checkbox" role="switch" id="altChk"><span class="track" aria-hidden="true"></span>Next code is my bank alt</label>
     <textarea id="paste" rows="2" placeholder="Paste your duo code (right-click the Escape menu button)" style="width:100%;font-size:13px;resize:vertical"></textarea>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
       <button id="useCode">Import code</button>
       <label class="ghost">File<input type="file" id="file" accept=".lua" hidden></label>
     </div>
     <div class="mut" id="msg" role="status" style="margin-top:8px;min-height:1.2em"></div>
-    <p class="mut" style="margin:6px 0 0">Shared with your partner: name, level, gold, riding goal, profession skills and how many farmed goods you carry. Nothing else.</p>
+    <p class="mut" style="margin:6px 0 0">Shared with your partner: name, level, gold, riding goal, profession skills and how many farmed goods you and your bank alts carry. Nothing else.</p>
   </section>
 </aside>
 </div>
@@ -95,16 +96,25 @@ async function loadPrices(){try{const [h,n]=await Promise.all([umbral('horde'),u
   catch(e){say('Couldn\'t reach Umbral Market ('+e.message+'). Showing the last prices this page saw.')}}
 
 /* ---- my numbers from a code or a save file ---- */
-function duoFrom(d,src){const goods={};for(const t of [d.goods,d.bags,d.bank])for(const[k,v]of Object.entries(t||{}))if(DUO_SET.has(String(k)))goods[k]=(goods[k]||0)+v;
+function duoFrom(d,src){const goods={};for(const t of [d.goods,d.bags,d.bank,d.mail])for(const[k,v]of Object.entries(t||{}))if(DUO_SET.has(String(k)))goods[k]=(goods[k]||0)+v;
   return {name:d.name,level:d.level||0,gold:d.gold||0,at:d.at||Math.round(Date.now()/1000),prof:d.professions||{},goods,src}}
+// Bank alts: Solo's list (gp-set.alts) or the "bank alt" tick. Their goods and gold ride on your own card.
+const soloAlts=()=>(local('gp-set')||{}).alts||[];
+function altsFromSolo(){const out={},chars=local('gp-chars')||{};for(const n of soloAlts()){const c=chars[n];if(c){const q=duoFrom(c,'Coffer');out[keyOf(n)]={name:n,at:q.at,gold:q.gold,goods:q.goods}}}return out}
+async function publishAlt(p){if(!db){say('The shared database isn\'t set up yet.');return}
+  const me=D.me&&D.players[keyOf(D.me)];if(!me){say('Paste your main character\'s code first, then your bank alt\'s.');return}
+  const prev=me.alts?.[keyOf(p.name)];if(prev&&prev.at>p.at){say(`You already have newer numbers for ${p.name} (${ago(prev.at)}).`);return}
+  await fs.setDoc(fs.doc(db,'duos',room,'players',keyOf(D.me)),{alts:{[keyOf(p.name)]:{name:p.name,at:p.at,gold:p.gold,goods:p.goods}}},{merge:true});say(`${p.name} added to ${D.me} as a bank alt.`)}
+const isAlt=p=>$('altChk').checked||(soloAlts().includes(p.name)&&D.me&&D.me!==p.name);
+async function publishAny(p){if(isAlt(p)){await publishAlt(p);$('altChk').checked=false}else await publish(p)}
 async function publish(p){if(!db){say('The shared database isn\'t set up yet.');return}
   const prev=D.players[keyOf(p.name)];if(prev&&prev.at>p.at){say(`You already have newer numbers (${ago(prev.at)}).`);return}
-  p.ride=prev?.ride??90;D.me=p.name;local('gp-duo-me',p.name);
+  p.ride=prev?.ride??90;p.alts={...(prev?.alts||{}),...altsFromSolo()};D.me=p.name;local('gp-duo-me',p.name);
   await fs.setDoc(fs.doc(db,'duos',room,'players',keyOf(p.name)),p);say(`${p.name} updated from ${p.src}.`)}
-$('useCode').onclick=async()=>{try{const {kind,data}=decodeCode($('paste').value);await publish(duoFrom(data,kind==='KLD1'?'duo code':'panel code'));$('paste').value=''}catch(e){say(e.message)}};
+$('useCode').onclick=async()=>{try{const {kind,data}=decodeCode($('paste').value);await publishAny(duoFrom(data,kind==='KLD1'?'duo code':'panel code'));$('paste').value=''}catch(e){say(e.message)}};
 $('paste').addEventListener('paste',()=>setTimeout(()=>$('useCode').click(),50));
 async function readFile(f){try{const txt=new TextDecoder('latin1').decode(await f.arrayBuffer());if(!txt.includes('KorksanLinkDB'))throw new Error('Drop a KorksanLink.lua save file here.');
-  const ch=fromKorksan(parseLua(txt).KorksanLinkDB||{});await publish(duoFrom({...ch,professions:ch.professions},'save file'))}catch(e){say(e.message)}}
+  const ch=fromKorksan(parseLua(txt).KorksanLinkDB||{});await publishAny(duoFrom({...ch,professions:ch.professions},'save file'))}catch(e){say(e.message)}}
 $('file').onchange=e=>e.target.files[0]&&readFile(e.target.files[0]);
 ['dragover','dragenter'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)readFile(f)});
@@ -117,15 +127,19 @@ $('addStep').onsubmit=e=>{e.preventDefault();const t=$('stepText').value.trim();
   fs.updateDoc(fs.doc(db,'duos',room),{[`steps.${newId().slice(0,8)}`]:{t,done:false,o}});$('stepText').value=''};
 
 /* ---- render ---- */
+const SECONDARY=new Set(['Cooking','Fishing','First Aid']);
+function sumGoods(p){const g={...(p.goods||{})};for(const a of Object.values(p.alts||{}))for(const[k,v]of Object.entries(a.goods||{}))g[k]=(g[k]||0)+v;return g}
 function render(){
-  const ps=Object.values(D.players).sort((a,b)=>(a.name===D.me?-1:b.name===D.me?1:0)||String(a.name).localeCompare(b.name));
+  const ps=Object.values(D.players).map(p=>({...p,own:p.gold,gold:(p.gold||0)+Object.values(p.alts||{}).reduce((t,a)=>t+(a.gold||0),0),goods:sumGoods(p)})).sort((a,b)=>(a.name===D.me?-1:b.name===D.me?1:0)||String(a.name).localeCompare(b.name));
   $('players').innerHTML=ps.length?ps.map(p=>{const ride=(p.ride||90)*1e4,pct=Math.min(100,100*(p.gold||0)/ride);
-    const sk=Object.entries(p.prof||{}).filter(([,v])=>v&&v[1]>1).map(([n,v])=>`<span class="chip">${esc(n)} ${v[0]}/${v[1]}</span>`).join('');
+    const pr=Object.entries(p.prof||{}).filter(([,v])=>v&&v[1]>1),chip=([n,v])=>`<span class="chip${SECONDARY.has(n)?' sec':''}">${esc(n)} ${v[0]}/${v[1]}</span>`,prim=pr.filter(([n])=>!SECONDARY.has(n)),sec=pr.filter(([n])=>SECONDARY.has(n));
+    const sk=prim.map(chip).join('')+(prim.length&&sec.length?'<span class="skdiv" aria-hidden="true"></span>':'')+sec.map(chip).join('');
+    const al=Object.values(p.alts||{}),altLine=al.length?`<div class="altline">${al.map(a=>`+ ${esc(a.name)} ${gh(a.gold||0,'bare')} <span class="mut">bank alt · ${ago(a.at)}</span>`).join('<br>')}</div>`:'';
     return `<div class="pcard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="pname">${esc(p.name)}</span><span style="font-size:13px;color:#d9c7a3">level ${p.level} · ${ago(p.at)}</span></div>
       <div style="font-size:22px;color:#f1c75b;font-family:Cinzel,Georgia,serif;margin-top:4px">${gh(p.gold,'bare')}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div style="font-size:13px;color:#d9c7a3">${p.gold>=ride?'Riding covered':`${g(ride-p.gold)} to go for riding`} · goal <input type="number" min="0" value="${p.ride||90}" data-ride="${esc(keyOf(p.name))}" aria-label="Riding goal for ${esc(p.name)}" style="width:62px;min-height:26px;padding:1px 6px;background:transparent;color:inherit;border-color:#6b5137">g</div>
-      <div class="skills">${sk}</div></div>`}).join(''):`<div class="pcard"><div class="pname">Duo</div><div class="mut" style="color:#d9c7a3">${db?'Nobody has posted numbers yet. In game, right-click the letter button at the bottom right of the Escape menu, then paste the code on the right.':esc(D.intro||'Loading…')}</div></div>`;
+      ${altLine}<div class="skills">${sk}</div></div>`}).join(''):`<div class="pcard"><div class="pname">Duo</div><div class="mut" style="color:#d9c7a3">${db?'Nobody has posted numbers yet. In game, right-click the letter button at the bottom right of the Escape menu, then paste the code on the right.':esc(D.intro||'Loading…')}</div></div>`;
   $('cPrice').textContent=D.horde?`Prices ${ago(D.horde.at)}`:'Prices loading…';
   // goods
   const [p1,p2]=ps;$('h1').textContent=p1?.name?.split(' ')[0]||'Player 1';$('h2').textContent=p2?.name?.split(' ')[0]||'Player 2';
@@ -133,7 +147,7 @@ function render(){
   const rows=DUO_GOODS.map(id=>{const h=H[id],n=N[id];if(!h&&!n)return null;const c1=p1?.goods?.[id]||0,c2=p2?.goods?.[id]||0;if(only&&!c1&&!c2)return null;
     const hn=h?Math.min(h[0],h[1]||h[0])*(1-HCUT):0,nn=n?n[0]*(1-NCUT):0,best=hn>=nn?'Horde':'Booty Bay',per=Math.max(hn,nn);
     return {id,h,n,best,c1,c2,worth:per*(c1+c2),per,diff:hn&&nn?Math.round(Math.abs(hn-nn)/Math.min(hn,nn)*100):null}}).filter(Boolean).sort((a,b)=>b.worth-a.worth||b.per-a.per);
-  $('goodsT').tBodies[0].innerHTML=rows.map(r=>`<tr><td>${esc(meta(r.id).name||r.id)}</td><td class="num">${gh(r.h?.[0])}</td><td class="num">${gh(r.h?.[1])}</td><td class="num">${gh(r.n?.[0])}</td><td><span class="tag ${r.best==='Horde'?'keep':'vendor'}">${r.best}</span>${r.diff!=null?` <span class="mut">+${r.diff}%</span>`:''}</td><td class="num">${r.c1||''}</td><td class="num">${r.c2||''}</td><td class="num">${r.worth?gh(r.worth):''}</td></tr>`).join('')||`<tr><td colspan="8" class="mut">${D.horde?(only?'Neither of you holds farmed goods yet. Untick "Only what we hold" to see all prices.':'No prices.'):'Loading prices…'}</td></tr>`;
+  $('goodsT').tBodies[0].innerHTML=rows.map(r=>`<tr><td>${esc(meta(r.id).name||r.id)}</td><td class="num">${gh(r.h?.[0])}</td><td class="num">${gh(r.h?.[1])}</td><td class="num">${gh(r.n?.[0])}</td><td><span class="tag ${r.best==='Horde'?'horde':'vendor'}">${r.best}</span>${r.diff!=null?` <span class="mut">+${r.diff}%</span>`:''}</td><td class="num">${r.c1||''}</td><td class="num">${r.c2||''}</td><td class="num">${r.worth?gh(r.worth):''}</td></tr>`).join('')||`<tr><td colspan="8" class="mut">${D.horde?(only?'Neither of you holds farmed goods yet. Untick "Only what we hold" to see all prices.':'No prices.'):'Loading prices…'}</td></tr>`;
   // steps
   $('steps').innerHTML=stepsSorted().map(([id,s])=>`<li class="${s.done?'done':''}"><input type="checkbox" data-id="${id}" ${s.done?'checked':''} aria-label="Done"><span>${esc(s.t)}${s.done&&s.by?` <span class="mut">(${esc(s.by.split(' ')[0])})</span>`:''}</span><button class="x" data-del="${id}" aria-label="Remove step">×</button></li>`).join('')||'<li class="mut">No steps yet.</li>';
   document.title=(ps.length>1?ps.map(p=>p.name.split(' ')[0]).join(' + ')+' · ':'')+'Duo · Coffer';
