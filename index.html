@@ -81,14 +81,14 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <div class="panelfoot"><span class="sellsum" id="sellSum" hidden></span><button class="fclear" id="undoAll" hidden>Uncheck all</button></div>
   </section>
   <section id="tGoods" role="tabpanel" hidden>
-    <p class="mut" style="margin:0 0 6px">Horde auction house, now against the 5-day average. A jump of 22% or more usually falls back the next day: sell into it.</p>
+    <p class="mut" style="margin:0 0 6px">Horde AH price against the 5-day average. A jump of 22%+ usually falls back next day: sell into it.</p>
     <div class="scroll panel"><table id="goodsT"><thead><tr><th>Item</th><th class="num">Now</th><th class="num">5-day avg</th><th class="num">Change</th><th class="num">Listed</th><th>Sells</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tHold" role="tabpanel" hidden>
     <div class="scroll panel"><table class="stack" id="holdT"><thead><tr><th>Item</th><th>Who</th><th class="num">Now</th><th class="num">5-day avg</th><th>Advice</th><th>Note</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tFlip" role="tabpanel" hidden>
-    <p class="mut" style="margin:0 0 6px">Buy on the neutral auction house (Booty Bay, Gadgetzan, Everlook), relist on the Horde one. Sell price is today's Horde price or its 5-day average, whichever is lower (leaning toward the usual sale price when few sell a day), after the 5% cut. Shown when you keep at least 10s and 20% per item, best first by profit weighted by how actively it sells. Only the cheapest neutral listing is known, so check how many sit at that price before buying.</p>
+    <p class="mut" style="margin:0 0 6px">Buy on the Goblin AH, relist on Horde. Profit is after the 5% cut; only the cheapest Goblin listing is known, so check its stock first.</p>
     <div class="scroll panel"><table class="stack" id="flipT"><thead><tr><th>Item</th><th class="num">Buy (Goblin)</th><th class="num">Sell (Horde)</th><th class="num">Profit</th><th class="num">Margin</th><th>Sells on Horde</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tCraft" role="tabpanel" hidden>
@@ -328,7 +328,7 @@ function renderCraft(){const C=craftRows(),main=S.chars[S.set.main];const learn=
     tb.innerHTML=`<tr><td colspan="${cols}" class="mut">${!main?'No character yet.':!RECIPES||!S.prices?'Loading recipes and prices…':'Your character data has no recipes yet. In game, open your Blacksmithing window and your Smelting window once (KorksanLink 0.3.2 saves them), then paste a new code or drop KorksanLink.lua here.'}</td></tr>`;return}
   $('nCraft').textContent=C.known.length;$('nKnown').textContent=C.known.length;$('nLearn').textContent=C.learn.length;
   const sk=Object.keys(main.recipes||{}).map(n=>`${n} ${main.professions?.[n]?.[0]||main.recipes[n].level||'?'}`).join(', ');
-  $('craftNote').textContent=(learn?`Up to 25 points above your skill (${sk}). `:`${knownN} recipes known (${sk}). `)+'Best first: profit weighted by how actively it sells.';
+  $('craftNote').textContent=(learn?`Up to 25 points above your skill (${sk}). `:`${knownN} recipes known (${sk}). `)+'Sorted by profit and how fast it sells.';
   $('craftNote').title='Mats you hold count at what they would sell for; the rest at the cheapest of auction house, vendor or making it yourself. Sale price: today\'s or the 5-day average, whichever is lower, after the 5% auction cut, or the vendor price if that is higher. How it sells comes from Umbral Market: units sold a day, the share of listings that sell, days of supply already listed and how much the price swings.';
   const all=learn?C.learn:C.known;
   const rows=all.filter(x=>fText('tCraft',x.name)&&fChip('tCraft','prof',x.prof)&&fChip('tCraft','liq',LIQCHIP[x.liq.k])&&(!learn||fChip('tCraft','src',x.src)));
