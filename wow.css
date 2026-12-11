@@ -297,3 +297,5 @@
 
 #bgSet{display:none}
 [data-skin=wow] #bgSet{display:block}
+/* badge numbers: optically centred (text-indent from the ink measurement in index.html), and dropped so the ink sits mid-disc */
+[data-skin=wow] .tabs .badge{padding:1px calc(5px - var(--dx,0px)) 0 calc(5px + var(--dx,0px))}

@@ -126,9 +126,9 @@ function lookPicker(box){if(!box)return;let m=applyTheme(local('gp-theme'));cons
   sync()}
 // Settings: the gear opens a panel that slides over the page from the right; the page under it stays as it was
 // WoW look's top bar: Sunset or Ragefire picture, optionally fading into the page. Kept in gp-bg; the head script applies it before paint.
-function applyBg(b){const d=document.documentElement;if(b.img==='ragefire')d.dataset.bg='ragefire';else delete d.dataset.bg;if(b.fade!==false)d.dataset.fade='';else delete d.dataset.fade}
+function applyBg(b){const d=document.documentElement;if(b.img==='ragefire')d.dataset.bg='ragefire';else delete d.dataset.bg;if(b.fade===true)d.dataset.fade='';else delete d.dataset.fade}
 function bgPicker(){const sel=document.getElementById('bgSel'),fade=document.getElementById('bgFade');if(!sel)return;const b=local('gp-bg')||{};
-  sel.value=b.img==='ragefire'?'ragefire':'sunset';fade.checked=b.fade!==false;applyBg(b);
+  sel.value=b.img==='ragefire'?'ragefire':'sunset';fade.checked=b.fade===true;applyBg(b);
   const save=()=>{const v={img:sel.value,fade:fade.checked};local('gp-bg',v);applyBg(v);dispatchEvent(new Event('resize'))};sel.onchange=save;fade.onchange=save}
 function setupSettings(btn,dlg,close,lookBox){lookPicker(lookBox);bgPicker();if(!btn||!dlg)return;
   btn.onclick=()=>{dlg.showModal();dlg.classList.add('open')};

@@ -7,9 +7,9 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
 <link rel="stylesheet" href="style.css?v=41">
-<link rel="stylesheet" href="wow.css?v=40">
+<link rel="stylesheet" href="wow.css?v=41">
 <link rel="stylesheet" href="ledger.css?v=5">
-<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(b.img==='ragefire')d.dataset.bg='ragefire';if(b.fade!==false)d.dataset.fade=''}catch(e){}</script>
+<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(b.img==='ragefire')d.dataset.bg='ragefire';if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
 .idrow{display:flex;gap:14px;align-items:center}
@@ -176,7 +176,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=27"></script>
+<script src="common.js?v=28"></script>
 <script src="charts.js?v=17"></script>
 <script src="filters.js?v=22"></script>
 <script>
@@ -500,7 +500,15 @@ $('goldWho').onchange=renderGold;
   for(const b of document.querySelectorAll('.tabs [data-tip]')){b.addEventListener('mouseenter',()=>show(b));b.addEventListener('mouseleave',hide);b.addEventListener('focus',()=>show(b));b.addEventListener('blur',hide);b.addEventListener('click',hide)}}
 
 // tab counts of 0 hide their badge
-{const zero=()=>{for(const b of document.querySelectorAll('.tabs .badge'))b.toggleAttribute('data-zero',b.textContent.trim()==='0')};
+// and each number is centred by its ink, not its advance width (Friz's "1" carries a wide left bearing that pushes "15" to the right)
+{const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),memo={};cv.width=160;cv.height=60;
+ // ink offset by drawing the number and scanning its pixels (exact for this font), so dx = how far to move it right to centre its ink
+ const inkDx=(t,font)=>{const k=font+'|'+t;if(k in memo)return memo[k];cx.clearRect(0,0,160,60);cx.font=font;cx.fillStyle='#000';cx.textBaseline='middle';cx.fillText(t,40,30);
+  const d=cx.getImageData(0,0,160,60).data;let L=999,R=-1;for(let x=0;x<160;x++)for(let y=0;y<60;y++)if(d[(y*160+x)*4+3]>60){if(x<L)L=x;if(x>R)R=x;break}
+  return memo[k]=R<0?0:cx.measureText(t).width/2-((L+R+1)/2-40)};
+ const zero=()=>{for(const b of document.querySelectorAll('.tabs .badge')){const t=b.textContent.trim();b.toggleAttribute('data-zero',t==='0');
+  const cs=getComputedStyle(b),dx=inkDx(t,`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`);b.style.setProperty('--dx',(Math.round(dx*4)/4||0)+'px')}};
+ document.fonts?.ready.then(zero);
   new MutationObserver(zero).observe(document.querySelector('main .tabs'),{subtree:true,childList:true,characterData:true});zero()}
 
 // Sidebar: the main character's gold over time, small
