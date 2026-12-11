@@ -15,7 +15,7 @@
 .pcard{background:rgb(255 255 255/.04);border:1px solid #5a4330;border-radius:10px;padding:12px 14px}
 .pname{font-family:Cinzel,Georgia,serif;font-size:20px;color:#f1c75b}
 .bar{height:12px;border-radius:6px;background:#2b1d14;border:1px solid #6b5137;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:#e3b13f}
-.skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.skills .skdiv{width:1px;align-self:stretch;background:#6b5137;margin:0 6px}.chip.sec{opacity:.72;font-size:11px}.altline{font-size:13px;color:#d9c7a3;margin-top:4px}
+.skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.skills .skdiv{width:1px;align-self:stretch;background:#6b5137;margin:0 6px}.chip.sec{opacity:.72;font-size:11px}.dport{position:relative;width:48px;height:48px;flex:none}.dport img{width:100%;height:100%;border-radius:6px;display:block}.dport.race img{border-radius:50%}[data-skin=wow] .dport img{position:absolute;inset:6px;width:36px;height:36px}[data-skin=wow] .dport::after{content:'';position:absolute;inset:0;background:url(img/wow/portrait-ring.png) center/100% 100%;pointer-events:none}.altline{font-size:13px;color:#d9c7a3;margin-top:4px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start;margin-top:18px;margin-bottom:30px}
 aside{position:sticky;top:12px;display:grid;gap:14px}
 .steps li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -58,7 +58,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
       <label class="ghost">File<input type="file" id="file" accept=".lua" hidden></label>
     </div>
     <div class="mut" id="msg" role="status" style="margin-top:8px;min-height:1.2em"></div>
-    <p class="mut" style="margin:6px 0 0">Shared with your partner: name, level, gold, riding goal, profession skills and how many farmed goods you and your bank alts carry. Nothing else.</p>
+    <p class="mut" style="margin:6px 0 0">Shared with your partner: name, class, portrait, level, gold, riding goal, profession skills and how many farmed goods you and your bank alts carry. Nothing else.</p>
   </section>
 </aside>
 </div>
@@ -72,7 +72,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 </dialog>
 <footer class="foot"><div class="wrap">Prices: data by <a href="https://umbralmarket.com/forever" target="_blank" rel="noopener">Umbral Market</a></div></footer>
 
-<script src="common.js?v=35"></script>
+<script src="common.js?v=34"></script>
 <script src="firebase-config.js"></script>
 <script type="module">
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -97,7 +97,7 @@ async function loadPrices(){try{const [h,n]=await Promise.all([umbral('horde'),u
 
 /* ---- my numbers from a code or a save file ---- */
 function duoFrom(d,src){const goods={};for(const t of [d.goods,d.bags,d.bank,d.mail])for(const[k,v]of Object.entries(t||{}))if(DUO_SET.has(String(k)))goods[k]=(goods[k]||0)+v;
-  return {name:d.name,level:d.level||0,gold:d.gold||0,at:d.at||Math.round(Date.now()/1000),prof:d.professions||{},goods,src}}
+  return {name:d.name,class:d.class||'',race:d.race||'',sex:d.sex||0,level:d.level||0,gold:d.gold||0,at:d.at||Math.round(Date.now()/1000),prof:d.professions||{},goods,src}}
 // Bank alts: Solo's list (gp-set.alts) or the "bank alt" tick. Their goods and gold ride on your own card.
 const soloAlts=()=>(local('gp-set')||{}).alts||[];
 function altsFromSolo(){const out={},chars=local('gp-chars')||{};for(const n of soloAlts()){const c=chars[n];if(c){const q=duoFrom(c,'Coffer');out[keyOf(n)]={name:n,at:q.at,gold:q.gold,goods:q.goods}}}return out}
@@ -109,7 +109,7 @@ const isAlt=p=>$('altChk').checked||(soloAlts().includes(p.name)&&D.me&&D.me!==p
 async function publishAny(p){if(isAlt(p)){await publishAlt(p);$('altChk').checked=false}else await publish(p)}
 async function publish(p){if(!db){say('The shared database isn\'t set up yet.');return}
   const prev=D.players[keyOf(p.name)];if(prev&&prev.at>p.at){say(`You already have newer numbers (${ago(prev.at)}).`);return}
-  p.ride=prev?.ride??90;p.alts={...(prev?.alts||{}),...altsFromSolo()};D.me=p.name;local('gp-duo-me',p.name);
+  p.ride=prev?.ride??90;p.race=p.race||prev?.race||'';p.sex=p.sex||prev?.sex||0;p.portrait=myPortrait(p.name)||'';p.alts={...(prev?.alts||{}),...altsFromSolo()};D.me=p.name;local('gp-duo-me',p.name);
   await fs.setDoc(fs.doc(db,'duos',room,'players',keyOf(p.name)),p);say(`${p.name} updated from ${p.src}.`)}
 $('useCode').onclick=async()=>{try{const {kind,data}=decodeCode($('paste').value);await publishAny(duoFrom(data,kind==='KLD1'?'duo code':'panel code'));$('paste').value=''}catch(e){say(e.message)}};
 $('paste').addEventListener('paste',()=>setTimeout(()=>$('useCode').click(),50));
@@ -119,6 +119,7 @@ $('file').onchange=e=>e.target.files[0]&&readFile(e.target.files[0]);
 ['dragover','dragenter'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)readFile(f)});
 
+function syncPortrait(){const me=D.me&&D.players[keyOf(D.me)];if(!me||!db)return;const mine=myPortrait(D.me)||'';if((me.portrait||'')!==mine)fs.setDoc(fs.doc(db,'duos',room,'players',keyOf(D.me)),{portrait:mine},{merge:true})}
 /* ---- plan checklist ---- */
 const stepsSorted=()=>Object.entries(D.steps).filter(([,s])=>s).sort((a,b)=>(a[1].o||0)-(b[1].o||0));
 $('steps').onchange=e=>{const id=e.target.dataset.id;if(id&&db)fs.updateDoc(fs.doc(db,'duos',room),{[`steps.${id}.done`]:e.target.checked,[`steps.${id}.by`]:D.me||''})};
@@ -135,7 +136,8 @@ function render(){
     const pr=Object.entries(p.prof||{}).filter(([,v])=>v&&v[1]>1),chip=([n,v])=>`<span class="chip${SECONDARY.has(n)?' sec':''}">${esc(n)} ${v[0]}/${v[1]}</span>`,prim=pr.filter(([n])=>!SECONDARY.has(n)),sec=pr.filter(([n])=>SECONDARY.has(n));
     const sk=prim.map(chip).join('')+(prim.length&&sec.length?'<span class="skdiv" aria-hidden="true"></span>':'')+sec.map(chip).join('');
     const al=Object.values(p.alts||{}),altLine=al.length?`<div class="altline">${al.map(a=>`+ ${esc(a.name)} ${gh(a.gold||0,'bare')} <span class="mut">bank alt · ${ago(a.at)}</span>`).join('<br>')}</div>`:'';
-    return `<div class="pcard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="pname">${esc(p.name)}</span><span style="font-size:13px;color:#d9c7a3">level ${p.level} · ${ago(p.at)}</span></div>
+    const por=p.portrait||racePortrait(p.race,p.sex);
+    return `<div class="pcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="display:flex;align-items:center;gap:10px"><span class="dport${por?' race':''}"><img src="${esc(por||classIcon(p.class))}" alt=""></span><span class="pname">${esc(p.name)}</span></span><span style="font-size:13px;color:#d9c7a3">level ${p.level} · ${ago(p.at)}</span></div>
       <div style="font-size:22px;color:#f1c75b;font-family:Cinzel,Georgia,serif;margin-top:4px">${gh(p.gold,'bare')}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div style="font-size:13px;color:#d9c7a3">${p.gold>=ride?'Riding covered':`${g(ride-p.gold)} to go for riding`} · goal <input type="number" min="0" value="${p.ride||90}" data-ride="${esc(keyOf(p.name))}" aria-label="Riding goal for ${esc(p.name)}" style="width:62px;min-height:26px;padding:1px 6px;background:transparent;color:inherit;border-color:#6b5137">g</div>
@@ -167,7 +169,7 @@ else{
   if(!room){room=newId();await f.setDoc(f.doc(db,'duos',room),{created:Date.now(),steps:Object.fromEntries(DEFAULT_STEPS.map((t,i)=>[newId().slice(0,8),{t,done:false,o:i}]))});say('New duo room made. Click "Invite partner" and send it to your partner.')}
   local('gp-duo-room',room);if(!hashRoom)history.replaceState(null,'','#r='+room);$('cRoom').textContent='Room: '+room.slice(0,6)+'…';
   f.onSnapshot(f.doc(db,'duos',room),s=>{D.steps=s.data()?.steps||{};render()},e=>say('Database: '+e.message));
-  f.onSnapshot(f.collection(db,'duos',room,'players'),q=>{D.players={};q.forEach(d=>D.players[d.id]=d.data());render()},e=>say('Database: '+e.message));
+  f.onSnapshot(f.collection(db,'duos',room,'players'),q=>{D.players={};q.forEach(d=>D.players[d.id]=d.data());render();syncPortrait()},e=>say('Database: '+e.message));
 }
 </script>
 </body>

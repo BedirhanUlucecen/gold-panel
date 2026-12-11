@@ -174,7 +174,8 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
       <button type="button" class="ghost" id="addGoal">Add goal</button></section>
     <section class="sset"><h3>Characters</h3>
       <label class="mut" for="mainSel">Main</label><select id="mainSel" style="width:100%;margin-top:4px"></select>
-      <label class="mut" for="porSel" style="display:block;margin-top:12px">Portrait</label><select id="porSel" style="width:100%;margin-top:4px"><option value="auto">From the game</option><option value="male">Male</option><option value="female">Female</option><option value="class">Class icon</option></select>
+      <label class="mut" for="porSel" style="display:block;margin-top:12px">Portrait</label><select id="porSel" style="width:100%;margin-top:4px"><option value="auto">From the game</option><option value="male">Male</option><option value="female">Female</option><option value="class">Class icon</option><option value="custom">My picture</option></select>
+      <div style="display:flex;gap:6px;margin-top:6px"><label class="ghost" role="button" tabindex="0" style="cursor:pointer;font-size:12px;padding:3px 10px" title="A screenshot of your in-game portrait works best. Crop it to the face first; the middle square is used.">Upload picture<input type="file" id="porFile" accept="image/*" hidden></label><button type="button" class="ghost" id="porDel" style="font-size:12px;padding:3px 10px;min-height:0" hidden>Remove picture</button></div>
       <div class="mut" style="margin-top:12px">Bank alts</div><div id="alts" style="margin-top:4px"></div>
       <label class="mut" for="keep" style="display:block;margin-top:12px">Always keep</label><textarea id="keep" rows="3" placeholder="One item per line" style="width:100%;margin-top:4px"></textarea>
       <div class="mut">"Plans:" items are kept too.</div></section>
@@ -198,7 +199,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=35"></script>
+<script src="common.js?v=34"></script>
 <script src="charts.js?v=18"></script>
 <script src="forecast.js?v=1"></script>
 <script src="filters.js?v=22"></script>
@@ -210,9 +211,8 @@ const TOOLS=new Set(['Mining Pick','Blacksmith Hammer','Fishing Pole','Arclight 
 const S={chars:{}, prices:null, set:{main:'', alts:[], ride:90, dual:50, keep:['Cozy Sleeping Bag']}};fcUse(()=>S.umbral);
 // Goals run in order; each one's gold is on top of the ones before. at = running total in copper.
 // Character portrait: the game's race/sex portrait when the export carries race (and sex, or Settings says which); else the class icon.
-const RACES={orc:'orc',troll:'troll',tauren:'tauren',scourge:'scourge',undead:'scourge',human:'human',dwarf:'dwarf',gnome:'gnome',nightelf:'nightelf','night elf':'nightelf',bloodelf:'bloodelf','blood elf':'bloodelf',draenei:'draenei',goblin:'goblin'};
-function portraitOf(ch){const pick=S.set.portrait||'auto';if(pick==='class')return null;const race=RACES[String(ch?.race||'').toLowerCase()];if(!race)return null;
-  const sex=pick==='male'||pick==='female'?pick:ch.sex===3?'female':ch.sex===2?'male':null;return sex?`img/wow/portrait-${sex}-${race}.png`:null}
+function portraitOf(ch){const pick=S.set.portrait||'auto';if(pick==='class')return null;if(pick==='custom'&&myPortrait(ch?.name))return myPortrait(ch.name);
+  return racePortrait(ch?.race,pick==='male'?2:pick==='female'?3:ch?.sex)}
 function goalSteps(){let t=0;return(S.set.goals||[]).filter(x=>+x.gold>0).map(x=>({name:(x.name||'').trim()||'Goal',gold:+x.gold,at:(t+=+x.gold)*1e4}))};
 
 // Messages show as small toasts at the bottom right. Errors stay longer and are tinted red.
@@ -592,7 +592,7 @@ function render(){
   renderCraft();
   const all=Object.keys(S.chars).sort();$('mainSel').innerHTML=all.map(n=>`<option ${n===S.set.main?'selected':''}>${esc(n)}</option>`).join('')||'<option>No characters yet</option>';
   $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">None yet. Import a code on an alt.</div>';
-  if(!$('goalList').contains(document.activeElement))drawGoalList();$('porSel').value=S.set.portrait||'auto';if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
+  if(!$('goalList').contains(document.activeElement))drawGoalList();$('porSel').value=S.set.portrait||'auto';$('porDel').hidden=!myPortrait(S.set.main);if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
 }
 // Goal bar (Bedo's pick "A"): one equal section per goal whatever its price, each filling toward its own goal.
 // Done = full with a tick, the current one says how much is left (said once, nothing repeats it under the bar), later ones are empty.
@@ -773,7 +773,9 @@ $('alts').onchange=e=>{if(e.target.type!=='checkbox')return;S.set.alts=[...$('al
     if(b.classList.contains('gdel'))G.splice(i,1);else{const j=i+ +b.dataset.m;if(j<0||j>=G.length)return;[G[i],G[j]]=[G[j],G[i]]}
     saveSet();drawGoalList();render();const r=gl.children[b.classList.contains('gdel')?Math.min(i,G.length-1):i+ +b.dataset.m];(r?.querySelector(b.classList.contains('gdel')?'.gname':`[data-m="${b.dataset.m}"]:not(:disabled)`)||r?.querySelector('.gname')||$('addGoal')).focus()};
   $('addGoal').onclick=()=>{S.set.goals.push({name:'',gold:0});saveSet();drawGoalList();gl.lastElementChild.querySelector('.gname').focus()}}
-$('porSel').onchange=e=>{S.set.portrait=e.target.value;saveSet();render()};
+$('porSel').onchange=e=>{S.set.portrait=e.target.value;saveSet();if(e.target.value==='custom'&&!myPortrait(S.set.main))$('porFile').click();render()};
+$('porFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{setMyPortrait(S.set.main,await makePortrait(f));S.set.portrait='custom';saveSet();render();say('Portrait saved. The Duo page shares it next time it opens.')}catch(err){say(err.message,'err')}};
+$('porDel').onclick=()=>{setMyPortrait(S.set.main,null);if(S.set.portrait==='custom')S.set.portrait='auto';saveSet();render()};
 $('keep').onchange=e=>{S.set.keep=e.target.value.split('\n').map(s=>s.trim()).filter(Boolean);saveSet();render()};
 
 /* ---- start ---- */

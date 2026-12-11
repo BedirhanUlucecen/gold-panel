@@ -154,3 +154,13 @@ function setupSettings(btn,dlg,close,lookBox){lookPicker(lookBox);bgPicker();if(
   close&&(close.onclick=shut);dlg.addEventListener('cancel',e=>{e.preventDefault();shut()});
   dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)shut()}});
   dlg.addEventListener('close',()=>btn.focus())}
+
+/* ---- portraits: race/sex art from the game, or the player's own uploaded picture (gp-portraits, by character name) ---- */
+const RACES={orc:'orc',troll:'troll',tauren:'tauren',scourge:'scourge',undead:'scourge',human:'human',dwarf:'dwarf',gnome:'gnome',nightelf:'nightelf','night elf':'nightelf',bloodelf:'bloodelf','blood elf':'bloodelf',draenei:'draenei',goblin:'goblin'};
+function racePortrait(race,sex){const r=RACES[String(race||'').toLowerCase()],s=sex===3?'female':sex===2?'male':null;return r&&s?`img/wow/portrait-${s}-${r}.png`:null}
+const classIcon=c=>`img/wow/class-${String(c||'warrior').toLowerCase()}.png`;
+function myPortrait(name){return name?(local('gp-portraits')||{})[name]||null:null}
+function setMyPortrait(name,url){if(!name)return;const m=local('gp-portraits')||{};if(url)m[name]=url;else delete m[name];local('gp-portraits',m)}
+// Middle square of the picture, 128px JPEG (a few KB, small enough to share in the duo room).
+function makePortrait(file){return new Promise((ok,bad)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const n=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=128;
+  c.getContext('2d').drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,128,128);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};img.onerror=()=>bad(new Error('That file isn\'t a picture this browser can read.'));img.src=u})}
