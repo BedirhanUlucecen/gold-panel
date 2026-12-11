@@ -37,6 +37,10 @@ crop('Buttons/UI-SILVER-BUTTON-UP.PNG', (0, 0, 80, 26), 'button-silver-up.png')
 crop('Buttons/UI-SILVER-BUTTON-DOWN.PNG', (0, 0, 80, 26), 'button-silver-down.png')
 crop('PaperDollInfoFrame/UI-CHARACTER-ACTIVETAB.PNG', (5, 1, 123, 38), 'tab-active.png')
 crop('PaperDollInfoFrame/UI-CHARACTER-INACTIVETAB.PNG', (7, 0, 120, 30), 'tab-inactive.png')
+# closed tab boxes for the filter chips: the tab's rounded bottom edge mirrored onto the top
+for nm in ('tab-active', 'tab-inactive'):
+    _t = Image.open(os.path.join(OUT, nm + '.png')); _w, _h = _t.size; _c = _t.copy()
+    _c.paste(_t.transpose(Image.FLIP_TOP_BOTTOM).crop((0, 0, _w, _h // 2)), (0, 0)); save(_c, nm + '-closed.png')
 crop('COMMON/Common-Input-Border.PNG', (0, 0, 128, 20), 'input.png')
 for st in ('Up', 'Down', 'Check', 'Highlight'):
     crop(f'Buttons/UI-CheckBox-{st}.PNG', (4, 4, 28, 28), f'check-{st.lower()}.png')
