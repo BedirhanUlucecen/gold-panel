@@ -6,9 +6,9 @@
 <title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=44">
-<link rel="stylesheet" href="wow.css?v=48">
-<link rel="stylesheet" href="ledger.css?v=8">
+<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="wow.css?v=49">
+<link rel="stylesheet" href="ledger.css?v=9">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower|kalimdor|ekingdoms|orgarena|moltencore|stratholme|wailing|zulgurub|zulfarrak|maraudon|brd|goldrush|goblinmine|goldencity)$/.test(b.img))d.dataset.bg=b.img;if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
@@ -65,15 +65,19 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   <nav class="nav"><span class="brand"><img src="img/logo-coins.png" alt="">Coffer</span><a href="./" aria-current="page">Solo</a><a href="duo.html">Duo</a><span class="sp"></span>
     <button id="refresh">Rescan</button><button id="gearBtn" class="iconbtn gearbtn" aria-label="Settings" aria-haspopup="dialog" data-tip="Settings"><img class="gearic" src="img/wow/icon-gear.png" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
   <div class="hero">
-    <div class="idrow"><div class="pport" id="pport" hidden><img class="ic" id="pportImg" alt=""><span class="plvl" id="plvl"></span></div><div>
-      <div class="who" id="who">No character yet: paste a code from the game</div><div class="whosub" id="whoSub"></div>
-      <div id="goalLine" style="margin-top:4px">Paste your KorksanLink code to start.</div>
-      <div class="fresh"><span id="cData">Inventory: none</span><span id="cPrice">Prices: none</span></div>
-    </div></div>
-    <div class="mid"><div class="big" id="gold">—</div><div class="purse"><div id="purse" class="gb" role="img" aria-label="Progress toward your goals"></div></div></div>
-    <div class="topopp" id="topOpp" hidden><div class="t">Top opportunity</div><div class="i" id="topOppI"></div><div class="p" id="topOppP"></div></div>
+    <div class="charcard">
+      <div class="idrow"><div class="pport" id="pport" hidden><img class="ic" id="pportImg" alt=""><span class="plvl" id="plvl"></span></div><div>
+        <div class="who" id="who">No character yet: paste a code from the game</div><div class="whosub" id="whoSub"></div>
+        <div id="goalLine" style="margin-top:4px">Paste your KorksanLink code to start.</div>
+        <div class="fresh"><span id="cData">Inventory: none</span><span id="cPrice">Prices: none</span></div>
+      </div></div>
+      <div class="big" id="gold">—</div>
+    </div>
+    <div class="rcol">
+      <div class="low"><div class="topopp" id="topOpp" hidden><div class="t">Top opportunity</div><div class="i" id="topOppI"></div><div class="p" id="topOppP"></div></div><div class="alert" id="alert" role="status"></div></div>
+      <div class="purse"><div id="purse" class="gb" role="img" aria-label="Progress toward your goals"></div></div>
+    </div>
   </div>
-  <div class="alert" id="alert" role="status"></div>
 </div></header>
 
 <div class="wrap layout">
@@ -385,7 +389,7 @@ function render(){
      $('topOppI').innerHTML=`${itemLink(pick.id,pick.name)}${pick.n>1?` <span class="qx">×${pick.n}</span>`:''}`;
      $('topOppP').innerHTML=`${gh(pick.worth)} <span>${[q?`<span class="liq-${q.k}">${LIQ[q.k]}</span>`:'vendor it',ch!=null?`${ch>=0?'up':'down'} ${Math.abs(ch)}%`:''].filter(Boolean).join(' · ')}</span>`}
      else{$('topOppI').textContent='Nothing to sell right now';$('topOppP').textContent='Check back after the next scan.'}}}
-  $('alert').style.display=alerts.length?'block':'none';$('alert').textContent=alerts.length?`Sell today: ${alerts.map(a=>a.name).join(', ')} spiked 22% or more over the average.`:'';
+  $('alert').style.display=alerts.length?'flex':'none';$('alert').textContent=alerts.length?`Sell today: ${alerts.map(a=>a.name).join(', ')} spiked 22% or more over the average.`:'';
   if(!$('tTrend').hidden)renderGold();renderSideGold();
   document.title=(alerts.length?`(${alerts.length}) `:'')+'Coffer';$('nAct').textContent=A.acts.length;document.body.classList.toggle('solo',!S.set.alts.some(a=>S.chars[a]&&a!==S.set.main));notify(alerts);
   const tb=t=>$(t).tBodies[0],P0=S.prices?.items||{};

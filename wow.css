@@ -343,3 +343,7 @@
 [data-skin=wow] .who.named{font-family:var(--wowfont);font-size:19px;color:#ffd100;text-shadow:var(--outline)}
 [data-skin=wow] .whosub{font-family:var(--wowfont);color:#fff;text-shadow:0 1px 1px #000,0 0 2px #000}
 [data-skin=wow] .fresh{font-family:var(--wowtext);color:#d6cfb8;text-shadow:0 1px 1px #000,0 0 2px #000;font-size:13px}
+/* character card: tooltip-box frame like the game's unit tooltips */
+[data-skin=wow] .charcard{border:5px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 10px stretch;border-radius:0;background:rgb(9 9 19/.82) padding-box}
+[data-skin=wow] .charcard .pport img.ic{inset:7px;width:50px;height:50px}
+[data-skin=wow] .charcard .pport .plvl{min-width:22px;height:22px;font-size:12px}

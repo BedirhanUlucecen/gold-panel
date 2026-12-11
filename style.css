@@ -250,7 +250,6 @@ dialog.drawer .body{gap:0}
 .gbframe .seg:not(.done):not(.cur) .in{color:var(--mut);text-shadow:none;font-weight:500}
 
 .gbrow span:last-child{text-align:right}
-@media(min-width:861px) and (max-width:1300px){.hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'id opp' 'mid mid';row-gap:14px}.hero .idrow{grid-area:id}.hero .topopp{grid-area:opp}.hero .mid{grid-area:mid}.idrow .who{max-width:none}}
 .pport .plvl{min-width:18px;height:18px;font-size:11px;padding:0 3px}
 @media(max-width:860px){.hero .mid{flex-direction:column;align-items:stretch;gap:12px}.hero .mid .big{align-self:center}}
 /* identity block next to the portrait */
@@ -261,3 +260,19 @@ dialog.drawer .body{gap:0}
 .fresh span::before{content:'';width:7px;height:7px;border-radius:50%;background:#3fbf5f;box-shadow:0 0 4px rgb(63 191 95/.6)}
 .fresh span.stale::before{background:#e0a030;box-shadow:0 0 4px rgb(224 160 48/.6)}
 .fresh span.stale{color:#e0b060}
+/* top bar (Bedo's pick: D4 player card + D5 goal bar along the bottom): a tall character card on the left;
+   on the right the top opportunity and sell alert, with the goal bar along the bottom */
+.top .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:stretch}
+.charcard{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 18px;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);border-radius:10px;min-width:220px}
+.charcard .idrow{flex-direction:column;align-items:center;text-align:center;gap:8px}
+.charcard .idrow .who{max-width:240px}
+.charcard .fresh{justify-content:center}
+.charcard .pport{width:64px;height:64px}.charcard .pport img.ic{inset:4px;width:56px;height:56px}
+.charcard .big{margin:0;align-self:center}
+.rcol{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-width:0}
+.rcol .low{display:flex;gap:14px;align-items:stretch}
+.rcol .low .topopp{flex:none;max-width:340px}
+.rcol .low .alert{flex:1;margin:0;display:flex;align-items:center}
+.rcol .low .alert[style*="none"]{display:none!important}
+.rcol .purse{min-height:0}
+@media(max-width:860px){.top .hero{grid-template-columns:1fr}.rcol .low{flex-direction:column}.rcol .low .topopp{max-width:none}}
