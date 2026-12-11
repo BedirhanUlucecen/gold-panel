@@ -271,3 +271,8 @@
 [data-skin=wow] .goalrow button{padding:0}
 [data-skin=wow] .goalrow input{height:34px;min-height:34px;padding-top:2px;padding-bottom:2px}
 [data-skin=wow] .nav .gearbtn{min-height:30px;height:34px;width:38px;min-width:38px;align-self:center}
+/* gear: stays the red game button on hover and lights up like the others (a screen overlay, since a filter would trap its tooltip) */
+[data-skin=wow] .nav .gearbtn:hover{border-image-source:url(img/wow/button-red-up.png);color:#fff}
+[data-skin=wow] .nav .gearbtn:active{border-image-source:url(img/wow/button-red-down.png)}
+[data-skin=wow] .nav .gearbtn:hover::before{content:"";position:absolute;inset:-3px;border-radius:3px;background:rgb(255 70 40/.24);mix-blend-mode:screen;pointer-events:none}
+[data-skin=wow] .nav .gearbtn:hover svg{stroke:#fff}
