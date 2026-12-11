@@ -46,6 +46,7 @@ for d in ('Up', 'Down'):
         crop(f'Buttons/UI-ScrollBar-Scroll{d}Button-{st}.PNG', (6, 7, 26, 25), f'scroll-{d.lower()}-{st.lower()}.png')
 for st in ('Up', 'Down', 'Highlight'):
     copy(f'Buttons/UI-Panel-MinimizeButton-{st}.PNG', f'close-{st.lower()}.png')
+crop('AUCTIONFRAME/UI-AuctionFrame-FilterBg.PNG', (0, 0, 136, 20), 'filter-bg.png')
 copy('FrameGeneral/UIFrameHordeBackground.PNG', 'horde-wood.png')
 crop('COMMON/UI-Goldborder-_tile.PNG', (0, 0, 256, 32), 'gold-trim.png')
 # site logo (all looks): the gold coin stack icon, 64px with its icon border

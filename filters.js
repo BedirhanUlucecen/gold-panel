@@ -40,7 +40,7 @@ function buildFilters(tab,spec,onChange){const box=document.createElement('div')
     if(s.type==='chips'&&s.k==='where')right+=`<div class="ficons" role="group" aria-label="Where" data-k="where">${s.opts.map(o=>`<button type="button" class="chipbtn icon" data-v="${esc(o)}" aria-pressed="${pressed('where',o)}" aria-label="${esc(TIPS[o]||o)}" data-tip="${esc(TIPS[o]||o)}">${ICONS[o]||esc(o)}</button>`).join('')}</div>`;
     else if(s.type==='chips')left+=`<div class="fchips" role="group" aria-label="${esc(s.label)}" data-k="${s.k}">${s.opts.map(o=>`<button type="button" class="chipbtn" data-v="${esc(o)}" aria-pressed="${pressed(s.k,o)}">${esc(o)}</button>`).join('')}</div>`;
     else if(s.type==='who')right=`<select class="fwho" data-k="who" aria-label="Character"></select>`+right;}
-  left+=`<button type="button" class="fclear" hidden>Clear</button><span class="fcount mut" aria-live="polite"></span>`;
+  left+=`<button type="button" class="fclear" hidden>Clear</button>`;
   if(spec.some(s=>s.type==='q'))right+=`<input type="search" class="fq" data-k="q" placeholder="Search" aria-label="Search items" value="${esc(fget(tab,'q')||'')}">`;
   let h=`<div class="fleft">${left}</div><div class="fright">${right}</div>`;
   box.innerHTML=h;
@@ -53,4 +53,5 @@ function buildFilters(tab,spec,onChange){const box=document.createElement('div')
 function updateFilters(tab,{shown,total,names,present}){const box=document.querySelector(`.filters[data-ftab="${tab}"]`);if(!box)return;
   const w=box.querySelector('.fwho');if(w){const cur=fget(tab,'who')||'';w.innerHTML='<option value="">Everyone</option>'+(names||[]).map(n=>`<option>${esc(n)}</option>`).join('');w.value=(names||[]).includes(cur)?cur:'';w.hidden=(names||[]).length<2}
   if(present)for(const c of box.querySelectorAll('[data-k="cat"] .chipbtn,[data-k="type"] .chipbtn'))c.hidden=!present.has(c.dataset.v)&&c.getAttribute('aria-pressed')!=='true';
-  box.querySelector('.fclear').hidden=!fActive(tab);box.querySelector('.fcount').textContent=fActive(tab)&&total?`Showing ${shown} of ${total}`:''}
+  box.querySelector('.fclear').hidden=!fActive(tab);let cnt=box.parentElement&&box.parentElement.querySelector(':scope>.fcount');if(!cnt&&box.parentElement){cnt=document.createElement('p');cnt.className='fcount foot-count mut';cnt.setAttribute('aria-live','polite');box.parentElement.append(cnt)}
+  if(cnt)cnt.textContent=fActive(tab)&&total?`Showing ${shown} of ${total}`:''}

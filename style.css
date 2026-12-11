@@ -163,3 +163,9 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 .nav .lookmenu button span{grid-column:2;font-size:12px;font-weight:400;color:var(--mut)}
 .nav .lookmenu button:hover,.nav .lookmenu button:focus-visible{background:color-mix(in srgb,var(--gold) 16%,transparent);outline:none}
 .brand img{border-radius:4px}
+
+/* gold total in the header: the same money frame as every other price, scaled up */
+.big .money{font-size:inherit;font-weight:inherit;line-height:1.05;border-width:8px;border-image-width:8px;padding:2px 8px 0 6px}
+/* "Showing x of y" under the table */
+.fcount.foot-count{flex:none;margin:6px 2px 0;font-size:13px;text-align:right}
+.fcount.foot-count:empty{display:none}

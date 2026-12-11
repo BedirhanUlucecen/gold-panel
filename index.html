@@ -6,8 +6,8 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=21">
-<link rel="stylesheet" href="wow.css?v=3">
+<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="wow.css?v=4">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null')||'wow',d=document.documentElement;if(m==='wow'){d.dataset.skin='wow';d.dataset.theme='dark'}else d.dataset.theme=m==='light'?'light':'dark'}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -151,7 +151,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 
 <script src="common.js?v=22"></script>
 <script src="charts.js?v=17"></script>
-<script src="filters.js?v=17"></script>
+<script src="filters.js?v=18"></script>
 <script>
 {
 const CUT=0.05, SELL=1.10, HOLD=0.90, SPIKE=1.22, FLIP_MIN=1000, FLIP_MARGIN=0.20;
@@ -328,7 +328,7 @@ $('craftMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;cra
 function render(){
   const main=S.chars[S.set.main];const A=analyse();const sameSrc=t=>fSources(t).length===3;const Aact=sameSrc('tAct')?A:analyse(fSources('tAct')),Ahold=sameSrc('tHold')?A:analyse(fSources('tHold'));
   $('who').textContent=main?`${main.name} · level ${main.level} · data from ${ago(main.at)} (${main.src})`:'No character yet: paste a code from the game below';
-  $('gold').innerHTML=main?gh(main.gold,'bare'):'—';
+  $('gold').innerHTML=main?gh(main.gold):'—';
   const ride=S.set.ride*1e4,dual=S.set.dual*1e4,gold=main?.gold||0;
   const sellNow=A.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0),sellShown=Aact.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0);
   $('goalLine').hidden=!!main;

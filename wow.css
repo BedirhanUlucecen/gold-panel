@@ -38,8 +38,9 @@
 [data-skin=wow] button,[data-skin=wow] label.ghost,[data-skin=wow] button.ghost{background:none;color:var(--gold);border:6px solid transparent;border-image:url(img/wow/button-red-up.png) 6 fill / 6px stretch;border-radius:0;min-height:30px;padding:2px 10px;font-family:var(--wowfont);font-weight:400;text-shadow:var(--outline);letter-spacing:.01em}
 [data-skin=wow] button:hover,[data-skin=wow] label.ghost:hover{filter:brightness(1.3) saturate(1.1);color:#fff}
 /* no filter on buttons that carry a hover tooltip: a filter would trap the tooltip under the table */
-[data-skin=wow] .chipbtn:hover,[data-skin=wow] .iconbtn:hover{filter:none;border-image-source:url(img/wow/button-silver-down.png)}
-[data-skin=wow] .chipbtn[aria-pressed=true]:hover{border-image-source:url(img/wow/button-red-down.png)}
+[data-skin=wow] .chipbtn:hover,[data-skin=wow] .iconbtn:hover{filter:none;color:#fff}
+[data-skin=wow] .iconbtn:hover{border-image-source:url(img/wow/button-silver-down.png)}
+[data-skin=wow] .chipbtn.icon[aria-pressed=true]:hover{border-image-source:url(img/wow/button-red-down.png)}
 [data-skin=wow] button:active{border-image-source:url(img/wow/button-red-down.png);padding:3px 9px 1px 11px}
 [data-skin=wow] button:disabled{border-image-source:url(img/wow/button-red-disabled.png);color:#808080;filter:none}
 [data-skin=wow] button.ghost,[data-skin=wow] label.ghost{border-image:url(img/wow/button-silver-up.png) 7 fill / 7px stretch;color:#e8e2cc}
@@ -80,9 +81,10 @@
 [data-skin=wow] input[type=text],[data-skin=wow] input[type=number],[data-skin=wow] input[type=search],[data-skin=wow] .filters .fq,[data-skin=wow] input:not([type]),[data-skin=wow] select,[data-skin=wow] textarea{background:rgb(0 0 0/.75);color:#fff;border:5px solid transparent;border-image:url(img/wow/input.png) 6 / 5px stretch;border-radius:0}
 [data-skin=wow] select option{background:#0f0d0a}
 
-/* chips in the filter bars: small silver buttons, the picked one red */
-[data-skin=wow] .chipbtn{border:5px solid transparent;border-image:url(img/wow/button-silver-up.png) 7 fill / 5px stretch;color:#d6cfb8;min-height:26px;padding:0 8px;font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:500;text-shadow:0 1px 1px #000}
-[data-skin=wow] .chipbtn[aria-pressed=true]{border-image-source:url(img/wow/button-red-up.png);border-image-slice:6 fill;color:var(--gold)}
+/* chips in the filter bars: the auction house category bar, the picked one lit gold */
+[data-skin=wow] .chipbtn{border:5px solid transparent;border-image:url(img/wow/filter-bg.png) 6 fill / 5px stretch;color:#d6cfb8;min-height:26px;padding:0 8px;font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:500;text-shadow:0 1px 1px #000}
+[data-skin=wow] .chipbtn:not(.icon)[aria-pressed=true]{color:var(--gold);box-shadow:inset 0 0 0 1px rgb(255 209 0/.55),inset 0 0 10px rgb(255 209 0/.35)}
+[data-skin=wow] .chipbtn.icon[aria-pressed=true]{border-image-source:url(img/wow/button-red-up.png);border-image-slice:6 fill;color:var(--gold)}
 [data-skin=wow] .chipbtn.icon{width:32px;min-height:30px;padding:0}
 [data-skin=wow] .chipbtn:active{padding:0 8px}
 
@@ -157,5 +159,7 @@
 [data-skin=wow] main.card{background:rgb(9 9 19/.92) padding-box;border:7px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 16px stretch;box-shadow:0 6px 18px rgb(0 0 0/.6)}
 [data-skin=wow] main.card th{background:#0b0b17}
 [data-skin=wow] main.card .tabs{border-bottom-color:#4a4a5a}
-/* gold total: on the same tooltip box */
-[data-skin=wow] #gold{display:inline-block;background:rgb(9 9 19/.88) padding-box;border:6px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 14px stretch;padding:4px 12px 4px 10px;margin:6px 0 2px}
+
+/* filter bar on one row: chips left (they scroll sideways if the panel is narrow), icons and search right */
+@media(min-width:601px){[data-skin=wow] .filters{flex-wrap:nowrap}}
+[data-skin=wow] .big .money{color:#fff;text-shadow:var(--outline)}
