@@ -4,6 +4,7 @@
    Frames: dialog border + dark dialog background. Buttons: the red panel button. Tabs: the character
    frame tabs, flipped to sit on top. Tooltips and toasts: the tooltip border. Text: GameFontNormal gold
    (#ffd100) with the black outline the game draws, in the game's Friz Quadrata. */
+@import url('https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&display=swap');
 /* The game's own font (Friz Quadrata TT, from FRIZQT__.TTF as shipped with WoW addons), used for all text in this look. */
 @font-face{font-family:'Friz Quadrata TT';src:url(fonts/frizqt.woff2) format('woff2');font-display:swap}
 /* Arial Narrow (ARIALN.TTF): the game's chat, number and long-text font. Used here for prices, counts, small labels and tooltips. */
@@ -188,3 +189,5 @@
 /* Why column text: Inter (Bedo's pick); prices inside it stay in Arial Narrow */
 [data-skin=wow] td.why,[data-skin=wow] .why{font-family:Inter,system-ui,sans-serif!important;font-size:14px}
 [data-skin=wow] .why .money{font-family:var(--wowtext)!important}
+/* 14 days column: the how-it-sells line under the sparkline in Alegreya Sans (Bedo's pick) */
+[data-skin=wow] #actT td:nth-child(3) .sub{font-family:'Alegreya Sans',sans-serif!important;font-size:14px}
