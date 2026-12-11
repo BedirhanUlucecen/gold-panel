@@ -99,13 +99,13 @@ async function umbral(faction,withHistory=true){
   // hist stays in memory only (about 1 MB): the page keeps a small daily history of the items you care about.
   return withHist({items,at:cur.scanned,src:'Umbral Market',lastDay:today-DAY0,house},hist);
 }
-/* ---- look picker: WoW skin (default), or the ledger in Auto / Dark / Light. A small dropdown under the button. ---- */
-const THEMES={wow:'WoW',auto:'Auto',dark:'Dark',light:'Light'};
+/* ---- look picker: WoW skin (default), or the ledger in Dark / Light. A small dropdown under the button. ---- */
+const THEMES={wow:'WoW',dark:'Dark',light:'Light'};
 function applyTheme(m){const d=document.documentElement;if(!THEMES[m])m='wow';if(m==='wow')d.dataset.skin='wow';else delete d.dataset.skin;
-  if(m==='dark'||m==='light')d.dataset.theme=m;else if(m==='wow')d.dataset.theme='dark';else delete d.dataset.theme;return m}
+  d.dataset.theme=m==='light'?'light':'dark';return m}
 function setupTheme(btn){let m=applyTheme(local('gp-theme'));if(!btn)return;
   const menu=document.createElement('div');menu.className='lookmenu';menu.id='lookMenu';menu.setAttribute('role','menu');menu.hidden=true;
-  const desc={wow:'Game interface',auto:'Ledger, follows your system',dark:'Ledger, dark',light:'Ledger, light'};
+  const desc={wow:'Game interface',dark:'Ledger, dark',light:'Ledger, light'};
   menu.innerHTML=Object.entries(THEMES).map(([k,v])=>`<button role="menuitemradio" data-look="${k}"><b>${v}</b><span>${desc[k]}</span></button>`).join('');
   btn.after(menu);
   const sync=()=>{btn.textContent='Look: '+THEMES[m];for(const b of menu.children)b.setAttribute('aria-checked',b.dataset.look===m)};

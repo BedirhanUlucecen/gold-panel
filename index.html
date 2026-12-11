@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
 <link rel="stylesheet" href="style.css?v=21">
-<link rel="stylesheet" href="wow.css?v=2">
-<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null')||'wow',d=document.documentElement;if(m==='wow'){d.dataset.skin='wow';d.dataset.theme='dark'}else if(m==='dark'||m==='light')d.dataset.theme=m}catch(e){}</script>
+<link rel="stylesheet" href="wow.css?v=3">
+<script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null')||'wow',d=document.documentElement;if(m==='wow'){d.dataset.skin='wow';d.dataset.theme='dark'}else d.dataset.theme=m==='light'?'light':'dark'}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .who{font-size:13px;opacity:.8}
@@ -149,7 +149,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=21"></script>
+<script src="common.js?v=22"></script>
 <script src="charts.js?v=17"></script>
 <script src="filters.js?v=17"></script>
 <script>
