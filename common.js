@@ -125,11 +125,11 @@ function lookPicker(box){if(!box)return;let m=applyTheme(local('gp-theme'));cons
   box.onkeydown=e=>{if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const it=[...box.children],i=it.findIndex(b=>b.dataset.look===m),n=it[(i+(e.key==='ArrowDown'||e.key==='ArrowRight'?1:it.length-1))%it.length];pick(n.dataset.look);n.focus()};
   sync()}
 // Settings: the gear opens a panel that slides over the page from the right; the page under it stays as it was
-// WoW look's top bar: Sunset or Ragefire picture, optionally fading into the page. Kept in gp-bg; the head script applies it before paint.
+// WoW look's top bar picture (default Blacksmith), optionally fading into the page. Kept in gp-bg; the head script applies it before paint.
 const BGS=['sunset','ragefire','oasis','forge','castle','tower','kalimdor','ekingdoms','orgarena','moltencore','stratholme','wailing','zulgurub','zulfarrak','maraudon','brd','goldrush','goblinmine','goldencity'];
-function applyBg(b){const d=document.documentElement;if(b.img&&b.img!=='sunset'&&BGS.includes(b.img))d.dataset.bg=b.img;else delete d.dataset.bg;if(b.fade===true)d.dataset.fade='';else delete d.dataset.fade}
+function applyBg(b){const d=document.documentElement;const im=b.img||'forge';if(im!=='sunset'&&BGS.includes(im))d.dataset.bg=im;else delete d.dataset.bg;if(b.fade===true)d.dataset.fade='';else delete d.dataset.fade}
 function bgPicker(){const sel=document.getElementById('bgSel'),fade=document.getElementById('bgFade');if(!sel)return;const b=local('gp-bg')||{};
-  sel.value=BGS.includes(b.img)?b.img:'sunset';fade.checked=b.fade===true;applyBg(b);
+  sel.value=BGS.includes(b.img)?b.img:'forge';fade.checked=b.fade===true;applyBg(b);
   const save=()=>{const v={img:sel.value,fade:fade.checked};local('gp-bg',v);applyBg(v);dispatchEvent(new Event('resize'))};sel.onchange=save;fade.onchange=save}
 function setupSettings(btn,dlg,close,lookBox){lookPicker(lookBox);bgPicker();if(!btn||!dlg)return;
   btn.onclick=()=>{dlg.showModal();dlg.classList.add('open')};
