@@ -35,6 +35,11 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   #tTrend{overflow-y:auto;margin-right:-6px;padding-right:6px}
   aside{position:static;min-height:0;overflow-y:auto;align-content:start}
 }
+/* Narrower or portrait windows (e.g. a vertical 1440x2560 monitor): Update and Alerts sit side by side above the table, which gets the full width */
+@media(min-width:861px) and (max-width:1399px) and (min-height:900px),(min-width:861px) and (orientation:portrait){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  aside{order:-1;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;align-items:stretch}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
