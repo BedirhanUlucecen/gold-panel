@@ -165,7 +165,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 .brand img{border-radius:4px}
 
 /* gold total in the header: the same money frame as every other price, scaled up */
-.big .money{font-size:inherit;font-weight:inherit;line-height:1.05;border-width:8px;border-image-width:8px;padding:2px 8px 0 6px}
+.big .money{font-size:inherit;font-weight:inherit;line-height:1.05;border:1px solid #6b5137;border-image:none;background:rgb(255 255 255/.05);border-radius:10px;padding:6px 14px 4px 12px;color:#f1c75b;box-shadow:inset 0 1px 0 rgb(255 255 255/.06)}
 /* "Showing x of y" under the table */
 .fcount.foot-count{flex:none;margin:6px 2px 0;font-size:13px;text-align:right}
 .fcount.foot-count:empty{display:none}
