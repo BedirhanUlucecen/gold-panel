@@ -185,3 +185,6 @@
 /* prices in Arial Narrow at the size of the text around them (Arial Narrow runs small next to Friz) */
 [data-skin=wow] .money,[data-skin=wow] .why .money{font-size:16px!important;line-height:1.2}
 [data-skin=wow] .big .money{font-size:inherit!important}
+/* Why column text: Inter (Bedo's pick); prices inside it stay in Arial Narrow */
+[data-skin=wow] td.why,[data-skin=wow] .why{font-family:Inter,system-ui,sans-serif!important;font-size:14px}
+[data-skin=wow] .why .money{font-family:var(--wowtext)!important}
