@@ -40,7 +40,7 @@ const TIPS={Bags:'Bags: count what you carry',Bank:'Bank: count your bank (as of
 function buildFilters(tab,spec,onChange){const box=document.createElement('div');box.className='filters';box.dataset.ftab=tab;
   const pressed=(k,o)=>(fget(tab,k)||[]).includes(o);let left='',right='';
   for(const s of spec){
-    if(s.type==='chips'&&s.k==='where')right+=`<div class="ficons" role="group" aria-label="Where" data-k="where">${s.opts.map(o=>`<button type="button" class="chipbtn icon" data-v="${esc(o)}" aria-pressed="${!(fget(tab,'hide')||[]).includes(o)}" aria-label="${esc(TIPS[o]||o)}" data-tip="${esc(TIPS[o]||o)}">${ICONS[o]||esc(o)}<img class="gicon" src="img/wow/icon-${o.toLowerCase()}.png" alt=""></button>`).join('')}</div>`;
+    if(s.type==='chips'&&s.k==='where')right+=`<div class="ficons" role="group" aria-label="Where" data-k="where">${s.opts.map(o=>`<button type="button" class="chipbtn icon" data-v="${esc(o)}" aria-pressed="${!(fget(tab,'hide')||[]).includes(o)}" aria-label="${esc(TIPS[o]||o)}" data-tip="${esc(o)}">${ICONS[o]||esc(o)}<img class="gicon" src="img/wow/icon-${o.toLowerCase()}.png" alt=""></button>`).join('')}</div>`;
     else if(s.type==='chips')left+=`<div class="fchips" role="group" aria-label="${esc(s.label)}" data-k="${s.k}">${s.opts.map(o=>`<button type="button" class="chipbtn" data-v="${esc(o)}" aria-pressed="${pressed(s.k,o)}">${esc(o)}</button>`).join('')}</div>`;
     else if(s.type==='who')right=`<select class="fwho" data-k="who" aria-label="Character"></select>`+right;}
   left+=`<button type="button" class="fclear" hidden>Clear</button>`;

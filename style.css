@@ -174,3 +174,5 @@ th{white-space:nowrap}
 @media(min-width:1500px){#actT td:nth-child(2),#holdT td:first-child{white-space:nowrap}}
 /* game icons on the Bags/Bank/Mail buttons are for the WoW look only */
 .chipbtn.icon .gicon{display:none}
+/* Bags/Bank/Mail tooltips open leftward so the last one isn't clipped by the panel edge */
+.ficons .chipbtn.icon::after{left:auto;right:0}
