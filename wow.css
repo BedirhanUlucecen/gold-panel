@@ -246,3 +246,14 @@
 /* goal bar labels: crisp text with a soft shadow instead of a thick outline */
 [data-skin=wow] #purse text{stroke:none;paint-order:normal;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px rgb(0 0 0/.8));font-family:var(--wowfont);font-size:13px}
 [data-skin=wow] #purse text[fill="#b5a283"]{fill:#e0d4b8}
+/* top bar: Bedo's sunset beach art */
+[data-skin=wow] .top{background:linear-gradient(90deg,rgb(0 0 0/.72),rgb(0 0 0/.2) 45%,rgb(0 0 0/.55)),#2a0f05 url(img/top-beach.jpg) center 64%/cover}
+/* class portrait in the game's gold ring, level on a tooltip disc */
+[data-skin=wow] .pport img.ic{inset:6px;width:52px;height:52px;border:0}
+[data-skin=wow] .pport::after{content:'';position:absolute;inset:0;background:url(img/wow/portrait-ring.png) center/100% 100%;pointer-events:none}
+[data-skin=wow] .pport .plvl{background:rgb(9 9 19/.95);border-color:#d9a400;color:#ffd100;font-family:var(--wowfont)}
+/* top opportunity: a tooltip box */
+[data-skin=wow] .topopp{border:5px solid transparent;border-image:url(img/wow/tooltip-border.png) 16 / 10px stretch;background:rgb(9 9 19/.92) padding-box;border-radius:0;padding:6px 12px 8px}
+[data-skin=wow] .topopp .t{color:#ffd100;text-shadow:0 1px 1px #000}
+[data-skin=wow] .topopp .i{font-size:17px}[data-skin=wow] .topopp .i .itemlink{color:#fff}
+[data-skin=wow] .topopp .p{color:#c9c0a8}

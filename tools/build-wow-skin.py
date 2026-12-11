@@ -80,4 +80,6 @@ save(load('TARGETINGFRAME/UI-StatusBar.PNG'), 'statusbar.png')
 # Bags / Bank / Mail filter icons: the game's sack, treasure chest and letter icons, trimmed of their dark rim
 for src, name in [('ICONS/INV_Misc_Bag_10.PNG', 'icon-bags.png'), ('ICONS/ACHIEVEMENT_GUILDPERK_MOBILEBANKING.PNG', 'icon-bank.png'), ('ICONS/INV_Letter_15.PNG', 'icon-mail.png')]:
     im = load(src); w, h = im.size; save(im.crop((w // 16, h // 16, w - w // 16, h - h // 16)).resize((40, 40), Image.LANCZOS), name)
+# Not built here: class-*.png (classic class icons) and portrait-ring.png (gold portrait ring) were cut by hand from the same texture repo;
+# img/top-beach.jpg is Bedo's own sunset picture for the WoW top bar.
 print('wrote', sorted(os.listdir(OUT)))

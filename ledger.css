@@ -117,3 +117,7 @@
 [data-skin=ledger] .big .money,[data-skin=ledger] .big .money:not(.bare){font-size:inherit;font-weight:600}
 [data-skin=ledger] .fclear{font:600 12px var(--f-head);letter-spacing:.08em;text-transform:uppercase}
 [data-skin=ledger] .thhelp::after{background:var(--lcard);border:1.5px solid var(--rule);border-radius:0;font-family:var(--f-body)}
+[data-skin=ledger] .pport img.ic{border-color:var(--rule);filter:grayscale(.15)}
+[data-skin=ledger] .pport .plvl{background:var(--lcard);border-color:var(--rule);color:var(--ink);border-radius:2px;font-family:var(--f-mono)}
+[data-skin=ledger] .topopp{background:var(--lcard);border:1.5px solid var(--rule);border-radius:0;box-shadow:inset 0 -3px 0 var(--brass)}
+[data-skin=ledger] .topopp .t{font:600 11.5px var(--f-head);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}

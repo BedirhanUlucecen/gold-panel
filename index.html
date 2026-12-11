@@ -7,11 +7,17 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
 <link rel="stylesheet" href="style.css?v=37">
-<link rel="stylesheet" href="wow.css?v=34">
-<link rel="stylesheet" href="ledger.css?v=2">
+<link rel="stylesheet" href="wow.css?v=35">
+<link rel="stylesheet" href="ledger.css?v=3">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow'}catch(e){}</script>
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
+.idrow{display:flex;gap:14px;align-items:center}
+.pport{position:relative;width:64px;height:64px;flex:none}.pport[hidden]{display:none}
+.pport img.ic{position:absolute;inset:4px;width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);box-sizing:border-box}
+.pport .plvl{position:absolute;right:-4px;bottom:-2px;z-index:1;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--gold);color:var(--gold);font-size:12px;line-height:1;padding:0 4px}
+.topopp{min-width:240px;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}.topopp[hidden]{display:none}
+.topopp .t{color:var(--gold);font-size:13px}.topopp .i{font-size:16px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topopp .i .qx{color:var(--mut);font-size:13px}.topopp .p{font-size:14px;color:var(--mut)}
 .who{font-size:13px;opacity:.8}
 .big{font-family:Cinzel,Georgia,serif;font-size:clamp(30px,4.5vw,44px);line-height:1;color:#f1c75b;margin-top:4px}
 .purse{position:relative;height:96px}.purse svg{position:absolute;inset:0;width:100%;height:100%}.pbar{display:none}
@@ -55,13 +61,14 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   <nav class="nav"><span class="brand"><img src="img/logo-coins.png" alt="">Coffer</span><a href="./" aria-current="page">Solo</a><a href="duo.html">Duo</a><span class="sp"></span>
     <button id="refresh">Rescan</button><button id="settingsBtn">Characters &amp; goals</button><span class="looksel"><button id="theme" class="lookbtn" aria-haspopup="true" aria-expanded="false" aria-controls="lookMenu">Look: WoW</button></span></nav>
   <div class="hero">
-    <div>
+    <div class="idrow"><div class="pport" id="pport" hidden><img class="ic" id="pportImg" alt=""><span class="plvl" id="plvl"></span></div><div>
       <div class="who" id="who">No character yet: paste a code from the game</div>
       <div class="big" id="gold">—</div>
       <div id="goalLine" style="margin-top:4px">Paste your KorksanLink code to start.</div>
       <div class="chips"><span class="chip" id="cData">Inventory: none</span><span class="chip" id="cPrice">Prices: none</span></div>
-    </div>
+    </div></div>
     <div class="purse"><svg id="purse" role="img" aria-label="Progress toward riding and dual spec"></svg></div>
+    <div class="topopp" id="topOpp" hidden><div class="t">Top opportunity</div><div class="i" id="topOppI"></div><div class="p" id="topOppP"></div></div>
   </div>
   <div class="alert" id="alert" role="status"></div>
 </div></header>
@@ -354,6 +361,14 @@ function render(){
   $('cPrice').textContent=S.prices?`Prices ${ago(S.prices.at)}`:'Prices loading…';
   drawPurse(gold,ride,dual,sellNow);
   const alerts=A.acts.filter(a=>a.spike);
+  // header: class portrait with level, and the single best sale right now
+  {const pp=$('pport'),cls=(main?.class||'').toLowerCase();pp.hidden=!main||!['druid','hunter','mage','paladin','priest','rogue','shaman','warlock','warrior'].includes(cls);
+   if(!pp.hidden){$('pportImg').src=`img/wow/class-${cls}.png`;$('pportImg').alt=cls[0].toUpperCase()+cls.slice(1);$('plvl').textContent=main.level||''}
+   const sells=A.acts.filter(a=>a.k==='Sell'),pick=(sells.length?sells:A.acts.filter(a=>a.k==='Vendor')).slice().sort((a,b)=>(b.spike-a.spike)||(b.worth-a.worth))[0],to=$('topOpp');to.hidden=!main;
+   if(main){if(pick){const q=pick.k==='Sell'?liquidity(pick.id,pick.now):null,ch=pick.avg?Math.round((pick.now/pick.avg-1)*100):null;
+     $('topOppI').innerHTML=`${itemLink(pick.id,pick.name)}${pick.n>1?` <span class="qx">×${pick.n}</span>`:''}`;
+     $('topOppP').innerHTML=`${gh(pick.worth)} <span>${[q?`<span class="liq-${q.k}">${LIQ[q.k]}</span>`:'vendor it',ch!=null?`${ch>=0?'up':'down'} ${Math.abs(ch)}%`:''].filter(Boolean).join(' · ')}</span>`}
+     else{$('topOppI').textContent='Nothing to sell right now';$('topOppP').textContent='Check back after the next scan.'}}}
   $('alert').style.display=alerts.length?'block':'none';$('alert').textContent=alerts.length?`Sell today: ${alerts.map(a=>a.name).join(', ')} spiked 22% or more over the average.`:'';
   if(!$('tTrend').hidden)renderGold();renderSideGold();
   document.title=(alerts.length?`(${alerts.length}) `:'')+'Coffer';$('nAct').textContent=A.acts.length;document.body.classList.toggle('solo',!S.set.alts.some(a=>S.chars[a]&&a!==S.set.main));notify(alerts);
