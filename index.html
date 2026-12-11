@@ -6,7 +6,7 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .who{font-size:13px;opacity:.8}
@@ -47,8 +47,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
   <section id="tAct" role="tabpanel">
     <p class="sellsum" id="sellSum" hidden></p>
-    <p class="mut" style="margin:0 0 6px">Sell: at least 10% above its 5-day average. Hold: at least 10% below. Gear that could be an upgrade, tools and rare personal items never show here.</p>
-    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Do</th><th>Item</th><th>14 days</th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Action</th><th>Item</th><th>14 days</th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tGoods" role="tabpanel" hidden>
     <p class="mut" style="margin:0 0 6px">Horde auction house, now against the 5-day average. A jump of 22% or more usually falls back the next day: sell into it.</p>
@@ -128,9 +127,9 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=9"></script>
-<script src="charts.js?v=9"></script>
-<script src="filters.js?v=9"></script>
+<script src="common.js?v=10"></script>
+<script src="charts.js?v=10"></script>
+<script src="filters.js?v=10"></script>
 <script>
 {
 const CUT=0.05, SELL=1.10, HOLD=0.90, SPIKE=1.22, FLIP_MIN=1000, FLIP_MARGIN=0.20;
@@ -172,7 +171,7 @@ async function scanFolder(gesture){if(!dirHandle)return;const found=[];
     await readFiles(found.sort((a,b)=>a.name<b.name?-1:1));$('reread').style.display=''}catch(e){say('Couldn\'t read the folder: '+e.message)}}
 
 /* ---- advice ---- */
-function analyse(){
+function analyse(src=['bags','bank','mail']){
   const P=S.prices?.items||{},main=S.chars[S.set.main];if(!main)return {rows:[],acts:[]};
   const lvl=main.level||1,keep=new Set(S.set.keep.map(s=>s.trim()).filter(Boolean));
   const isKept=n=>keep.has(n)||/^Plans:/.test(n||'');
@@ -200,7 +199,8 @@ function analyse(){
     if(['Miscellaneous','Quest','Key','Container'].includes(m.cls)||m.sub==='Junk'){if(m.bind==='pickup'&&m.q>=3)return['Keep','Rare personal item'];if(m.vbuy&&m.vsell&&m.vsell<0.05*m.vbuy)return['Keep','Vendor pays under 5% of its cost'];if(m.cls!=='Miscellaneous')return['Your call','Personal item']}
     return null};
   const rows=[],acts=[];
-  for(const ch of chars)for(const[id,n]of Object.entries(inv(ch))){
+  const invSrc=ch=>{const o={};for(const k of src)for(const[id,v]of Object.entries(ch[k]||{}))o[id]=(o[id]||0)+v;return o};
+  for(const ch of chars)for(const[id,n]of Object.entries(invSrc(ch))){
     const name=nm(ch,id),p=P[id],m=meta(id);const now=p?.[0],avg=p?.[1];
     const sale=now?Math.min(now,avg||now)*(1-CUT)*n:null,vend=m.vsell*n,worth=Math.max(sale||0,vend);
     let kept=isKept(name);if(worth<1500&&!kept)continue;
@@ -218,13 +218,13 @@ function analyse(){
 
 /* ---- render ---- */
 function render(){
-  const main=S.chars[S.set.main];const A=analyse();
+  const main=S.chars[S.set.main];const A=analyse();const sameSrc=t=>fSources(t).length===3;const Aact=sameSrc('tAct')?A:analyse(fSources('tAct')),Ahold=sameSrc('tHold')?A:analyse(fSources('tHold'));
   $('who').textContent=main?`${main.name} · level ${main.level} · data from ${ago(main.at)} (${main.src})`:'No character yet: paste a code from the game below';
   $('gold').innerHTML=main?gh(main.gold,'bare'):'—';
   const ride=S.set.ride*1e4,dual=S.set.dual*1e4,gold=main?.gold||0;
-  const sellNow=A.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0);
+  const sellNow=A.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0),sellShown=Aact.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0);
   $('goalLine').hidden=!!main;
-  $('sellSum').hidden=!(main&&sellNow);$('sellSum').innerHTML=`Selling everything on this list adds about ${gh(sellNow)}.`;
+  $('sellSum').hidden=!(main&&sellShown);$('sellSum').innerHTML=`Selling everything on this list adds about ${gh(sellShown)}${sameSrc('tAct')?'':` (${fget('tAct','where').join(' and ').toLowerCase()} only)`}.`;
   $('cData').textContent=`Character data: ${main?ago(main.at):'none'}`;
   $('cPrice').textContent=S.prices?`Prices: ${S.prices.src}, scanned ${ago(S.prices.at)}`:'Prices: loading…';
   drawPurse(gold,ride,dual,sellNow);
@@ -234,25 +234,24 @@ function render(){
   document.title=(alerts.length?`(${alerts.length}) `:'')+'Gold panel';$('nAct').textContent=A.acts.length;document.body.classList.toggle('solo',!S.set.alts.some(a=>S.chars[a]&&a!==S.set.main));notify(alerts);
   const tb=t=>$(t).tBodies[0],P0=S.prices?.items||{};
   const whoOf=(tab,names)=>{const w=fget(tab,'who');return w&&names.includes(w)?w:''};
-  const actNames=[...new Set(A.acts.map(a=>a.who))],actWho=whoOf('tAct',actNames);
-  const acts=A.acts.filter(a=>fText('tAct',a.name)&&fChip('tAct','do',a.k)&&fChip('tAct','cat',itemCat(a.id))&&(!actWho||a.who===actWho)&&fMin('tAct','min',a.worth)&&(!(fget('tAct','only')||[]).includes('Spikes only')||a.spike));
-  updateFilters('tAct',{shown:acts.length,total:A.acts.length,names:actNames,present:new Set(A.acts.map(a=>itemCat(a.id)))});
-  tb('actT').innerHTML=acts.length?acts.map(a=>`<tr><td><span class="tag ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}">${a.k}</span></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`).join(''):`<tr><td colspan="6" class="mut">${A.acts.length?'Nothing matches these filters.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
+  const actNames=[...new Set(Aact.acts.map(a=>a.who))],actWho=whoOf('tAct',actNames);
+  const acts=Aact.acts.filter(a=>fText('tAct',a.name)&&fChip('tAct','type',itemType(a.id))&&(!actWho||a.who===actWho));
+  updateFilters('tAct',{shown:acts.length,total:Aact.acts.length,names:actNames,present:new Set(Aact.acts.map(a=>itemType(a.id)))});
+  tb('actT').innerHTML=acts.length?acts.map(a=>`<tr><td><span class="tag ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}">${a.k}</span></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`).join(''):`<tr><td colspan="6" class="mut">${Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
   const P=S.prices?.items||{};const held={};if(main)for(const ch of[main,...S.set.alts.map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
-  const goodsAll=WATCH.filter(id=>P[id]),goodsOk=id=>{const[now,avg]=P[id],c=avg?(now/avg-1)*100:null,sh=fget('tGoods','show')||[];
-    return fText('tGoods',meta(id).name)&&fChip('tGoods','cat',itemCat(id))&&(!sh.length||(sh.includes('In your bags')&&held[id])||(sh.includes('Spiking')&&c>=22)||(sh.includes('Down 10% or more')&&c!=null&&c<=-10))},goods=goodsAll.filter(goodsOk);
+  const goodsAll=WATCH.filter(id=>P[id]),goods=goodsAll.filter(id=>fText('tGoods',meta(id).name)&&fChip('tGoods','cat',itemCat(id)));
   updateFilters('tGoods',{shown:goods.length,total:goodsAll.length,present:new Set(goodsAll.map(itemCat))});
   tb('goodsT').innerHTML=goods.map(id=>{const[now,avg,l]=P[id],ch=avg?Math.round((now/avg-1)*100):null;return `<tr><td>${itemLink(id,meta(id).name||id)}${qty(held[id]||0)}</td><td class="num">${gh(now)}</td><td class="num">${gh(avg)}</td><td class="num ${ch>=22?'sell':ch<=-10?'hold':''}">${ch==null?'—':(ch>0?'+':'')+ch+'%'}</td><td class="num">${(l||0).toLocaleString('en-US')}</td></tr>`}).join('')||`<tr><td colspan="5" class="mut">${goodsAll.length?'Nothing matches these filters.':'Loading prices…'}</td></tr>`;
-  const holdNames=[...new Set(A.rows.map(r=>r.who))],holdWho=whoOf('tHold',holdNames);
-  const holds=A.rows.filter(r=>(!holdWho||r.who===holdWho)&&fText('tHold',r.name)&&fChip('tHold','sig',r.sig==='—'?'Neutral':r.sig)&&fChip('tHold','cat',itemCat(r.id))&&fMin('tHold','min',r.worth));
-  updateFilters('tHold',{shown:holds.length,total:A.rows.length,names:holdNames,present:new Set(A.rows.map(r=>itemCat(r.id)))});
-  tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor it':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
+  const holdNames=[...new Set(Ahold.rows.map(r=>r.who))],holdWho=whoOf('tHold',holdNames);
+  const holds=Ahold.rows.filter(r=>(!holdWho||r.who===holdWho)&&fText('tHold',r.name)&&fChip('tHold','type',itemType(r.id)));
+  updateFilters('tHold',{shown:holds.length,total:Ahold.rows.length,names:holdNames,present:new Set(Ahold.rows.map(r=>itemType(r.id)))});
+  tb('holdT').innerHTML=holds.map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor it':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||`<tr><td colspan="7" class="mut">${Ahold.rows.length||A.rows.length?'Nothing matches these filters.':'Nothing yet.'}</td></tr>`;
   // neutral -> Horde flips
   const N=S.neutral?.items||{},flips=[];for(const id in N){const h=P[id],n=N[id];if(!h||!h[1]||!n[0])continue;const sell=Math.min(h[0],h[1])*(1-CUT),pr=sell-n[0];
     if(pr>=FLIP_MIN&&pr>=n[0]*FLIP_MARGIN)flips.push({id,buy:n[0],sell,pr,nq:n[2]||0,hq:h[2]||0})}
   flips.sort((a,b)=>b.pr-a.pr);$('nFlip').textContent=flips.length;
-  const flipsF=flips.filter(f=>fText('tFlip',meta(f.id).name)&&fChip('tFlip','cat',itemCat(f.id))&&fMin('tFlip','min',f.pr)&&fMin('tFlip','margin',f.pr/f.buy*100,1)&&fMin('tFlip','nq',f.nq,1));
-  updateFilters('tFlip',{shown:Math.min(150,flipsF.length),total:flips.length,present:new Set(flips.map(f=>itemCat(f.id)))});
+  const flipsF=flips.filter(f=>fText('tFlip',meta(f.id).name)&&fChip('tFlip','type',itemType(f.id)));
+  updateFilters('tFlip',{shown:Math.min(150,flipsF.length),total:flips.length,present:new Set(flips.map(f=>itemType(f.id)))});
   tb('flipT').innerHTML=flipsF.slice(0,150).map(f=>`<tr><td>${itemLink(f.id,meta(f.id).name||'Item '+f.id)}<span class="sub">${f.nq.toLocaleString('en-US')} neutral · ${f.hq.toLocaleString('en-US')} on Horde</span></td><td class="num">${gh(f.buy)}</td><td class="num">${gh(f.sell)}</td><td class="num sell">${gh(f.pr)}</td><td class="num sell">+${Math.round(f.pr/f.buy*100)}%</td></tr>`).join('')||`<tr><td colspan="5" class="mut">${flips.length?'Nothing matches these filters.':S.neutral?'No flips worth it right now.':'Loading neutral prices…'}</td></tr>`;
   const all=Object.keys(S.chars).sort();$('mainSel').innerHTML=all.map(n=>`<option ${n===S.set.main?'selected':''}>${esc(n)}</option>`).join('')||'<option>No characters yet</option>';
   $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">Paste a code on each bank alt to add it here.</div>';
@@ -362,10 +361,10 @@ $('refresh').onclick=async()=>{$('refresh').textContent='Refreshing…';await lo
 $('notif').onclick=async()=>{try{const r=await Notification.requestPermission();say(r==='granted'?'You\'ll get a browser alert (at most hourly) while this tab is open.':'Alerts stay in the page and the tab title.')}catch(e){say('This page can\'t show browser notifications; alerts stay in the page and tab title.')}};
 /* ---- filter bars (kept in this browser between visits) ---- */
 {const put=(tab,spec)=>{const sec=$(tab);const bar=buildFilters(tab,spec,render);sec.insertBefore(bar,sec.querySelector('.scroll'))};
-  put('tAct',[{type:'q'},{type:'chips',k:'do',label:'Action',opts:['Sell','Vendor','Hold']},{type:'chips',k:'only',label:'Spikes',opts:['Spikes only']},{type:'who'},{type:'min',k:'min',label:'Worth at least',unit:'g'},{type:'chips',k:'cat',label:'Category',opts:CATS}]);
-  put('tGoods',[{type:'q'},{type:'chips',k:'show',label:'Show',opts:['In your bags','Spiking','Down 10% or more']},{type:'chips',k:'cat',label:'Category',opts:CATS}]);
-  put('tHold',[{type:'q'},{type:'who'},{type:'chips',k:'sig',label:'Signal',opts:['Sell','Hold','Neutral','Vendor it','Keep','Possible upgrade','Your call']},{type:'min',k:'min',label:'Worth at least',unit:'g'},{type:'chips',k:'cat',label:'Category',opts:CATS}]);
-  put('tFlip',[{type:'q'},{type:'min',k:'min',label:'Profit at least',unit:'g'},{type:'min',k:'margin',label:'Margin at least',unit:'%'},{type:'min',k:'nq',label:'Neutral listed at least'},{type:'chips',k:'cat',label:'Category',opts:CATS}])}
+  put('tAct',[{type:'q'},{type:'chips',k:'where',label:'Where',opts:['Bags','Bank','Mail']},{type:'who'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
+  put('tGoods',[{type:'q'},{type:'chips',k:'cat',label:'Kind',opts:['Ore & stone','Herbs','Cloth & leather','Elementals','Gems']}]);
+  put('tHold',[{type:'q'},{type:'chips',k:'where',label:'Where',opts:['Bags','Bank','Mail']},{type:'who'},{type:'chips',k:'type',label:'Item type',opts:TYPES}]);
+  put('tFlip',[{type:'q'},{type:'chips',k:'type',label:'Item type',opts:TYPES}])}
 $('mainSel').onchange=e=>{S.set.main=e.target.value;S.set.alts=S.set.alts.filter(a=>a!==S.set.main);saveSet();render()};
 $('alts').onchange=e=>{if(e.target.type!=='checkbox')return;S.set.alts=[...$('alts').querySelectorAll('input:checked')].map(x=>x.value);saveSet();render()};
 $('gRide').onchange=e=>{S.set.ride=+e.target.value||0;saveSet();render()};$('gDual').onchange=e=>{S.set.dual=+e.target.value||0;saveSet();render()};
