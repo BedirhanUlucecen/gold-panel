@@ -228,3 +228,6 @@
 [data-skin=wow] aside #goldCard{border:12px solid transparent;border-image:url(img/wow/dialog-gold-border.png) 32 / 24px round;background:radial-gradient(120% 90% at 50% 100%,rgb(255 190 40/.22),transparent 70%),#000 url(img/wow/dialog-bg.png) padding-box;box-shadow:0 0 24px rgb(255 190 40/.18);margin-top:24px;margin-left:6px;margin-right:6px;overflow:visible}
 [data-skin=wow] aside #goldCard h2{justify-content:center;margin:-32px auto 6px!important;width:max-content;background:url(img/wow/header.png) center/100% 100% no-repeat;padding:11px 34px 13px}
 [data-skin=wow] aside #goldCard h2::after{display:none}
+/* tab number badges: a dark disc with the game's thin gold ring (Bedo's pick) */
+[data-skin=wow] .tabs .badge{min-width:22px;height:22px;padding:0 5px;border:0;border-radius:11px;display:inline-grid;place-items:center;vertical-align:1px;font:400 14px/1 var(--wowtext);color:#fff;text-shadow:0 1px 1px #000;background:url(img/wow/ring-thin.png) center/100% 100% no-repeat,radial-gradient(circle,#0b0b12 60%,transparent 62%)}
+[data-skin=wow] .tabs button[aria-selected=true] .badge{color:var(--gold)}
