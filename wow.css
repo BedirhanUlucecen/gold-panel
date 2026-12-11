@@ -196,3 +196,7 @@
 [data-skin=wow] .liq-slow,[data-skin=wow] .sub.liq-slow{color:#ff8c1a}
 [data-skin=wow] .liq-rare,[data-skin=wow] .sub.liq-rare{color:#ff4a3d}
 [data-skin=wow] .liq-unknown,[data-skin=wow] .sub.liq-unknown,[data-skin=wow] .liq-vendor,[data-skin=wow] .sub.liq-vendor{color:#9d9d9d}
+/* compact filter bar controls: shorter search box, smaller bag/bank/mail buttons */
+[data-skin=wow] .filters .fq{height:28px;min-height:0;padding:0 7px;font-size:14px;line-height:1}
+[data-skin=wow] .chipbtn.icon{width:27px;min-height:0;height:27px;border-width:4px;border-image-width:4px}
+[data-skin=wow] .chipbtn.icon svg{width:14px;height:14px}
