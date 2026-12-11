@@ -13,7 +13,7 @@
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .who{font-size:13px;opacity:.8}
 .big{font-family:Cinzel,Georgia,serif;font-size:clamp(30px,4.5vw,44px);line-height:1;color:#f1c75b;margin-top:4px}
-.purse{position:relative;height:96px}.purse svg{position:absolute;inset:0;width:100%;height:100%}
+.purse{position:relative;height:96px}.purse svg{position:absolute;inset:0;width:100%;height:100%}.pbar{display:none}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;margin-top:18px;margin-bottom:30px}
 aside{position:sticky;top:12px;display:grid;gap:14px}
 .panel{max-height:calc(100vh - 210px);min-height:280px}
@@ -35,11 +35,18 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   #tTrend{overflow-y:auto;margin-right:-6px;padding-right:6px}
   aside{position:static;min-height:0;overflow-y:auto;align-content:start}
 }
-/* Narrower or portrait windows (e.g. a vertical 1440x2560 monitor): Update and Alerts sit side by side above the table, which gets the full width */
+/* Narrower or portrait windows (e.g. a vertical 1440x2560 monitor): Update and Alerts sit side by side below the table, which gets the full width */
 @media(min-width:861px) and (max-width:1399px) and (min-height:900px),(min-width:861px) and (orientation:portrait){
-  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-  aside{order:-1;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;align-items:stretch}
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  aside{order:1;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;align-items:stretch}
 }
+/* Do this now as a checklist: crossed-out rows stay, dimmed and struck through, until the next import */
+#actT .donebox{margin:0 8px 0 0;vertical-align:middle;width:20px;height:20px;cursor:pointer;accent-color:var(--gold)}
+#actT tbody tr[data-done]{cursor:pointer}
+#actT tr.done>td{opacity:.42}
+#actT tr.done td:nth-child(2),#actT tr.done td.why{text-decoration:line-through;text-decoration-thickness:1.5px}
+#actT tr.done>td:first-child{opacity:1}#actT tr.done .tag{opacity:.42}
+#actT td:first-child{white-space:nowrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -71,7 +78,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
   <section id="tAct" role="tabpanel">
     <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Action</th><th>Item</th><th class="trendh" title="Price over the last 14 days, and liquidity: how readily it sells">Trend · Liquidity</th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
-    <div class="panelfoot"><span class="sellsum" id="sellSum" hidden></span></div>
+    <div class="panelfoot"><span class="sellsum" id="sellSum" hidden></span><button class="fclear" id="undoAll" hidden>Uncheck all</button></div>
   </section>
   <section id="tGoods" role="tabpanel" hidden>
     <p class="mut" style="margin:0 0 6px">Horde auction house, now against the 5-day average. A jump of 22% or more usually falls back the next day: sell into it.</p>
@@ -172,7 +179,7 @@ const sayErr=t=>say(t,'err');
 /* ---- storage (this browser only) ---- */
 const saveChars=()=>local('gp-chars',S.chars);
 async function addChar(ch){const old=S.chars[ch.name];if(old&&old.at>ch.at){sayErr(`${ch.name}: you already have newer data (${ago(old.at)}).`);return}
-  S.chars[ch.name]=ch;recordGold(ch);if(!S.set.main){S.set.main=ch.name;saveSet()}saveChars();render();recordPrices();say(`${ch.name} updated from ${ch.src}.`)}
+  S.chars[ch.name]=ch;recordGold(ch);local('gp-done',[]);if(!S.set.main){S.set.main=ch.name;saveSet()}saveChars();render();recordPrices();say(`${ch.name} updated from ${ch.src}.`)}
 function saveSet(){local('gp-set',S.set)}
 // Two price sources; whichever was scanned more recently wins.
 function pickPrices(){const u=S.umbral,a=S.scan;S.prices=(u&&a)?(a.at>u.at?a:u):(u||a||null);render()}
@@ -350,7 +357,9 @@ function render(){
   const actNames=[...new Set(Aact.acts.map(a=>a.who))],actWho=whoOf('tAct',actNames);
   const acts=Aact.acts.filter(a=>fText('tAct',a.name)&&fChip('tAct','type',itemType(a.id))&&(!actWho||a.who===actWho));
   updateFilters('tAct',{shown:acts.length,total:Aact.acts.length,names:actNames,present:new Set(Aact.acts.map(a=>itemType(a.id)))});
-  tb('actT').innerHTML=acts.length?acts.map(a=>`<tr><td><span class="tag ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}">${a.k}</span></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}${a.k!=='Vendor'?liqShort(a.id,a.now??P0[a.id]?.[0]):''}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`).join(''):`<tr><td colspan="6" class="mut">${Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
+  const DONE=new Set(local('gp-done')||[]);const dkey=a=>a.k+':'+a.id+':'+a.who;
+  {const n=acts.filter(a=>DONE.has(dkey(a))).length,u=$('undoAll');u.hidden=!n;u.textContent=`Uncheck all (${n} done)`}
+  tb('actT').innerHTML=acts.length?acts.map(a=>{const k=dkey(a),d=DONE.has(k);return `<tr data-done="${esc(k)}"${d?' class="done"':''}><td><input type="checkbox" class="donebox" aria-label="Done: ${esc(a.k)} ${esc(a.name)}"${d?' checked':''}><span class="tag ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}">${a.k}</span></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}${a.k!=='Vendor'?liqShort(a.id,a.now??P0[a.id]?.[0]):''}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`}).join(''):`<tr><td colspan="6" class="mut">${Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
   const P=S.prices?.items||{};const held={};if(main)for(const ch of[main,...S.set.alts.map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
   const goodsAll=WATCH.filter(id=>P[id]),goods=goodsAll.filter(id=>fText('tGoods',meta(id).name)&&fChip('tGoods','cat',itemCat(id)));
   updateFilters('tGoods',{shown:goods.length,total:goodsAll.length,present:new Set(goodsAll.map(itemCat))});
@@ -373,6 +382,8 @@ function render(){
   $('gRide').value=S.set.ride;$('gDual').value=S.set.dual;if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
 }
 function drawPurse(gold,ride,dual,sell){const s=$('purse'),W=s.clientWidth||400,H=s.clientHeight||150,tot=ride+dual,x=v=>Math.min(W-8,8+(W-16)*Math.min(v,tot)/tot);
+  {const P=s.parentElement;let b=P.querySelector('.pbar');if(!b){b=document.createElement('div');b.className='pbar';b.setAttribute('aria-hidden','true');b.innerHTML='<i class="psell"></i><i class="phave"></i>';P.prepend(b)}
+   const pc=v=>(Math.max(0,x(v)-8)/(W-16)*100).toFixed(2)+'%';b.style.setProperty('--have',pc(gold));b.style.setProperty('--sell',pc(gold+sell))}
   s.innerHTML=`<rect x="8" y="${H/2-14}" width="${W-16}" height="28" rx="14" fill="#2b1d14" stroke="#6b5137"/>
   <rect x="8" y="${H/2-14}" width="${Math.max(0,x(gold+sell)-8)}" height="28" rx="14" fill="#7a5a1a"/>
   <rect x="8" y="${H/2-14}" width="${Math.max(0,x(gold)-8)}" height="28" rx="14" fill="#e3b13f"/>
@@ -469,6 +480,10 @@ let trendAt=0;function renderTrends(force){if($('tTrend').hidden)return;renderGo
 new ResizeObserver(()=>{if(!$('tTrend').hidden)renderGold();if($('itemDlg').open)drawItem()}).observe($('tAct').parentElement);
 
 /* ---- events ---- */
+{const toggle=tr=>{const k=tr.dataset.done,d=new Set(local('gp-done')||[]);d.has(k)?d.delete(k):d.add(k);local('gp-done',[...d]);render()};
+  $('actT').tBodies[0].addEventListener('click',e=>{const tr=e.target.closest('tr[data-done]');if(!tr)return;if(e.target.classList.contains('donebox')){toggle(tr);return}
+    if(e.target.closest('a,button,input,label,.itemlink')||getSelection().toString())return;toggle(tr)});
+  $('undoAll').onclick=()=>{local('gp-done',[]);render()}}
 $('useCode').onclick=async()=>{try{await addChar(fromCode($('paste').value));$('paste').value=''}catch(e){sayErr(e.message)}};
 $('paste').addEventListener('paste',()=>setTimeout(()=>$('useCode').click(),50));
 $('file').onchange=e=>{readFiles([...e.target.files]);e.target.value=''};$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
