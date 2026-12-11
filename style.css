@@ -293,3 +293,5 @@ dialog.drawer .body{gap:0}
 .chgw{display:inline-flex;align-items:center;gap:10px;justify-content:flex-end}.chgw>span{min-width:3.2em;text-align:right}
 @media (max-width:600px){.chgw .spark{display:none}}
 #goodsT th.num,#goodsT td.num{text-align:center}#goodsT .chgw{justify-content:center}
+#tipText{margin:0;font-size:13.5px;line-height:1.45}
+#tipNext{margin-top:8px;min-height:0;padding:3px 10px;font-size:12px}

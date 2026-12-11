@@ -6,7 +6,7 @@
 <title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 <link rel="stylesheet" href="wow.css?v=51">
 <link rel="stylesheet" href="ledger.css?v=9">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower|kalimdor|ekingdoms|orgarena|moltencore|stratholme|wailing|zulgurub|zulfarrak|maraudon|brd|goldrush|goblinmine|goldencity)$/.test(b.img))d.dataset.bg=b.img;if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
@@ -50,6 +50,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 @media(min-width:861px) and (max-width:1399px) and (min-height:900px),(min-width:861px) and (orientation:portrait){
   .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   aside{order:1;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;align-items:stretch}
+  aside #goldCard{grid-row:span 2}
 }
 /* To-Do as a checklist: the Action tag is a button; done rows stay, dimmed, until the next import */
 .tag.donebtn{min-height:0;background:transparent;font:inherit;font-size:12px;font-weight:500;line-height:1.4;padding:1px 8px;cursor:pointer;border-radius:999px}
@@ -140,6 +141,11 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
       <button id="useCode" style="flex:1">Import code</button>
       <label class="ghost iconbtn" id="drop" tabindex="0" role="button" aria-label="Upload KorksanLink.lua or Auctionator.lua (you can also drop them anywhere on the page)" data-tip="Upload KorksanLink.lua or Auctionator.lua. You can also drop them anywhere on the page."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5V2.5M4.8 5.5 8 2.3l3.2 3.2"/><path d="M2.5 10v2.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10"/></svg><input type="file" id="file" multiple accept=".lua" hidden></label>
     </div>
+  </section>
+  <section class="card" id="tipCard">
+    <h2 style="font-size:17px;margin-bottom:6px">Gold tip</h2>
+    <p id="tipText" aria-live="polite"></p>
+    <button type="button" class="ghost" id="tipNext">Another tip</button>
   </section>
 </aside>
 </div>
@@ -559,7 +565,7 @@ $('goldWho').onchange=renderGold;
 function renderSideGold(){const box=$('sideGold'),sum=$('sideGoldSum'),name=S.set.main,pts=(H.gold[name]||[]);
   if(pts.length<2){box.innerHTML='';sum.textContent=pts.length?`One reading so far: ${g(pts[0][1])}. Each code you paste adds a point.`:'No gold readings yet. Each code you paste adds a point.';return}
   const now=Date.now()/1000,end=pts[pts.length-1],start=pts[0],d=end[1]-start[1];
-  timeChart(box,{label:'Gold over time',height:200,x0:start[0],x1:Math.max(now,end[0]),series:[{name:'Gold',pts,color:'var(--gold)',step:true,area:true}],
+  timeChart(box,{label:'Gold over time',height:innerHeight<1000&&innerWidth>1399?120:200,x0:start[0],x1:Math.max(now,end[0]),series:[{name:'Gold',pts,color:'var(--gold)',step:true,area:true}],
     tip:t=>{const p=[...pts].reverse().find(q=>q[0]<=t+1)||pts[0];return `<b>${esc(fmtWhen(p[0]))}</b><div>${gh(p[1])}</div>`}});
   sum.innerHTML=`<span class="${d>=0?'sell':'hold'}">${d>=0?'+':'−'}${gh(Math.abs(d))}</span> since ${esc(fmtDay(start[0]))}`}
 new ResizeObserver(()=>renderSideGold()).observe($('goldCard'));
@@ -632,6 +638,33 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.umbral&
 /* ---- layout: tabs, settings window, theme ---- */
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{for(const x of document.querySelectorAll('[data-tab]')){const on=x===b;x.setAttribute('aria-selected',on);$(x.dataset.tab).hidden=!on}try{localStorage.setItem('gp-tab',b.dataset.tab)}catch(e){}if(b.dataset.tab==='tTrend')renderTrends()};
 {const t=localStorage.getItem('gp-tab'),b=t&&document.querySelector(`[data-tab="${CSS.escape(t)}"]`);if(b&&b.getAttribute('aria-selected')!=='true')b.click()}
+/* ---- gold tips: one at random on load, "Another tip" cycles without repeats ---- */
+const TIPS=["A bank alt parked in Orgrimmar next to the auction house and mailbox can post, cancel and repost while your main keeps farming. Mail between your own characters on one account arrives instantly.",
+"Put Enchanting on your bank alt. Green gear that sells for less than its dust and essences can be mailed over and disenchanted, and the alt's Enchanting skill needs to be high enough for the item's level.",
+"The neutral auction house in Gadgetzan, Booty Bay and Everlook takes 15% of the sale instead of 5%. Only use it when the price gap to the Horde side is bigger than that.",
+"The deposit is lost if an item doesn't sell, and it grows with the item's vendor price and the auction length. Use 2 or 8 hours for pricey gear you may need to reprice.",
+"Don't race to undercut by a copper when the market is flooded. If many days of supply are already listed, holding a few days often pays more than dumping.",
+"Post a few stacks at a time instead of your whole bag. A short, cheap-looking list sells faster than a wall of your own auctions.",
+"Before smelting, compare the bar price with the ore price. Sometimes raw ore sells for more because other Blacksmiths want the skill-ups.",
+"Potions, flasks and food sell best just before raid nights. List consumables a day ahead of the weekly reset rather than right after it.",
+"Check the auction house before vendoring any green or blue BoE drop. Even a low level piece can sell for many times its vendor price to a twink or an alt.",
+"Watch for items listed below what a vendor pays for them. Buying those and selling to a vendor is risk-free profit.",
+"Vendor grey items instead of listing them. Nobody searches for them, and the deposit and your time cost more than any gain.",
+"Two gathering professions, like Mining and Herbalism, earn the most gold while levelling. Crafting professions mostly pay off later, once you can make what raiders need.",
+"Recipes sold by vendors in limited stock are worth checking on every visit. Many resell for far more on the auction house to players who can't travel there.",
+"Repair bills add up. Dying in a dungeon costs 10% durability on every item, so a careful run is cheaper than a fast one.",
+"Every letter with an item or money costs postage. Bundle items into one mail to your bank alt instead of sending them one by one.",
+"Prices swing by time of day. Items often sell best in the evening when most players are online, and are cheapest to buy late at night.",
+"Keep a stack or two of materials you use often instead of buying them when you need them. Restocking during price dips saves a lot over time.",
+"A bank alt with its own bags and bank slots doubles your storage, so you can hold items until prices recover instead of selling at a low.",
+"Leatherworkers and Tailors always need thread, dye and salt from vendors. Buying the auction-house stacks cheaper than the vendor price and reselling near it is a small, steady earner.",
+"Rare mining spawns like Truesilver and Mithril are worth a planned route. Gathering the same loop every day gives you a steady supply to sell when prices are high.",
+"Skinning is free money on any character that kills beasts. A leveling alt with Skinning can feed leather to your bank alt for selling.",
+"Look at how fast an item really sells, not only its price. A slow seller at a high price can sit for days while a cheaper, quick seller turns into gold today.",
+"Set yourself a target price and walk away if the market won't pay it. Most of the money in auctions comes from patience, not volume.",
+"When a new patch or phase opens, the materials it needs jump in price. Stock up on them cheaply before the change and sell into the rush."];
+let tipBag=[];function showTip(){if(!tipBag.length)tipBag=TIPS.map((_,i)=>i).sort(()=>Math.random()-.5);$('tipText').textContent=TIPS[tipBag.pop()]}
+showTip();$('tipNext').onclick=showTip;
 setupSettings($('gearBtn'),$('settingsDlg'),$('closeSet'),$('lookPick'));
 if(!Object.keys(S.chars).length)$('paste').focus();
 }
