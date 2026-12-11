@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
 <link rel="stylesheet" href="style.css?v=35">
-<link rel="stylesheet" href="wow.css?v=29">
+<link rel="stylesheet" href="wow.css?v=30">
 <link rel="stylesheet" href="ledger.css?v=2">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow'}catch(e){}</script>
 <style>
@@ -41,7 +41,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   aside{order:1;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;align-items:stretch}
 }
-/* Do this now as a checklist: the Action tag is a button; done rows stay, dimmed, until the next import */
+/* To-Do as a checklist: the Action tag is a button; done rows stay, dimmed, until the next import */
 .tag.donebtn{min-height:0;background:transparent;font:inherit;font-size:12px;font-weight:500;line-height:1.4;padding:1px 8px;cursor:pointer;border-radius:999px}
 .tag.donebtn:hover{background:color-mix(in srgb,currentColor 16%,transparent)}
 .tag.donebtn[aria-pressed=true]{color:var(--mut);border-style:dashed}
@@ -70,11 +70,11 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 <main class="card">
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="tAct">To-Do<span class="badge" id="nAct">0</span></button>
-    <button role="tab" aria-selected="false" data-tab="tGoods">Farmed goods</button>
-    <button role="tab" aria-selected="false" data-tab="tHold">What you hold</button>
-    <button role="tab" aria-selected="false" data-tab="tFlip">Neutral flip<span class="badge" id="nFlip">0</span></button>
-    <button role="tab" aria-selected="false" data-tab="tCraft">Craft profit<span class="badge" id="nCraft">0</span></button>
-    <button role="tab" aria-selected="false" data-tab="tTrend">Trends</button>
+    <button role="tab" aria-selected="false" data-tab="tGoods">Gathering</button>
+    <button role="tab" aria-selected="false" data-tab="tHold">Inventory</button>
+    <button role="tab" aria-selected="false" data-tab="tFlip">Goblin AH<span class="badge" id="nFlip">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="tCraft">Crafting<span class="badge" id="nCraft">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="tTrend">Market</button>
   </div>
   <section id="tAct" role="tabpanel">
     <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Action</th><th>Item</th><th>Trend · Liquidity <span class="thhelp" tabindex="0" role="img" aria-label="14-day price trend and how fast it sells" data-tip="14-day price trend and how fast it sells">?</span></th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
