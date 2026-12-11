@@ -6,8 +6,8 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=26">
-<link rel="stylesheet" href="wow.css?v=15">
+<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="wow.css?v=16">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin='wow'}catch(e){}</script>
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -65,8 +65,8 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <button role="tab" aria-selected="false" data-tab="tTrend">Trends</button>
   </div>
   <section id="tAct" role="tabpanel">
-    <span class="sellsum" id="sellSum" hidden></span>
     <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Action</th><th>Item</th><th title="Price over the last 14 days, and how readily it sells (liquidity)">14 days · Liquidity</th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
+    <div class="panelfoot"><span class="sellsum" id="sellSum" hidden></span></div>
   </section>
   <section id="tGoods" role="tabpanel" hidden>
     <p class="mut" style="margin:0 0 6px">Horde auction house, now against the 5-day average. A jump of 22% or more usually falls back the next day: sell into it.</p>
@@ -151,7 +151,7 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
 
 <script src="common.js?v=23"></script>
 <script src="charts.js?v=17"></script>
-<script src="filters.js?v=18"></script>
+<script src="filters.js?v=19"></script>
 <script>
 {
 const CUT=0.05, SELL=1.10, HOLD=0.90, SPIKE=1.22, FLIP_MIN=1000, FLIP_MARGIN=0.20;
@@ -332,7 +332,7 @@ function render(){
   const ride=S.set.ride*1e4,dual=S.set.dual*1e4,gold=main?.gold||0;
   const sellNow=A.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0),sellShown=Aact.acts.filter(a=>a.k!=='Hold').reduce((s,a)=>s+a.worth,0);
   $('goalLine').hidden=!!main;
-  {const ss=$('sellSum'),fr=document.querySelector('#tAct .fright');if(fr&&ss.parentElement!==fr)fr.prepend(ss);ss.hidden=!(main&&sellShown);ss.title='What selling everything on this list adds';ss.innerHTML=`Total price ${gh(sellShown)}${sameSrc('tAct')?'':` <span class="mut">(${fget('tAct','where').join(' and ').toLowerCase()} only)</span>`}`;}
+  {const ss=$('sellSum');ss.hidden=!(main&&sellShown);ss.title='What selling everything on this list adds';ss.innerHTML=`Total price ${gh(sellShown)}${sameSrc('tAct')?'':` <span class="mut">(${fget('tAct','where').join(' and ').toLowerCase()} only)</span>`}`;}
   $('cData').textContent=`Character data: ${main?ago(main.at):'none'}`;
   $('cPrice').textContent=S.prices?`Prices: ${S.prices.src}, scanned ${ago(S.prices.at)}`:'Prices: loading…';
   drawPurse(gold,ride,dual,sellNow);

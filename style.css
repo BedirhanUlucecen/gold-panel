@@ -64,7 +64,10 @@ dialog .body{padding:16px;overflow:auto}
 .foot{border-top:1px solid var(--line);color:var(--mut);font-size:12px;line-height:1.4;padding:8px 0 10px;margin-top:10px;opacity:.75}
 .foot a{color:inherit;text-decoration:underline;text-decoration-color:var(--line)}
 .foot a:hover{color:var(--ink)}
-.sellsum{font-weight:500;white-space:nowrap;margin-right:6px;font-size:14px}
+.sellsum{font-weight:500;white-space:nowrap;font-size:14px}
+/* panel footer: total price on the left, "Showing x of y" on the right */
+.panelfoot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;min-height:0}
+.panelfoot .fcount.foot-count{margin:0 2px 0 auto}
 .money .coin{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
 .big .money .coin{width:32px;height:32px;vertical-align:-2px}
 

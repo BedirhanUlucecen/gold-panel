@@ -60,4 +60,14 @@ _im = load('EncounterJournal/UI-EJ-BACKGROUND-RagefireChasm.PNG'); _im.crop(_im.
 crop('COMMON/UI-Goldborder-_tile.PNG', (0, 0, 256, 32), 'gold-trim.png')
 # site logo (all looks): the gold coin stack icon, 64px with its icon border
 save(load('ICONS/INV_Misc_Coin_02.PNG'), os.path.join('..', 'logo-coins.png'))
+# row highlights: the game draws these additively; turn black into transparency so CSS can lay them over the rows
+def additive(p, name):
+    im = load(p); px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]; m = max(r, g, b)
+            px[x, y] = (0, 0, 0, 0) if m == 0 else (min(255, r * 255 // m), min(255, g * 255 // m), min(255, b * 255 // m), m * a // 255)
+    save(im, name)
+additive('QUESTFRAME/UI-QuestTitleHighlight.PNG', 'hl-quest.png')
+additive('Buttons/UI-Listbox-Highlight2.PNG', 'hl-list.png')
 print('wrote', sorted(os.listdir(OUT)))

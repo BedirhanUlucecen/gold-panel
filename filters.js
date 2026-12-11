@@ -53,5 +53,5 @@ function buildFilters(tab,spec,onChange){const box=document.createElement('div')
 function updateFilters(tab,{shown,total,names,present}){const box=document.querySelector(`.filters[data-ftab="${tab}"]`);if(!box)return;
   const w=box.querySelector('.fwho');if(w){const cur=fget(tab,'who')||'';w.innerHTML='<option value="">Everyone</option>'+(names||[]).map(n=>`<option>${esc(n)}</option>`).join('');w.value=(names||[]).includes(cur)?cur:'';w.hidden=(names||[]).length<2}
   if(present)for(const c of box.querySelectorAll('[data-k="cat"] .chipbtn,[data-k="type"] .chipbtn'))c.hidden=!present.has(c.dataset.v)&&c.getAttribute('aria-pressed')!=='true';
-  box.querySelector('.fclear').hidden=!fActive(tab);let cnt=box.parentElement&&box.parentElement.querySelector(':scope>.fcount');if(!cnt&&box.parentElement){cnt=document.createElement('p');cnt.className='fcount foot-count mut';cnt.setAttribute('aria-live','polite');box.parentElement.append(cnt)}
+  box.querySelector('.fclear').hidden=!fActive(tab);const home=box.parentElement&&(box.parentElement.querySelector(':scope>.panelfoot')||box.parentElement);let cnt=home&&home.querySelector(':scope>.fcount');if(!cnt&&home){cnt=document.createElement('p');cnt.className='fcount foot-count mut';cnt.setAttribute('aria-live','polite');home.append(cnt)}
   if(cnt)cnt.textContent=fActive(tab)&&total?`Showing ${shown} of ${total}`:''}
