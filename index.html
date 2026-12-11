@@ -6,7 +6,7 @@
 <title>Gold panel</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .who{font-size:13px;opacity:.8}
@@ -15,7 +15,7 @@
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;margin-top:18px;margin-bottom:30px}
 aside{position:sticky;top:12px;display:grid;gap:14px}
 .panel{max-height:calc(100vh - 210px);min-height:280px}
-.solo #actT tr>:nth-child(3),.solo #holdT tr>:nth-child(2){display:none}
+.solo #actT tr>:nth-child(4),.solo #holdT tr>:nth-child(2){display:none}
 @media(max-width:860px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}aside{position:static;order:-1}.panel{max-height:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -43,11 +43,12 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
     <button role="tab" aria-selected="false" data-tab="tGoods">Farmed goods</button>
     <button role="tab" aria-selected="false" data-tab="tHold">What you hold</button>
     <button role="tab" aria-selected="false" data-tab="tFlip">Neutral flip<span class="badge" id="nFlip">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="tTrend">Trends</button>
   </div>
   <section id="tAct" role="tabpanel">
     <p class="sellsum" id="sellSum" hidden></p>
     <p class="mut" style="margin:0 0 6px">Sell: at least 10% above its 5-day average. Hold: at least 10% below. Gear that could be an upgrade, tools and rare personal items never show here.</p>
-    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Do</th><th>Item</th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Do</th><th>Item</th><th>14 days</th><th>Who</th><th>Why</th><th class="num">Worth</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section id="tGoods" role="tabpanel" hidden>
     <p class="mut" style="margin:0 0 6px">Horde auction house, now against the 5-day average. A jump of 22% or more usually falls back the next day: sell into it.</p>
@@ -62,6 +63,20 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   <section id="tFlip" role="tabpanel" hidden>
     <p class="mut" style="margin:0 0 6px">Buy on the neutral auction house (Booty Bay, Gadgetzan, Everlook), relist on the Horde one. Sell price is today's Horde price or its 5-day average, whichever is lower, after the 5% cut. Shown when you keep at least 10s and 20% per item. Only the cheapest neutral listing is known, so check how many sit at that price before buying.</p>
     <div class="scroll panel"><table class="stack" id="flipT"><thead><tr><th>Item</th><th class="num">Buy neutral</th><th class="num">Sell Horde</th><th class="num">Profit each</th><th class="num">Margin</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section id="tTrend" role="tabpanel" hidden>
+    <div class="trend">
+      <div class="trendhead"><h3>Gold over time</h3><span class="sp"></span><select id="goldWho" aria-label="Character"></select>
+        <div class="seg" id="goldRange" role="group" aria-label="Time range"><button class="ghost" data-r="7">7 days</button><button class="ghost" data-r="30" aria-pressed="true">30 days</button><button class="ghost" data-r="0">All</button></div></div>
+      <p class="mut" id="goldSum" style="margin:2px 0 6px"></p>
+      <div class="chartbox" id="goldChart"></div>
+    </div>
+    <div class="trend">
+      <div class="trendhead"><h3>Best time to sell</h3><span class="sp"></span><select id="bestItem" aria-label="Item"></select></div>
+      <p id="bestSum" style="margin:2px 0 6px"></p>
+      <div id="bestGrid"></div>
+      <p class="mut" id="bestNote" style="margin:6px 0 0"></p>
+    </div>
   </section>
 </main>
 
@@ -102,7 +117,22 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
 </dialog>
 
-<script src="common.js?v=7"></script>
+<dialog id="itemDlg" aria-labelledby="itemT">
+  <div class="head"><h2 id="itemT">Item</h2><button class="ghost" id="closeItem">Close</button></div>
+  <div class="body">
+    <div class="itemstats" id="itemStats"></div>
+    <div class="trendhead" style="margin-top:10px"><div class="legend"><span><i class="lk" style="background:var(--gold)"></i>Lowest buyout</span><span><i class="lk dash"></i>5-day average</span><span><i class="dot"></i>You sold</span></div><span class="sp"></span>
+      <div class="seg" id="itemRange" role="group" aria-label="Time range"><button class="ghost" data-r="7" aria-pressed="true">7 days</button><button class="ghost" data-r="30">30 days</button><button class="ghost" data-r="90">90 days</button></div></div>
+    <div class="chartbox" id="itemPrice"></div>
+    <div class="mut" style="margin:8px 0 0">Listed on the Horde auction house</div>
+    <div class="chartbox" id="itemQty"></div>
+    <div id="itemSales" style="margin-top:10px"></div>
+    <p class="mut" id="itemNote" style="margin:8px 0 0"></p>
+  </div>
+</dialog>
+
+<script src="common.js?v=8"></script>
+<script src="charts.js?v=8"></script>
 <script>
 {
 const CUT=0.05, SELL=1.10, HOLD=0.90, SPIKE=1.22, FLIP_MIN=1000, FLIP_MARGIN=0.20;
@@ -116,13 +146,13 @@ const say=t=>{$('msg').textContent=t};
 /* ---- storage (this browser only) ---- */
 const saveChars=()=>local('gp-chars',S.chars);
 async function addChar(ch){const old=S.chars[ch.name];if(old&&old.at>ch.at){say(`${ch.name}: you already have newer data (${ago(old.at)}).`);return}
-  S.chars[ch.name]=ch;if(!S.set.main){S.set.main=ch.name;saveSet()}saveChars();render();say(`${ch.name} updated from ${ch.src}.`)}
+  S.chars[ch.name]=ch;recordGold(ch);if(!S.set.main){S.set.main=ch.name;saveSet()}saveChars();render();recordPrices();say(`${ch.name} updated from ${ch.src}.`)}
 function saveSet(){local('gp-set',S.set)}
 // Two price sources; whichever was scanned more recently wins.
 function pickPrices(){const u=S.umbral,a=S.scan;S.prices=(u&&a)?(a.at>u.at?a:u):(u||a||null);render()}
-function setScan(p){S.scan=p;local('gp-scan',p);pickPrices()}
+function setScan(p){S.scan=p;local('gp-scan',p);pickPrices();recordScanDaily(p.hist,careIds())}
 /* ---- Umbral Market (EU PvP, Horde) ---- */
-async function loadUmbral(){try{const[h,n]=await Promise.all([umbral('horde'),umbral('neutral',false).catch(()=>null)]);S.umbral=h;local('gp-umbral',h);if(n){S.neutral=n;local('gp-umbral-n',n)}pickPrices();return true}catch(e){say('Couldn\'t reach Umbral Market ('+e.message+'). Showing the last prices this page saw.');return false}}
+async function loadUmbral(){try{const[h,n]=await Promise.all([umbral('horde'),umbral('neutral',false).catch(()=>null)]);S.umbral=h;local('gp-umbral',h);if(n){S.neutral=n;local('gp-umbral-n',n)}pickPrices();recordPrices();return true}catch(e){say('Couldn\'t reach Umbral Market ('+e.message+'). Showing the last prices this page saw.');return false}}
 /* ---- folder handle kept in IndexedDB so the page can reread it next time ---- */
 const idb=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('gold-panel',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const tx=r.result.transaction('kv',mode);const q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}});
 const saveHandle=h=>idb('readwrite',st=>st.put(h,'dir')).catch(()=>{});
@@ -133,7 +163,7 @@ async function readFile(file){const txt=new TextDecoder('latin1').decode(await f
   if(txt.includes('AUCTIONATOR_PRICE_DATABASE')){if(file.lastModified&&file.lastModified===S.scanFileAt)return;S.scanFileAt=file.lastModified;say('Reading Auctionator prices…');await new Promise(r=>setTimeout(r,30));const P=parseLua(txt),L=P.AUCTIONATOR_PRICE_DATABASE||{};
     const key=Object.keys(L).find(k=>/Horde$/.test(k));if(!key)throw new Error('No Horde price list in that Auctionator file.');
     const st=marketStats(priceList(L[key]));const sv=P.AUCTIONATOR_SAVEDVARS||{};const at=sv.TimeOfLastBrowseScan||Math.round(file.lastModified/1000);
-    setScan({...st,at,src:'your Auctionator scan'});say(`Prices from Auctionator (${key}, ${Object.keys(st.items).length} items).`);return}
+    setScan(withHist({...st,at,src:'your Auctionator scan'},st.hist));say(`Prices from Auctionator (${key}, ${Object.keys(st.items).length} items).`);return}
   if(txt.includes('KorksanLinkDB')){await addChar(fromKorksan(parseLua(txt).KorksanLinkDB||{}));return}
   throw new Error(file.name+' isn\'t a KorksanLink or Auctionator save.')}
 async function readFiles(list){for(const f of list){try{await readFile(f)}catch(e){say(e.message)}}}
@@ -181,9 +211,9 @@ function analyse(){
     if(kept)sig='Keep';else if(jg&&jg[0]!=='ok'){[sig,note]=jg;kept=true}
     else{sig=where==='AH'?(avg?(now>=avg*SELL?'Sell':now<=avg*HOLD?'Hold':'Neutral'):'—'):'Vendor it';note=jg?jg[1]:''}
     rows.push({id,name,who:ch.name,n,now,avg,sig,note,worth});
-    if(!kept&&sig==='Sell')acts.push({k:'Sell',name,who:ch.name,n,spike:now>=avg*SPIKE,why:`${gh(now)} now vs ${gh(avg)} avg${now>=avg*SPIKE?' · <b>spike, sell today</b>':''}`,worth});
-    else if(!kept&&sig==='Vendor it'&&vend>=1500)acts.push({k:'Vendor',name,who:ch.name,n,why:'Vendor pays more than the AH'+(note?` · ${esc(note.replace(/, .*/,''))}`:''),full:note,worth});
-    else if(sig==='Hold'&&worth>=5000)acts.push({k:'Hold',name,who:ch.name,n,why:`${gh(now)} now vs ${gh(avg)} avg · <span class="wait">wait</span>`,worth})}
+    if(!kept&&sig==='Sell')acts.push({k:'Sell',id,now,avg,name,who:ch.name,n,spike:now>=avg*SPIKE,why:`${gh(now)} now vs ${gh(avg)} avg${now>=avg*SPIKE?' · <b>spike, sell today</b>':''}`,worth});
+    else if(!kept&&sig==='Vendor it'&&vend>=1500)acts.push({k:'Vendor',id,name,who:ch.name,n,why:'Vendor pays more than the AH'+(note?` · ${esc(note.replace(/, .*/,''))}`:''),full:note,worth});
+    else if(sig==='Hold'&&worth>=5000)acts.push({k:'Hold',id,now,avg,name,who:ch.name,n,why:`${gh(now)} now vs ${gh(avg)} avg · <span class="wait">wait</span>`,worth})}
   rows.sort((a,b)=>b.worth-a.worth);acts.sort((a,b)=>(a.k==='Hold')-(b.k==='Hold')||b.worth-a.worth);
   return {rows,acts};
 }
@@ -202,19 +232,20 @@ function render(){
   drawPurse(gold,ride,dual,sellNow);
   const alerts=A.acts.filter(a=>a.spike);
   $('alert').style.display=alerts.length?'block':'none';$('alert').textContent=alerts.length?`Sell today: ${alerts.map(a=>a.name).join(', ')} spiked 22% or more over the average.`:'';
+  if(!$('tTrend').hidden)renderGold();
   document.title=(alerts.length?`(${alerts.length}) `:'')+'Gold panel';$('nAct').textContent=A.acts.length;document.body.classList.toggle('solo',!S.set.alts.some(a=>S.chars[a]&&a!==S.set.main));notify(alerts);
-  const tb=t=>$(t).tBodies[0];
-  tb('actT').innerHTML=A.acts.length?A.acts.map(a=>`<tr><td><span class="tag ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}">${a.k}</span></td><td>${esc(a.name)}${qty(a.n)}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`).join(''):`<tr><td colspan="5" class="mut">${main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
+  const tb=t=>$(t).tBodies[0],P0=S.prices?.items||{};
+  tb('actT').innerHTML=A.acts.length?A.acts.map(a=>`<tr><td><span class="tag ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':'vendor'}">${a.k}</span></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`).join(''):`<tr><td colspan="6" class="mut">${main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
   const P=S.prices?.items||{};const held={};if(main)for(const ch of[main,...S.set.alts.map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
-  tb('goodsT').innerHTML=WATCH.filter(id=>P[id]).map(id=>{const[now,avg,l]=P[id],ch=avg?Math.round((now/avg-1)*100):null;return `<tr><td>${esc(meta(id).name||id)}${qty(held[id]||0)}</td><td class="num">${gh(now)}</td><td class="num">${gh(avg)}</td><td class="num ${ch>=22?'sell':ch<=-10?'hold':''}">${ch==null?'—':(ch>0?'+':'')+ch+'%'}</td><td class="num">${(l||0).toLocaleString('en-US')}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Loading prices…</td></tr>';
+  tb('goodsT').innerHTML=WATCH.filter(id=>P[id]).map(id=>{const[now,avg,l]=P[id],ch=avg?Math.round((now/avg-1)*100):null;return `<tr><td>${itemLink(id,meta(id).name||id)}${qty(held[id]||0)}</td><td class="num">${gh(now)}</td><td class="num">${gh(avg)}</td><td class="num ${ch>=22?'sell':ch<=-10?'hold':''}">${ch==null?'—':(ch>0?'+':'')+ch+'%'}</td><td class="num">${(l||0).toLocaleString('en-US')}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Loading prices…</td></tr>';
   const sel=$('who2'),cur=sel.value;const names=[...new Set(A.rows.map(r=>r.who))];sel.innerHTML='<option value="">Everyone</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');sel.value=names.includes(cur)?cur:'';
   const q=$('q').value.toLowerCase();
-  tb('holdT').innerHTML=A.rows.filter(r=>(!sel.value||r.who===sel.value)&&(!q||r.name.toLowerCase().includes(q))).map(r=>`<tr><td>${esc(r.name)}${qty(r.n)}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor it':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Nothing yet.</td></tr>';
+  tb('holdT').innerHTML=A.rows.filter(r=>(!sel.value||r.who===sel.value)&&(!q||r.name.toLowerCase().includes(q))).map(r=>`<tr><td>${itemLink(r.id,r.name)}${qty(r.n)}</td><td>${esc(r.who)}</td><td class="num">${gh(r.now)}</td><td class="num">${gh(r.avg)}</td><td><span class="tag ${({Sell:'sell',Hold:'hold','Vendor it':'vendor'})[r.sig]||'keep'}">${esc(r.sig)}</span></td><td class="mut">${esc(r.note)}</td><td class="num">${gh(r.worth)}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Nothing yet.</td></tr>';
   // neutral -> Horde flips
   const N=S.neutral?.items||{},flips=[];for(const id in N){const h=P[id],n=N[id];if(!h||!h[1]||!n[0])continue;const sell=Math.min(h[0],h[1])*(1-CUT),pr=sell-n[0];
     if(pr>=FLIP_MIN&&pr>=n[0]*FLIP_MARGIN)flips.push({id,buy:n[0],sell,pr,nq:n[2]||0,hq:h[2]||0})}
   flips.sort((a,b)=>b.pr-a.pr);$('nFlip').textContent=flips.length;
-  tb('flipT').innerHTML=flips.slice(0,150).map(f=>`<tr><td>${esc(meta(f.id).name||'Item '+f.id)}<span class="sub">${f.nq.toLocaleString('en-US')} neutral · ${f.hq.toLocaleString('en-US')} on Horde</span></td><td class="num">${gh(f.buy)}</td><td class="num">${gh(f.sell)}</td><td class="num sell">${gh(f.pr)}</td><td class="num sell">+${Math.round(f.pr/f.buy*100)}%</td></tr>`).join('')||`<tr><td colspan="5" class="mut">${S.neutral?'No flips worth it right now.':'Loading neutral prices…'}</td></tr>`;
+  tb('flipT').innerHTML=flips.slice(0,150).map(f=>`<tr><td>${itemLink(f.id,meta(f.id).name||'Item '+f.id)}<span class="sub">${f.nq.toLocaleString('en-US')} neutral · ${f.hq.toLocaleString('en-US')} on Horde</span></td><td class="num">${gh(f.buy)}</td><td class="num">${gh(f.sell)}</td><td class="num sell">${gh(f.pr)}</td><td class="num sell">+${Math.round(f.pr/f.buy*100)}%</td></tr>`).join('')||`<tr><td colspan="5" class="mut">${S.neutral?'No flips worth it right now.':'Loading neutral prices…'}</td></tr>`;
   const all=Object.keys(S.chars).sort();$('mainSel').innerHTML=all.map(n=>`<option ${n===S.set.main?'selected':''}>${esc(n)}</option>`).join('')||'<option>No characters yet</option>';
   $('alts').innerHTML=all.filter(n=>n!==S.set.main).map(n=>`<label style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" value="${esc(n)}" ${S.set.alts.includes(n)?'checked':''}> ${esc(n)} <span class="mut">(${ago(S.chars[n].at)})</span></label>`).join('')||'<div class="mut">Paste a code on each bank alt to add it here.</div>';
   $('gRide').value=S.set.ride;$('gDual').value=S.set.dual;if(document.activeElement!==$('keep'))$('keep').value=S.set.keep.join('\n');
@@ -230,6 +261,84 @@ function drawPurse(gold,ride,dual,sell){const s=$('purse'),W=s.clientWidth||400,
   ${gold?`<text x="${W-22}" y="${H/2+5}" fill="#f3e6c4" font-size="13" font-weight="500" text-anchor="end">${gold>=tot?'All goals covered':gold>=ride?g(tot-gold)+' to dual spec':g(ride-gold)+' to riding'}</text>`:''}`}
 new ResizeObserver(()=>render()).observe($('purse'));
 let lastNote=0;function notify(al){if(!al.length||Date.now()-lastNote<3600e3||!('Notification'in window)||Notification.permission!=='granted')return;lastNote=Date.now();try{new Notification('Gold panel',{body:`Sell today: ${al.map(a=>a.name).join(', ')}`})}catch(e){}}
+
+/* ---- history: which items to remember, and the charts ---- */
+const itemLink=(id,name)=>id?`<button type="button" class="itemlink" data-item="${esc(id)}">${esc(name)}</button>`:esc(name);
+// Items worth remembering a history for: what you hold (by worth), your farmed goods, and what you have sold.
+function careIds(){const A=analyse(),ids=new Set();for(const r of A.rows.slice(0,60))ids.add(String(r.id));for(const a of A.acts)if(a.id)ids.add(String(a.id));for(const id of WATCH)ids.add(String(id));
+  for(const s of allSales())if(s.id)ids.add(String(s.id));return [...ids]}
+function recordPrices(){const ids=careIds();if(S.umbral?.hist)recordUmbralDaily(S.umbral.hist,ids);if(S.umbral?.items)recordHourly(S.umbral.items,S.umbral.at,ids);if(S.scan?.hist)recordScanDaily(S.scan.hist,ids);render()}
+// Every recorded sale of every character: {at, id, name, qty, unit, who}
+let nameIdx=null;const idByName=n=>{if(!nameIdx){const e=Object.entries(ITEMS);if(!e.length)return null;nameIdx={};for(const[k,v]of e)if(!nameIdx[v[0]])nameIdx[v[0]]=k}return nameIdx[n]||null};
+function allSales(){const out=[];for(const ch of Object.values(S.chars))for(const s of ch.sold||[]){const id=s[2]?String(s[2]):Object.keys(ch.names||{}).find(k=>ch.names[k]===s[1])||idByName(s[1]);out.push({at:s[0],name:s[1],id,qty:s[3],unit:s[4],who:ch.name})}return out.sort((a,b)=>a.at-b.at)}
+
+/* item detail */
+let itemOpen=null,itemRange=7;
+async function openItem(id){itemOpen=String(id);const m=meta(id),P=S.prices?.items?.[id],name=m.name||Object.values(S.chars).map(c=>c.names?.[id]).find(Boolean)||`Item ${id}`;
+  $('itemT').innerHTML=`${esc(name)} <a class="mut ext" href="https://umbralmarket.com/forever/item/${esc(id)}" target="_blank" rel="noopener">on Umbral Market</a>`;
+  const sales=allSales().filter(s=>s.id===String(id)),last=sales[sales.length-1];
+  $('itemStats').innerHTML=`<div><span class="mut">Now</span>${gh(P?.[0])}</div><div><span class="mut">5-day average</span>${gh(P?.[1])}</div><div><span class="mut">Listed</span><b>${P?.[2]!=null?P[2].toLocaleString('en-US'):'—'}</b></div><div><span class="mut">You last sold</span>${last?`<b>${esc(fmtDay(last.at))}</b> <span class="mut">${last.qty}× at</span> ${gh(last.unit)}`:'<span class="mut">no sale recorded</span>'}</div>`;
+  $('itemSales').innerHTML=sales.length?`<details><summary>Your sales (${sales.length})</summary><table><thead><tr><th>When</th><th>Who</th><th class="num">Qty</th><th class="num">Each</th></tr></thead><tbody>${sales.slice(-15).reverse().map(s=>`<tr><td>${esc(fmtWhen(s.at))}</td><td>${esc(s.who)}</td><td class="num">${s.qty}</td><td class="num">${gh(s.unit)}</td></tr>`).join('')}</tbody></table></details>`:'';
+  $('itemNote').textContent=sales.length?'':'Sales come from KorksanLink\'s trade log, which fills when you open auction mail. Paste a new code (addon 0.3.1 or later) or read KorksanLink.lua to bring them in.';
+  if(!$('itemDlg').open)$('itemDlg').showModal();drawItem()}
+async function drawItem(){const id=itemOpen;if(!id)return;const house=S.umbral?.house||113,now=Date.now()/1000;
+  $('itemPrice').innerHTML='<p class="mut">Loading history…</p>';$('itemQty').innerHTML='';
+  let daily=dailyFor(id),hourly=(H.hlog[id]||[]).slice(),err='';
+  try{const all=await umbralItemHistory(id,house,'all');const cap=Math.floor(now/DAY)-120;H.plog[id]=mergeRows(H.plog[id]||[],all.map(r=>[Math.floor(r[0]/DAY),r[1],r[2],r[3]]),cap,120);saveH('plog');daily=dailyFor(id)}catch(e){err='Couldn\'t reach Umbral Market, showing what this page has saved.'}
+  if(itemRange===7){try{const h=await umbralItemHistory(id,house,'7d');hourly=mergeRows(hourly,h,0,1000)}catch(e){err='Couldn\'t reach Umbral Market, showing what this page has saved.'}}
+  if(id!==itemOpen)return;
+  const avgs=rollingAvg(daily),avgPts=daily.map((r,i)=>[r[0],avgs[i]]);const x0=now-itemRange*DAY;
+  const rows=itemRange===7?hourly:daily;const avgAt=t=>{let v=null;for(const p of avgPts)if(p[0]<=t)v=p[1];return v};
+  const sales=allSales().filter(s=>s.id===id);
+  const avgSeries=itemRange===7?{name:'5-day average',pts:[...avgPts.filter(p=>p[0]>=x0-DAY),[now,avgAt(now)]],color:'var(--mut)',dash:'5 4',width:1.5,step:true}:{name:'5-day average',pts:avgPts,color:'var(--mut)',dash:'5 4',width:1.5};
+  const xf=itemRange===7?(t=>new Date(t*1000).toLocaleDateString(undefined,{weekday:'short',day:'numeric'})):fmtDay;
+  const P=S.prices?.items?.[id],nowPt=P&&S.prices.src==='Umbral Market'?[[S.prices.at,P[0]]]:[];
+  const near=t=>rows.reduce((b,r)=>Math.abs(r[0]-t)<Math.abs((b?.[0]??1e12)-t)?r:b,null);
+  const tip=t=>{const r=near(t),s=sales.filter(x=>Math.abs(x.at-t)<(itemRange===7?3600:DAY/2));return `<b>${esc(itemRange===7?fmtWhen(t):fmtDay(t))}</b>${r?`<div>Lowest ${gh(r[1])}</div><div class="mut">Market ${gh(r[2])}</div>`:''}<div class="mut">5-day avg ${gh(avgAt(t))}</div>${r?.[3]!=null?`<div class="mut">${r[3].toLocaleString('en-US')} listed</div>`:''}${s.map(x=>`<div class="sell">You sold ${x.qty}× at ${gh(x.unit)}</div>`).join('')}`};
+  timeChart($('itemPrice'),{label:'Price history',height:220,x0,x1:now,xfmt:xf,series:[avgSeries,{name:'Lowest buyout',pts:[...rows.map(r=>[r[0],r[1]]).filter(p=>!nowPt.length||p[0]<nowPt[0][0]),...nowPt],color:'var(--gold)'}],dayTicks:itemRange===7,marks:sales.map(s=>({t:s.at,v:s.unit,label:`You sold ${s.qty} at ${g(s.unit)}`})),tip});
+  timeChart($('itemQty'),{label:'Units listed',height:90,x0,x1:now,xfmt:xf,yZero:true,yfmt:v=>v>=1000?Math.round(v/100)/10+'k':String(Math.round(v)),series:[],bars:{pts:rows.map(r=>[r[0],r[3]]),color:'var(--mut)'},dayTicks:itemRange===7,tip});
+  if(err)$('itemNote').textContent=err}
+$('closeItem').onclick=()=>$('itemDlg').close();$('itemDlg').addEventListener('close',()=>{itemOpen=null});
+$('itemRange').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;itemRange=+b.dataset.r;for(const x of $('itemRange').children)x.setAttribute('aria-pressed',x===b);drawItem()};
+document.addEventListener('click',e=>{const b=e.target.closest('.itemlink');if(b)openItem(b.dataset.item)});
+
+/* trends tab: gold over time + best time to sell */
+let goldRange=30;
+function renderGold(){const who=$('goldWho'),names=Object.keys(H.gold).filter(n=>S.chars[n]).sort((a,b)=>(b===S.set.main)-(a===S.set.main)||a.localeCompare(b));const cur=who.value;
+  who.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');who.value=names.includes(cur)?cur:(names[0]||'');who.hidden=names.length<2;
+  const pts=H.gold[who.value]||[],now=Date.now()/1000,x0=goldRange?now-goldRange*DAY:Math.min(...pts.map(p=>p[0]),now-DAY);
+  if(pts.length<2){$('goldSum').textContent='';$('goldChart').innerHTML=`<p class="mut">${pts.length?`One reading so far: ${g(pts[0][1])} on ${fmtDay(pts[0][0])}.`:'No gold readings yet.'} Each code you paste adds a point. With KorksanLink 0.3.1 the addon also logs your gold as you play, and the code brings that log here.</p>`;return}
+  const inR=pts.filter(p=>p[0]>=x0),before=pts.filter(p=>p[0]<x0).pop(),start=before||inR[0],end=pts[pts.length-1];
+  const series=[...(before?[[x0,before[1]]]:[]),...inR];
+  const d=end[1]-start[1],hi=Math.max(...series.map(p=>p[1])),ride=S.set.ride*1e4,tot=(S.set.ride+S.set.dual)*1e4;
+  const goal=who.value===S.set.main?(end[1]<ride?{v:ride,label:`Riding ${S.set.ride}g`}:end[1]<tot?{v:tot,label:`+ dual spec ${S.set.ride+S.set.dual}g`}:null):null;
+  $('goldSum').innerHTML=`${gh(end[1])} now · <span class="${d>=0?'sell':'hold'}">${d>=0?'+':'−'}${gh(Math.abs(d))}</span> ${goldRange?`in the last ${goldRange} days`:`since ${esc(fmtDay(start[0]))}`} · ${pts.length} readings`;
+  timeChart($('goldChart'),{label:'Gold over time',height:220,x0,x1:now,series:[{name:'Gold',pts:series,color:'var(--gold)',step:true,area:true}],refs:goal&&goal.v<hi*2.5?[goal]:[],
+    tip:t=>{const p=[...pts].reverse().find(q=>q[0]<=t+1)||pts[0];return `<b>${esc(fmtWhen(p[0]))}</b><div>${gh(p[1])}</div>`}})}
+$('goldWho').onchange=renderGold;
+$('goldRange').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;goldRange=+b.dataset.r;for(const x of $('goldRange').children)x.setAttribute('aria-pressed',x===b);renderGold()};
+
+// Main items: the six you hold the most worth of, plus the ones you sell most.
+function mainItems(){const P=S.prices?.items||{},A=analyse(),seen=new Set(),out=[];
+  for(const r of A.rows){if(out.length>=6)break;if(P[r.id]&&r.sig!=='Keep'&&!seen.has(String(r.id))){seen.add(String(r.id));out.push(String(r.id))}}
+  const cnt={};for(const s of allSales())if(s.id)cnt[s.id]=(cnt[s.id]||0)+s.qty;for(const id of Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3))if(!seen.has(id)){seen.add(id);out.push(id)}
+  if(!out.length)for(const id of WATCH)if(P[id]&&out.length<6)out.push(String(id));return out}
+let bestBusy=0;
+async function renderBest(){const sel=$('bestItem'),ids=mainItems(),cur=sel.value;
+  sel.innerHTML=`<option value="">Your main items (${ids.length})</option>`+ids.map(id=>`<option value="${id}">${esc(meta(id).name||'Item '+id)}</option>`).join('');sel.value=ids.includes(cur)?cur:'';
+  const pick=sel.value?[sel.value]:ids;if(!pick.length){$('bestSum').textContent='';$('bestGrid').innerHTML='<p class="mut">Paste your character code first: this looks at the items you hold.</p>';$('bestNote').textContent='';return}
+  const my=++bestBusy;$('bestGrid').innerHTML='<p class="mut">Loading hourly prices…</p>';const house=S.umbral?.house||113;let fails=0,own=0;
+  const series=await Promise.all(pick.map(async id=>{let pts=[];try{pts=await umbralItemHistory(id,house,'7d')}catch(e){fails++}const mine=H.hlog[id]||[];own+=mine.length;
+    const m=mergeRows(pts,mine,0,2000);return {id,pts:m.map(r=>[r[0],r[2]??r[1]])}}));
+  if(my!==bestBusy)return;const G=weekGrid(series);
+  if(G.n<24){$('bestSum').textContent='';$('bestGrid').innerHTML='<p class="mut">Not enough hourly prices yet. Umbral Market couldn\'t be reached, and this page records a point each time it loads prices, so check back after a few days.</p>';$('bestNote').textContent='';return}
+  drawWeekGrid($('bestGrid'),G);const {best,worst}=bestWindow(G);
+  $('bestSum').innerHTML=best?`Best: <b>${winText(best)}</b>, about <span class="sell">${pct(best.v)}</span> over usual. Weakest: ${winText(worst)} (<span class="hold">${pct(worst.v)}</span>).`:'';
+  const days=Math.round(G.n/24/Math.max(1,pick.length));
+  $('bestNote').textContent=`Market value of ${sel.value?'this item':'these items'} by weekday and hour in your local time, compared with each item's usual price. From about ${days} days of hourly Umbral Market prices${own?` plus ${own} readings this page saved`:''}${fails?` (${fails} item${fails>1?'s':''} couldn't be fetched)`:''}. With one week, each square is a single reading: treat small differences as noise. Auctions run 12–48 hours, so post a little before the best window.`}
+$('bestItem').onchange=renderBest;
+let trendAt=0;function renderTrends(force){if($('tTrend').hidden)return;renderGold();if(force||Date.now()-trendAt>10*60e3){trendAt=Date.now();renderBest()}}
+new ResizeObserver(()=>{if(!$('tTrend').hidden)renderGold();if($('itemDlg').open)drawItem()}).observe($('tAct').parentElement);
 
 /* ---- events ---- */
 $('useCode').onclick=async()=>{try{await addChar(fromCode($('paste').value));$('paste').value=''}catch(e){say(e.message)}};
@@ -252,6 +361,7 @@ $('keep').onchange=e=>{S.set.keep=e.target.value.split('\n').map(s=>s.trim()).fi
 /* ---- start ---- */
 S.set={...S.set,...(local('gp-set')||{})};S.chars=local('gp-chars')||{};S.umbral=local('gp-umbral');S.neutral=local('gp-umbral-n');S.scan=local('gp-scan');
 if(!S.set.main&&Object.keys(S.chars).length)S.set.main=Object.keys(S.chars)[0];
+for(const ch of Object.values(S.chars))recordGold(ch);
 pickPrices();
 loadItems(render);
 loadUmbral();
@@ -259,7 +369,7 @@ loadHandle().then(h=>{if(h){dirHandle=h;scanFolder(false)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.umbral&&Date.now()/1000-S.umbral.at>1800)loadUmbral()});
 
 /* ---- layout: tabs, settings window, theme ---- */
-for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{for(const x of document.querySelectorAll('[data-tab]')){const on=x===b;x.setAttribute('aria-selected',on);$(x.dataset.tab).hidden=!on}};
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{for(const x of document.querySelectorAll('[data-tab]')){const on=x===b;x.setAttribute('aria-selected',on);$(x.dataset.tab).hidden=!on}if(b.dataset.tab==='tTrend')renderTrends()};
 $('settingsBtn').onclick=()=>$('settingsDlg').showModal();$('closeSet').onclick=()=>$('settingsDlg').close();
 setupTheme($('theme'));
 if(!Object.keys(S.chars).length)$('paste').focus();

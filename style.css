@@ -66,3 +66,34 @@ dialog .body{padding:16px;overflow:auto}
 .sellsum{margin:0 0 4px;font-weight:500}
 .money .coin{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
 .big .money .coin{width:30px;height:30px;vertical-align:0}
+
+/* charts: price history, sparklines, best time to sell, gold over time */
+.itemlink{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;font-weight:inherit;text-align:start;cursor:pointer;text-decoration:underline dotted var(--mut);text-underline-offset:3px}
+.itemlink:hover{color:var(--gold);text-decoration-color:var(--gold)}
+.spark{display:block;overflow:visible}
+.chartbox{position:relative;min-height:40px}
+.chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart .grid line{stroke:var(--line);stroke-width:1}
+.chart text{fill:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
+.chart .lbl{fill:var(--mut);font-size:11px}
+.chart .cross{stroke:var(--mut);stroke-width:1;stroke-dasharray:2 3}
+.tip{position:absolute;z-index:2;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;line-height:1.45;box-shadow:0 4px 14px rgb(0 0 0/.18);white-space:nowrap}
+.tip .coin{width:13px;height:13px;vertical-align:-2px}
+.trend+.trend{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.trendhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.trendhead h3{font-size:17px}.trendhead .sp{flex:1}
+.seg{display:inline-flex}.seg button{min-height:34px;padding:4px 10px;font-size:13px;border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 18%,transparent);border-color:var(--gold);color:var(--ink)}
+.trendhead select{min-height:34px;padding:4px 8px;font-size:13px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .lk{display:inline-block;width:16px;height:2px;border-radius:1px}.legend .lk.dash{background:repeating-linear-gradient(90deg,var(--mut) 0 5px,transparent 5px 9px)}
+.legend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.itemstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.itemstats>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+#itemT .ext{font:400 13px Inter,system-ui,sans-serif;margin-left:8px}
+#itemDlg{width:min(860px,96vw)}
+details summary{cursor:pointer;color:var(--mut);font-size:13px}
+.heat{display:grid;gap:2px;font-size:11px;color:var(--mut);overflow-x:auto}
+.hrow{display:grid;grid-template-columns:34px repeat(24,minmax(8px,1fr)) 46px;gap:2px;align-items:center}
+.hc{height:20px;border-radius:3px;border:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.hc.hsum{border:0;height:auto;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hh{text-align:left;font-variant-numeric:tabular-nums}.hd{color:var(--ink)}
+.tabs button{flex:none}

@@ -50,6 +50,8 @@ function priceList(raw){const out={};const add=part=>{if(typeof part==='string')
   const addParts=t=>{for(let k=1;t[k]!=null;k++)add(t[k])};
   if(typeof raw==='string')add(raw);else if(raw&&(raw[1]!=null))addParts(raw);else if(raw)Object.assign(out,raw);return out}
 
+/* hist is kept non-enumerable so saving prices to localStorage leaves it out. */
+const withHist=(o,h)=>Object.defineProperty(o,'hist',{value:h,enumerable:false,writable:true});
 /* ---- Market stats from an Auctionator price list ---- */
 function marketStats(list){
   const counts={};for(const v of Object.values(list))if(v&&v.h&&typeof v.h==='object')for(const d in v.h)counts[d]=(counts[d]||0)+1;
@@ -58,18 +60,22 @@ function marketStats(list){
   const items={};for(const[k,v]of Object.entries(list)){if(!/^\d+$/.test(k)||!v||!v.m)continue;const h=v.h||{},a=v.a||{},l=v.l||{};const pv=prev.map(d=>h[d]).filter(x=>x);const avg=pv.length?Math.round(med(pv)):null;
     // Some scans record a stack price as the unit price (10-30x too high): don't trust a "now" over 3x the average.
     let now=v.m;if(avg&&now>3*avg){now=[h[last],l[last]].find(x=>x&&x<=3*avg)||null}if(!now)continue;items[k]=[now,avg,(a[last]??0)]}
-  return {lastDay:last,fullScans:full.length,items};
+  // hist (the raw list) stays in memory only: the page keeps a small daily history of the items you care about.
+  return withHist({lastDay:last,fullScans:full.length,items},list);
 }
 
 /* ---- KorksanLink → panel character ---- */
 function idCounts(t){const o={};if(t&&t.items)for(const[k,v]of Object.entries(t.items)){const n=typeof v==='object'?v.count:v;if(n)o[k]=n}return o}
 function fromKorksan(db){const s=db.snapshot||{},c=s.character||{};const gear={};for(const[sl,v]of Object.entries(s.gear||{}))if(v&&v.id)gear[sl]={id:v.id,name:utf8(v.name||''),ilvl:v.ilvl,sub:v.subType};
   const prof={};for(const p of Object.values(s.professions||{}))if(p&&p.name)prof[utf8(p.name)]=[p.level,p.max];
-  return {name:utf8(c.name||'?'),class:c.class,level:c.level,gold:c.goldCopper,at:s.at||0,gear,professions:prof,bags:idCounts(db.bags),bank:idCounts(db.bank),mail:idCounts(db.mail),src:'save file'}}
+  return {name:utf8(c.name||'?'),class:c.class,level:c.level,gold:c.goldCopper,at:s.at||0,gear,professions:prof,bags:idCounts(db.bags),bank:idCounts(db.bank),mail:idCounts(db.mail),
+    goldLog:Object.values(db.goldLog||{}).map(p=>[p[1],p[2]]).filter(p=>p[0]&&p[1]!=null),sold:salesFromLedger(db.ledger),src:'save file'}}
+/* Sales from KorksanLink's trade ledger → [[soldAt, name, id, qty, unit]]. Sale letters are logged when the mail is read, so the sale time is worked out from the letter's age. */
+function salesFromLedger(led){return Object.values(led||{}).filter(e=>e&&e.kind==='sold'&&(e.item||e.id)).map(e=>{const q=e.qty||1;return [(e.at||0)-Math.floor((e.approxDaysAgo||0)*86400),utf8(e.item||''),e.id||0,q,e.unit||(e.total?Math.round(e.total/q):0)]}).slice(-60)}
 /* ---- export codes from the KorksanLink button (KLP1 = panel, KLD1 = duo) ---- */
 function decodeCode(code){const m=/^(KLP1|KLD1):([A-Za-z0-9+/=]+)$/.exec((code||'').trim());if(!m)throw new Error('That isn\'t a KorksanLink code: it should start with KLP1: or KLD1:.');return {kind:m[1],data:JSON.parse(utf8(atob(m[2])))}}
 function fromCode(code){const {kind,data:d}=decodeCode(code);if(kind==='KLD1')throw new Error('That is a duo code: it goes into the duo panel. Left-click the button in game for your panel code.');
-  return {name:d.name,class:d.class,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},src:'export code'}}
+  return {name:d.name,class:d.class,level:d.level,gold:d.gold,at:d.at,gear:d.gear||{},professions:d.professions||{},bags:d.bags||{},bank:d.bank||{},mail:d.mail||{},names:d.names||{},goldLog:d.goldLog||[],sold:d.sold||[],src:'export code'}}
 /* ---- browser storage ---- */
 function local(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function loadItems(cb){return fetch('items.json').then(r=>r.json()).then(j=>{ITEMS=j;cb&&cb()}).catch(()=>{})}
@@ -84,8 +90,9 @@ async function umbral(faction,withHistory=true){
   const iM=hist?hist.fields.indexOf('mkt'):-1,days=hist?hist.days.map(t=>Math.floor(t/86400)):[];
   const items={};for(const row of cur.rows){const r={};f.forEach((k,i)=>r[k]=row[i]);if(r.bkey||r.sfx||!r.minp)continue;
     let avg=null;if(hist){const h=hist.items[r.id]||[];const pv=[];for(let i=days.length-1;i>=0&&pv.length<5;i--)if(days[i]<today&&h[i]&&h[i][iM])pv.push(h[i][iM]);avg=pv.length?Math.round(med(pv)):null}
-    items[r.id]=[r.minp,avg,r.qty]}
-  return {items,at:cur.scanned,src:'Umbral Market',lastDay:today-DAY0};
+    items[r.id]=[r.minp,avg,r.qty,r.mkt]}
+  // hist stays in memory only (about 1 MB): the page keeps a small daily history of the items you care about.
+  return withHist({items,at:cur.scanned,src:'Umbral Market',lastDay:today-DAY0,house},hist);
 }
 /* ---- theme toggle (system by default) ---- */
 function setupTheme(btn){const apply=t=>{if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};apply(local('gp-theme'));
