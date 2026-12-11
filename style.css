@@ -146,9 +146,9 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 .toast.out{opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
 @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}.toast.out{transition:none}}
-/* light theme: a fainter copy of the money frame so it doesn't turn grey on parchment */
-:root[data-theme=light] .money:not(.bare){border-image-source:url(img/money-frame-light.png?v=2)}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .money:not(.bare){border-image-source:url(img/money-frame-light.png?v=2)}}
+/* light theme: a parchment price tag instead of the dark money frame */
+:root[data-theme=light] .money:not(.bare){border:1px solid #cdb588;border-image:none;background:#f3e7c9;border-radius:4px;padding:0 4px;box-shadow:inset 0 1px 0 #fffaf0,0 1px 0 rgb(80 50 20/.12);color:#2a1d12}
+:root[data-theme=light] .num.sell .money{color:#2f7a3a}
 /* Why column: plain prices with coins, no frame */
 .why .money,:root .why .money:not(.bare){border:0;border-image:none;background:none;padding:0;font-size:inherit;line-height:inherit}
 
@@ -164,8 +164,9 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 .nav .lookmenu button:hover,.nav .lookmenu button:focus-visible{background:color-mix(in srgb,var(--gold) 16%,transparent);outline:none}
 .brand img{border-radius:4px}
 
-/* gold total in the header: the same money frame as every other price, scaled up */
-.big .money{font-size:inherit;font-weight:inherit;line-height:1.05;border:1px solid #6b5137;border-image:none;background:rgb(255 255 255/.05);border-radius:10px;padding:6px 14px 4px 12px;color:#f1c75b;box-shadow:inset 0 1px 0 rgb(255 255 255/.06)}
+/* gold total in the header: the same price box as every other price in this look, scaled up */
+.big .money{font-size:inherit;font-weight:inherit;line-height:1.05;border-width:8px;border-image-width:8px;padding:2px 8px 0 6px;color:#f1c75b}
+:root[data-theme=light] .big .money:not(.bare){border-radius:8px;padding:6px 14px 4px 12px;color:#7a4f06}
 /* "Showing x of y" under the table */
 .fcount.foot-count{flex:none;margin:6px 2px 0;font-size:13px;text-align:right}
 .fcount.foot-count:empty{display:none}
