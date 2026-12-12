@@ -6,8 +6,8 @@
 <title>Coffer</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-coins.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=54">
-<link rel="stylesheet" href="wow.css?v=52">
+<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="wow.css?v=53">
 <link rel="stylesheet" href="ledger.css?v=9">
 <script>try{const m=JSON.parse(localStorage.getItem('gp-theme')||'null'),d=document.documentElement;d.dataset.theme='dark';if(m!=='dark')d.dataset.skin=m==='ledger'?'ledger':'wow';const b=JSON.parse(localStorage.getItem('gp-bg')||'null')||{};if(/^(ragefire|oasis|forge|castle|tower|kalimdor|ekingdoms|orgarena|moltencore|stratholme|wailing|zulgurub|zulfarrak|maraudon|brd|goldrush|goblinmine|goldencity)$/.test(b.img||'forge'))d.dataset.bg=b.img||'forge';if(b.fade===true)d.dataset.fade=''}catch(e){}</script>
 <style>
@@ -94,8 +94,8 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
   </div>
   <section id="tAct" role="tabpanel">
     <p class="mut costhint" id="costHint" hidden></p>
-    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Do</th><th>Item</th><th>Trend · Liquidity <span class="thhelp" tabindex="0" role="img" aria-label="14-day price trend and how fast it sells" data-tip="14-day price trend and how fast it sells">?</span></th><th>Who</th><th>Reason</th><th class="num">Value</th></tr></thead><tbody></tbody></table></div>
-    <div class="panelfoot"><span class="sellsum" id="sellSum" hidden></span><button class="fclear" id="undoAll" hidden>Uncheck all</button></div>
+    <div class="scroll panel"><table class="stack" id="actT"><thead><tr><th>Do</th><th>Item</th><th>Trend · Liquidity <span class="thhelp" tabindex="0" role="img" aria-label="14-day price trend and how fast it sells" data-tip="14-day price trend and how fast it sells">?</span></th><th>Who</th><th>Reason</th><th class="num">Value</th><th class="ignh"><span class="vh">Ignore</span></th></tr></thead><tbody></tbody></table></div>
+    <div class="panelfoot"><span class="sellsum" id="sellSum" hidden></span><button class="fclear" id="showIgn" hidden>Ignored</button><button class="fclear" id="undoAll" hidden>Uncheck all</button></div>
   </section>
   <section id="tGoods" role="tabpanel" hidden>
     <p class="mut" style="margin:0 0 6px">Horde AH price against the 5-day average. A jump of 22%+ usually falls back next day: sell into it.</p>
@@ -179,6 +179,10 @@ aside{position:sticky;top:12px;display:grid;gap:14px}
       <div class="mut" style="margin-top:12px">Bank alts</div><div id="alts" style="margin-top:4px"></div>
       <label class="mut" for="keep" style="display:block;margin-top:12px">Always keep</label><textarea id="keep" rows="3" placeholder="One item per line" style="width:100%;margin-top:4px"></textarea>
       <div class="mut">"Plans:" items are kept too.</div></section>
+    <section class="sset" id="ignSet"><h3>Ignored on To-Do</h3>
+      <p class="mut">Items you hid with the ✕ on To-Do. They still count in Inventory.</p>
+      <div id="ignList" class="ignlist"></div>
+      <button type="button" class="ghost" id="ignAll" hidden>Show all again</button></section>
     <section class="sset"><h3>Alerts</h3>
       <label class="switch"><input type="checkbox" role="switch" id="notif"><span class="track" aria-hidden="true"></span>Desktop alerts</label>
       <p class="mut" id="notifNote" style="margin:6px 0 0"></p></section>
@@ -531,6 +535,8 @@ function grabAdvice(id,w,r,held){const P=S.prices?.items||{},N=S.neutral?.items|
   return {k:'watch',t:'Nothing to do unless you have some'}}
 function render(){
   const main=S.chars[S.set.main];const A=analyse();const sameSrc=t=>fSources(t).length===3;const Aact=sameSrc('tAct')?A:analyse(fSources('tAct')),Ahold=sameSrc('tHold')?A:analyse(fSources('tHold'));
+  // Ignored items (Settings > Ignored on To-Do) leave To-Do, the badge, the sell total, Top opportunity and alerts
+  const IGN=new Set((S.set.ignore||[]).map(x=>String(x.id)));const ignHit=new Set();for(const X of new Set([A,Aact]))X.acts=X.acts.filter(a=>IGN.has(String(a.id))?(ignHit.add(String(a.id)),false):true);
   // identity: name, then "Level 40 Orc Warrior" (class in its game colour), then how fresh inventory and prices are
   {const CC={WARRIOR:'#C79C6E',PALADIN:'#F58CBA',HUNTER:'#ABD473',ROGUE:'#FFF569',PRIEST:'#FFFFFF',SHAMAN:'#0070DE',MAGE:'#69CCF0',WARLOCK:'#9482C9',DRUID:'#FF7D0A'};
    const RN={orc:'Orc',troll:'Troll',tauren:'Tauren',scourge:'Undead',undead:'Undead',human:'Human',dwarf:'Dwarf',gnome:'Gnome',nightelf:'Night Elf','night elf':'Night Elf',bloodelf:'Blood Elf','blood elf':'Blood Elf',draenei:'Draenei',goblin:'Goblin'};
@@ -565,7 +571,9 @@ function render(){
   updateFilters('tAct',{shown:acts.length,total:Aact.acts.length,names:actNames,present:new Set(Aact.acts.map(a=>itemType(a.id)))});
   const DONE=new Set(local('gp-done')||[]);const dkey=a=>a.k+':'+a.id+':'+a.who;
   {const n=acts.filter(a=>DONE.has(dkey(a))).length,u=$('undoAll');u.hidden=!n;u.textContent=`Uncheck all (${n} done)`}
-  tb('actT').innerHTML=acts.length?acts.map(a=>{const k=dkey(a),d=DONE.has(k);return `<tr data-done="${esc(k)}"${d?' class="done"':''}><td><button type="button" class="tag donebtn ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':a.k==='Disenchant'?'de':'vendor'}" aria-pressed="${d}" title="${d?'Done. Click to put it back on the list':'Click when done'}">${d?'✓ Done':a.k}</button></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}${a.k!=='Vendor'?liqShort(a.id,a.now??P0[a.id]?.[0]):''}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td></tr>`}).join(''):`<tr><td colspan="6" class="mut">${!fSources('tAct').length?'Bags, bank and mail are all switched off. Turn one on to see items.':Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
+  {const b=$('showIgn'),n=ignHit.size;b.hidden=!n;b.textContent=`${n} ignored`;b.title='See or un-ignore them in Settings'}
+  drawIgnList();
+  tb('actT').innerHTML=acts.length?acts.map(a=>{const k=dkey(a),d=DONE.has(k);return `<tr data-done="${esc(k)}"${d?' class="done"':''}><td><button type="button" class="tag donebtn ${a.k==='Sell'?'sell':a.k==='Hold'?'hold':a.k==='Disenchant'?'de':'vendor'}" aria-pressed="${d}" title="${d?'Done. Click to put it back on the list':'Click when done'}">${d?'✓ Done':a.k}</button></td><td>${itemLink(a.id,a.name)}${qty(a.n)}</td><td>${sparkline(a.id,a.now??P0[a.id]?.[0],a.avg??P0[a.id]?.[1],a.k==='Sell'?'sell':a.k==='Hold'?'hold':'')}${a.k!=='Vendor'?liqShort(a.id,a.now??P0[a.id]?.[0]):''}</td><td>${esc(a.who)}</td><td class="why"${a.full?` title="${esc(a.full)}"`:''}>${a.why}</td><td class="num">${gh(a.worth)}</td><td class="ign"><button type="button" class="ignbtn" data-ign="${esc(String(a.id))}" data-name="${esc(a.name||'')}" aria-label="Ignore ${esc(a.name||'this item')}" title="Ignore: stop showing this item on To-Do">✕</button></td></tr>`}).join(''):`<tr><td colspan="7" class="mut">${!fSources('tAct').length?'Bags, bank and mail are all switched off. Turn one on to see items.':Aact.acts.length?'Nothing matches these filters.':A.acts.length?'Nothing to do with what is in these places.':main?(S.prices?'Nothing to do right now.':'Loading prices…'):'No character yet.'}</td></tr>`;
   const P=S.prices?.items||{};const held={};if(main)for(const ch of[main,...S.set.alts.map(a=>S.chars[a]).filter(Boolean)])for(const t of[ch.bags,ch.bank,ch.mail])for(const[k,v]of Object.entries(t||{}))held[k]=(held[k]||0)+v;
   const goodsAll=WATCH.filter(id=>P[id]),goods=goodsAll.filter(id=>fText('tGoods',meta(id).name)&&fChip('tGoods','cat',itemCat(id)));
   updateFilters('tGoods',{shown:goods.length,total:goodsAll.length,present:new Set(goodsAll.map(itemCat))});
@@ -747,7 +755,7 @@ new ResizeObserver(()=>{if(!$('tTrend').hidden)renderGold();if($('itemDlg').open
 
 /* ---- events ---- */
 {const toggle=tr=>{const k=tr.dataset.done,d=new Set(local('gp-done')||[]);d.has(k)?d.delete(k):d.add(k);local('gp-done',[...d]);render()};
-  $('actT').tBodies[0].addEventListener('click',e=>{const tr=e.target.closest('tr[data-done]');if(!tr)return;if(e.target.closest('.donebtn'))toggle(tr)});
+  $('actT').tBodies[0].addEventListener('click',e=>{const ib=e.target.closest('.ignbtn');if(ib){ignoreItem(ib.dataset.ign,ib.dataset.name);return}const tr=e.target.closest('tr[data-done]');if(!tr)return;if(e.target.closest('.donebtn'))toggle(tr)});
   $('undoAll').onclick=()=>{local('gp-done',[]);render()}}
 $('useCode').onclick=async()=>{try{await addChar(fromCode($('paste').value));$('paste').value=''}catch(e){sayErr(e.message)}};
 $('paste').addEventListener('paste',()=>setTimeout(()=>$('useCode').click(),50));
@@ -776,6 +784,14 @@ $('alts').onchange=e=>{if(e.target.type!=='checkbox')return;S.set.alts=[...$('al
 $('porSel').onchange=e=>{S.set.portrait=e.target.value;saveSet();if(e.target.value==='custom'&&!myPortrait(S.set.main))$('porFile').click();render()};
 $('porFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{setMyPortrait(S.set.main,await makePortrait(f));S.set.portrait='custom';saveSet();render();say('Portrait saved. The Duo page shares it next time it opens.')}catch(err){say(err.message,'err')}};
 $('porDel').onclick=()=>{setMyPortrait(S.set.main,null);if(S.set.portrait==='custom')S.set.portrait='auto';saveSet();render()};
+// Ignore list: S.set.ignore=[{id,name}], by item, for every character. Undo in Settings.
+function ignoreItem(id,name){const L=S.set.ignore||(S.set.ignore=[]);if(!L.some(x=>String(x.id)===String(id)))L.push({id:String(id),name:name||meta(id).name||'Item '+id});saveSet();render();say(`${name||'Item'} won't show on To-Do any more. Bring it back in Settings.`)}
+function unignore(id){S.set.ignore=(S.set.ignore||[]).filter(x=>id!=null&&String(x.id)!==String(id));saveSet();render()}
+function drawIgnList(){const L=S.set.ignore||[];if($('ignList').contains(document.activeElement))return;$('ignAll').hidden=L.length<2;
+  $('ignList').innerHTML=L.map(x=>`<div class="ignrow"><span>${itemLink(x.id,meta(x.id).name||x.name)}</span><button type="button" class="ghost" data-un="${esc(String(x.id))}" aria-label="Show ${esc(meta(x.id).name||x.name)} again">Show again</button></div>`).join('')||'<p class="mut" style="margin:0">Nothing ignored.</p>'}
+$('ignList').onclick=e=>{const b=e.target.closest('[data-un]');if(!b)return;const nx=b.closest('.ignrow').nextElementSibling||b.closest('.ignrow').previousElementSibling;unignore(b.dataset.un);(nx?.querySelector('[data-un]')||$('closeSet')).focus()};
+$('ignAll').onclick=()=>{unignore(null);$('closeSet').focus()};
+$('showIgn').onclick=()=>{$('gearBtn').click();setTimeout(()=>$('ignSet').scrollIntoView({block:'start'}),50)};
 $('keep').onchange=e=>{S.set.keep=e.target.value.split('\n').map(s=>s.trim()).filter(Boolean);saveSet();render()};
 
 /* ---- start ---- */

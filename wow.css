@@ -362,3 +362,7 @@
 [data-skin=wow] .charcard .pport{width:46px;height:46px}
 [data-skin=wow] .charcard .pport img.ic{inset:5px;width:36px;height:36px}
 [data-skin=wow] .brand img{content:url(img/logo-coins-round.png)}
+[data-skin=wow] .ignbtn,[data-skin=wow] .ignbtn:active{border:0;border-image:none;background:none;min-height:0;padding:0;color:#9d9d9d;text-shadow:0 1px 1px #000;font-family:Arial,sans-serif!important;filter:none}
+[data-skin=wow] .ignbtn:hover{color:#ff4040}
+[data-skin=wow] .ignrow button.ghost{min-height:26px;padding:0 8px;font-size:13px}
+[data-skin=wow] .ignrow button.ghost:active{padding:1px 7px 0 9px}

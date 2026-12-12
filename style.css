@@ -309,3 +309,15 @@ dialog.drawer .body{gap:0}
 .tag.horde{color:#ff5b4a;border-color:#c8261a;background:rgb(170 20 10/.22)}
 [data-skin=wow] .tag.horde{background:rgb(140 10 5/.45);text-shadow:0 0 6px rgb(255 60 40/.35)}
 [data-skin=ledger] .tag.horde{color:#c8261a;background:transparent}
+/* Ignore on To-Do: small ✕ at the row end, faint until the row is hovered; list in Settings */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#actT th.ignh,#actT td.ign{width:28px;padding-inline:2px;text-align:center}
+.ignbtn{background:none;border:0;color:var(--mut);min-height:0;width:24px;height:24px;padding:0;border-radius:4px;font-size:13px;line-height:1;font-weight:400;opacity:.45;cursor:pointer}
+#actT tr:hover .ignbtn,.ignbtn:focus-visible{opacity:1}
+.ignbtn:hover{color:var(--bad);opacity:1}
+@media(hover:none){.ignbtn{opacity:.8}}
+@media(max-width:600px){#actT td.ign{width:auto;padding-inline-start:0;text-align:end}}
+.ignlist{display:grid;gap:4px;margin-bottom:8px}
+.ignrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ignrow button.ghost{min-height:28px;padding:2px 10px;font-size:12px;flex:none}
+#ignAll[hidden],#porDel[hidden]{display:none}
